@@ -1,0 +1,21 @@
+# Architecture Decision Records
+
+We record significant architecture and technology decisions as ADRs
+(format based on Michael Nygard's template, see [0000-template.md](0000-template.md)).
+
+- File name: `NNNN-short-title-with-dashes.md`, numbered sequentially.
+- Status: `Proposed` → `Accepted` → (optionally) `Deprecated` / `Superseded by NNNN`.
+- Accepted ADRs are not rewritten; a changed decision gets a new ADR that supersedes the old one.
+
+| # | Title | Status |
+|---|---|---|
+| [0001](0001-record-architecture-decisions.md) | Record architecture decisions | Accepted |
+| [0002](0002-repository-layout-and-build-output.md) | Repository layout and build output | Accepted |
+| [0003](0003-avalonia-ui-with-mvvm.md) | Avalonia UI with MVVM | Accepted |
+| [0004](0004-nhibernate-with-sqlite.md) | Persistence with NHibernate, FluentNHibernate and SQLite | Accepted |
+| [0005](0005-logging-with-serilog.md) | Logging with Serilog | Accepted |
+| [0006](0006-database-migrations-with-fluentmigrator.md) | Database migrations with FluentMigrator | Accepted |
+| [0007](0007-pdf-generation-with-questpdf.md) | PDF generation with QuestPDF | Accepted |
+| [0008](0008-dependency-injection.md) | Dependency injection with Microsoft.Extensions.DependencyInjection | Accepted |
+| [0009](0009-localization-with-resx.md) | Localization with resx resources and the Resx markup extension | Accepted |
+| [0010](0010-mit-license.md) | MIT license | Accepted |

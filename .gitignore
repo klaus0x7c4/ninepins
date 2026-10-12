@@ -1,0 +1,14 @@
+.vs/
+build/
+
+# User-specific files
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.userprefs
+
+
+# Reference material with personal data (see docs/README.md)
+docs/resources/

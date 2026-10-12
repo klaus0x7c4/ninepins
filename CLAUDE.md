@@ -1,0 +1,99 @@
+# CLAUDE.md
+
+Guidance for Claude Code when working in this repository.
+
+## Project
+
+NinePins is a desktop application for creating **match reports** (German: *Spielberichte*) for
+**German nine-pin bowling** (*Kegeln*, 9 pins, smaller balls without finger holes — not ten-pin bowling).
+Users previously created reports in Excel with macros; **ease of use and speed** of creating /
+continuing a match report are the top priorities. The app runs on the central PC of a bowling
+alley, shared by team captains of several teams (possibly different clubs) who are mostly not
+computer-savvy.
+
+Start here for context:
+- [docs/requirements/vision.md](docs/requirements/vision.md) – goals, users, scope, stages
+- [docs/requirements/game-systems.md](docs/requirements/game-systems.md) – competition types and scoring rules
+- [docs/requirements/domain-model.md](docs/requirements/domain-model.md) – entities to manage
+- [docs/requirements/excel-tool-analysis.md](docs/requirements/excel-tool-analysis.md) – features of the existing Excel tool, report content
+- [docs/glossary.md](docs/glossary.md) – German ↔ English domain terms (use these names in code)
+- [docs/planning/roadmap.md](docs/planning/roadmap.md) – milestones and next steps
+- [docs/planning/open-questions.md](docs/planning/open-questions.md) – unresolved questions
+- [docs/adr/](docs/adr/) – architecture decision records
+
+## Working rules
+
+- **Language:** the user writes in German. Everything inside the repository (code, comments,
+  commit messages, docs, ADRs) is written in **English**. The UI is **multilingual (German and
+  English)**. UI texts are never hard-coded: use the localization infrastructure in
+  `src/NinePins.Desktop/I18n/` (`Resx` markup extension, `ILocalizer`, `ILocalizable`; ADR-0009) –
+  do not invent another localization mechanism.
+- **Do not guess.** When requirements, domain rules or technical choices are unclear, ask the user
+  instead of assuming. Record open points in `docs/planning/open-questions.md`.
+- Significant architecture/technology decisions get an ADR in `docs/adr/` (see the template there).
+- Use the domain terms from `docs/glossary.md` consistently.
+
+## Repository layout
+
+```
+src/        production projects
+  NinePins.Contracts/   domain model (entities, value objects, enums) – no persistence/UI dependencies
+  NinePins.NHib/        persistence: NHibernate + FluentNHibernate mappings/conventions, DB migrations
+  NinePins.Desktop/     Avalonia UI desktop app (Windows/Linux), MVVM
+test/       test projects (xUnit)
+  NinePins.Tests/
+docs/       requirements, planning, ADRs
+build/      all build output (configured via ArtifactsPath, git-ignored)
+```
+
+## Build & test
+
+```
+dotnet build NinePins.slnx
+dotnet test NinePins.slnx
+dotnet run --project src/NinePins.Desktop
+```
+
+- Target framework: `net10.0`, `Nullable` and `ImplicitUsings` enabled (root `Directory.Build.props`).
+- **Central package management:** package versions live only in `Directory.Packages.props`;
+  `<PackageReference>` elements in `.csproj` files must not carry a `Version`.
+- Build output goes to `build/` via `ArtifactsPath` — do not add per-project output paths.
+
+## Technology stack
+
+- .NET 10, C#
+- UI: Avalonia UI 12 (Fluent theme), MVVM with CommunityToolkit.Mvvm
+- Persistence: NHibernate 5 + FluentNHibernate auto mapping with conventions, SQLite only
+  (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004)
+- Migrations: FluentMigrator, run on app start (ADR-0006)
+- PDF: QuestPDF, one class per exchangeable layout (ADR-0007)
+- DI: Microsoft.Extensions.DependencyInjection (ADR-0008)
+- Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)
+- Logging: Serilog behind `Microsoft.Extensions.Logging`, size-based rolling files in
+  `<LocalApplicationData>/NinePins/logs/` (ADR-0005)
+- Tests: xUnit
+
+## Domain essentials
+
+- Stage 1: team competitions only; 120-throw international system first (4 or 6 players).
+- Results are entered per player and lane as full pins, total pins and misses;
+  clearing pins = total − full.
+- The existing Excel tool in `docs/resources/` is the reference for the report content and the
+  workflow users know (see `docs/requirements/excel-tool-analysis.md`).
+- `docs/resources/` contains real personal data and is git-ignored – never copy names, birth
+  dates or pass numbers from it into code, tests or docs; use invented data instead.
+
+## Code conventions
+
+- Follow [docs/coding-guidelines.md](docs/coding-guidelines.md) (design, visibility, exceptions,
+  MVVM, logging without personal data, …).
+- Style and naming are configured in `.editorconfig`; the build treats **warnings as errors**, so
+  the build must stay free of warnings. Private fields `_camelCase`, constants and
+  `static readonly` fields `PascalCase`, file-scoped namespaces, `var` allowed.
+- Text files: UTF-8 without BOM, LF line endings (enforced by `.gitattributes`).
+- Entities in `NinePins.Contracts` must stay persistence-ignorant but NHibernate-compatible
+  (see ADR-0004 notes: virtual members, protected parameterless constructors).
+- UI texts: resource keys follow the naming convention in
+  [src/NinePins.Desktop/I18n/Resx.Readme.md](src/NinePins.Desktop/I18n/Resx.Readme.md)
+  (`<View>.<Element>`, `Common.*`, `Term.*`, `EnumName.Value`).
+- Test naming: `Method_Scenario_ExpectedResult` (e.g. `AddPart_AddTwoParts_SecondPartIsClearer`).

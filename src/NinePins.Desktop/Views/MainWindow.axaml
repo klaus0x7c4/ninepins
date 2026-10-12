@@ -1,0 +1,55 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NinePins.Desktop.ViewModels"
+        xmlns:i18n="using:NinePins.Desktop.I18n"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:globalization="using:System.Globalization"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="NinePins.Desktop.Views.MainWindow"
+        x:DataType="vm:MainViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="NinePins.Desktop">
+
+    <Design.DataContext>
+        <!-- This only sets the DataContext for the previewer in an IDE,
+             to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
+        <vm:MainViewModel />
+    </Design.DataContext>
+
+    <StackPanel Spacing="5">
+        <ComboBox
+            ItemsSource="{Binding Localizer.SupportedCultures}"
+            SelectedItem="{Binding Localizer.CurrentUICulture, Mode=TwoWay}"
+            HorizontalAlignment="Center">
+            <ComboBox.ItemTemplate>
+                <DataTemplate x:DataType="globalization:CultureInfo">
+                    <TextBlock Text="{Binding DisplayName}"/>
+                </DataTemplate>
+            </ComboBox.ItemTemplate>
+        </ComboBox>
+        <TextBlock Text="{i18n:Resx ProgramName}"
+                HorizontalAlignment="Center" />
+        <TextBlock HorizontalAlignment="Center">
+            <TextBlock Text="ForwardTest:" />
+            <TextBlock Text="{i18n:Resx ForwardTest}" />
+        </TextBlock>
+        <TextBlock HorizontalAlignment="Center" >
+            <TextBlock.Text>
+                <i18n:Resx Key="ArgumentTest">
+                    <i18n:ResxArg Value="TestValue" />
+                </i18n:Resx>
+            </TextBlock.Text>
+        </TextBlock>
+        <TextBlock Text="{i18n:Resx ArgumentTest, {Binding Greeting}}"
+                HorizontalAlignment="Center" />
+        <TextBlock Text="{i18n:Resx ArgumentTest, {i18n:Resx ProgramName}}"
+                HorizontalAlignment="Center" />
+        <TextBox Text="{Binding Greeting}"
+                HorizontalAlignment="Center"
+                VerticalAlignment="Center" />
+        <Grid DataContext="{Binding Localizer}" HorizontalAlignment="Center" Margin="0 10 0 0" >
+            <TextBlock Text="{Binding [ProgramName]}" Foreground="Red" />
+        </Grid>
+    </StackPanel>
+</Window>

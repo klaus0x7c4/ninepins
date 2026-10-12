@@ -1,0 +1,71 @@
+# Glossary
+
+German nine-pin bowling (*Kegeln*, discipline *Classic*) terms and the English names used in code.
+Entries marked *(tbd)* are proposals that still need confirmation.
+
+| German | English (code) | Meaning |
+|---|---|---|
+| Kegeln (Classic) | nine-pin bowling | Game with 9 pins and balls without finger holes |
+| Kegel | pin | One of the 9 pins |
+| Kugel | ball | |
+| Wurf | throw | A single delivery of the ball |
+| Volle / in die Vollen | full (throws) *(tbd)* | All 9 pins are set up for every throw |
+| Räumer / Abräumen | clearers / clearing | Pins stay down; play continues on the remaining "picture" until all 9 pins are down, then all 9 are set up again. Existing code: `RoundPart.AreClearers` |
+| Bild | picture *(tbd)* | The current pin constellation during clearing |
+| Fehlwurf | miss | A throw where no pin falls; counted per lane |
+| Bahn | lane | One lane of a bowling alley |
+| Bahnanlage | bowling alley / venue *(tbd)* | Facility with several lanes (usually 4 or 6) |
+| Satz | set | Playing one lane (full throws followed by clearers) |
+| Satzpunkt (SP) | set point | Awarded per lane in the international system |
+| Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
+| Spielbericht | match report | The document this application produces |
+| Spiel | match | A competition event between teams/players |
+| Spielnummer | match number | Official identifier of a match (code: `Match.Identifier`) |
+| Spielsystem | game system | Rules: number of throws, lanes, scoring |
+| Wettkampf / Wettbewerb | competition | |
+| Mannschaftswettkampf | team competition | |
+| Einzelwettbewerb | individual competition | |
+| Turnier | tournament | |
+| Mannschaft | team | |
+| Verein | club | Teams and players belong to a club |
+| Heimatverein | home club | The club a player belongs to |
+| Verband / Landesverband | association | e.g. TKV; a club belongs to an association |
+| Vereinslogo | club logo | |
+| Spielerfoto / Passfoto | player photo | Passport-style photo of a player |
+| Spieler/in | player | |
+| Passnummer | pass number *(tbd)* | Player license number; existing code: `Player.PassportId` |
+| Saison | season | e.g. "2026/2027" |
+| Liga / Klasse | league | |
+| Altersgruppe / Altersklasse | age group | e.g. U14, U19, Seniors |
+| Sportjahr | sports year | 1 July – 30 June; treated as identical to the season |
+| Jugend A/B/C, Junioren/Juniorinnen, Senioren/Seniorinnen A/B/C | (age group names) | Kept as German names in the master data |
+| Schiedsrichter | referee | |
+| Gastgeber / Heimmannschaft | host team | |
+| Gäste / Gastmannschaft | guest team | |
+| Endstand | final score | |
+| Auswechslung | substitution | Replacing a player during the match |
+| Auswechselspieler (Awsp.) | substitute | Player coming in during the match; may be from the same team |
+| Ersatzspieler | stand-in player *(tbd)* | Player from another team of the club helping out in this match; marked `[E]` (from a lower/other team) or `[OE]` (from a higher team). Not the same as a substitute! |
+| Spieltag | match day | Round number within the schedule |
+| Spielplan | schedule / fixtures | All matches of a league in a season |
+| Spielrecht | playing right | Permission of a player to play for a team |
+| Spieler-ID / Pass-Nr. | player ID | Same as pass number (renamed in the Excel tool) |
+| Staffel | division *(tbd)* | Parallel group within a league class, e.g. "Staffel II" |
+| Staffelleiter / Spielleiter | league manager *(tbd)* | Prepares schedule and player lists |
+| Spielart | match type | League match, cup match, international match, club match |
+| Tabellenpunkte | table points | Points for the league table (winner 2 : 0) |
+| Kegelpunkte (Zusatz-MP) | additional match points *(tbd)* | 2 MP for the team with more total pins |
+| Platzierung (Pl.) / Platzziffer (Pz) | placement *(tbd)* | Rank of a player within the team |
+| Endstand | final score | Sum of MP, e.g. 2.0 : 6.0 |
+| Heimsieg / Auswärtssieg | home win / away win | |
+| Ergebnisdienst | results service | Online service of the association (e.g. TKV) |
+| Bahnabnahme(-urkunde) | lane certification | Certificate with expiry date |
+| Bahnklassifizierung | lane classification | A–D |
+| Lauffläche | lane surface | Asphalt, plastic, segment, other |
+| Kegelmaterial | pin material | e.g. "Syndur Top" |
+| Abrechnungsblatt | tally sheet *(tbd)* | Printed sheet to transcribe lane machine print-outs |
+| FW / Fe | misses | Abbreviation on the report |
+| Abr | clearing pins | |
+| Ges | total pins | |
+| gF / gA / gV / gK | team total misses / clearing / full / pins | Report abbreviations |
+| TKV / DKBC | state association (Thuringia) / national association | Thüringer Kegelverband / Deutscher Keglerbund Classic |

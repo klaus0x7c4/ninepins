@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <data name="ArgumentTest" xml:space="preserve">
+    <value>Das erste Argument ist '{0}'.</value>
+  </data>
+  <data name="ForwardTest" xml:space="preserve">
+    <value>%ProgramName%</value>
+  </data>
+  <data name="ProgramName" xml:space="preserve">
+    <value>NinePins (Deutsch)</value>
+  </data>
+</root>

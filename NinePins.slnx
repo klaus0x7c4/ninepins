@@ -1,0 +1,11 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path="Directory.Build.props" />
+    <File Path="Directory.Packages.props" />
+    <File Path="src/Directory.Build.props" />
+  </Folder>
+  <Project Path="src/NinePins.Contracts/NinePins.Contracts.csproj" />
+  <Project Path="src/NinePins.NHib/NinePins.NHib.csproj" Id="11fdcbb0-70e7-49dc-bb24-206efa30f49f" />
+  <Project Path="src/NinePins.Desktop/NinePins.Desktop.csproj" />
+  <Project Path="test/NinePins.Tests/NinePins.Tests.csproj" />
+</Solution>
