@@ -108,6 +108,10 @@ season. Note: the "U" names do not strictly mean "under N" (e.g. U19 includes 19
 
 Unit tests for the calculation should use exactly these boundary dates.
 
+The migration `SeedAgeGroups` creates these 16 age groups **without validity period**, so they also
+apply to earlier seasons until the users restrict them (e.g. when entering past seasons with the
+former U18).
+
 ### Venue (bowling alley) – once per installation
 - The app runs on the **central PC of a bowling alley** (shared by teams of possibly several
   clubs). The venue is therefore entered
@@ -162,7 +166,13 @@ The master data (M1) are implemented in `NinePins.Contracts`: `Association`, `Cl
 (+ `AgeGroupCalculator`) and `Venue`. All entities derive from `Entity` (GUID v7 id, ADR-0012) and
 validate their rules themselves (`DomainValidationException` with `ValidationError` code, ADR-0011).
 
-Still an early draft (M3/M5):
+They are persisted (M2) in `NinePins.NHib` by auto mapping with conventions (ADR-0014); the schema
+is created by FluentMigrator migrations on app start (ADR-0006). The unique pass number and the
+single venue are enforced by unique constraints when saving (`PassNumberInUse`,
+`VenueAlreadyExists`). Not yet enforced when saving: overlapping age groups
+(`AgeGroup.CheckNoOverlap` must be called by the UI before saving, M4).
+
+Still an early draft (M3/M5), not mapped (they do not derive from `Entity`):
 - `Match` has no line-up, results, referee, checklist or final score; `State`/`Location`/`Facility`
   are untyped strings.
 - `RoundMode`/`MatchMode` (first draft of a configurable game system) are not NHibernate-ready

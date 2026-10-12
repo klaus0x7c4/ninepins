@@ -22,3 +22,4 @@ We record significant architecture and technology decisions as ADRs
 | [0011](0011-domain-validation.md) | Domain validation with always-valid entities and error codes | Accepted |
 | [0012](0012-entity-identity.md) | Entity identity with GUIDs assigned on creation | Accepted |
 | [0013](0013-nhibernate-session-as-repository.md) | NHibernate session as repository | Accepted |
+| [0014](0014-persistence-mapping-and-schema-conventions.md) | Persistence mapping and schema conventions | Accepted |

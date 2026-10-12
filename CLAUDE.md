@@ -66,7 +66,10 @@ dotnet run --project src/NinePins.Desktop
 - Persistence: NHibernate 5 + FluentNHibernate auto mapping with conventions, SQLite only
   (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004); the NHibernate
   `ISession` is the repository – no additional repository abstraction (ADR-0013)
-- Migrations: FluentMigrator, run on app start (ADR-0006)
+- Migrations: FluentMigrator in `NinePins.NHib/Migrations`, run on app start (ADR-0006); every
+  schema change is a new migration numbered with its creation time `yyyyMMddHHmm`, released
+  migrations are never edited; mapping conventions and storage formats (GUIDs/dates as text in
+  `UNIQUEIDENTIFIER`/`DATE` columns) in ADR-0014
 - PDF: QuestPDF, one class per exchangeable layout (ADR-0007)
 - DI: Microsoft.Extensions.DependencyInjection (ADR-0008)
 - Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)

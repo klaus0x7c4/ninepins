@@ -59,4 +59,8 @@ public enum ValidationError
     AgeGroupOverlaps = 23,
     /// <summary>the start year of a sports year is out of range; arguments: lowest and highest start year</summary>
     SportsYearOutOfRange = 24,
+    /// <summary>another player already has this pass number (Q50); checked when saving</summary>
+    PassNumberInUse = 25,
+    /// <summary>a venue already exists; there is exactly one per installation (Q13); checked when saving</summary>
+    VenueAlreadyExists = 26,
 }

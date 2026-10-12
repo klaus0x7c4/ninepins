@@ -1,0 +1,35 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NinePins.Desktop.ViewModels"
+        xmlns:i18n="using:NinePins.Desktop.I18n"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        x:Class="NinePins.Desktop.Views.StartupErrorWindow"
+        x:DataType="vm:StartupErrorViewModel"
+        Icon="/Assets/avalonia-logo.ico"
+        Title="{i18n:Resx StartupErrorWindow.Title}"
+        Width="520"
+        SizeToContent="Height"
+        CanResize="False"
+        WindowStartupLocation="CenterScreen">
+
+    <Design.DataContext>
+        <vm:StartupErrorViewModel />
+    </Design.DataContext>
+
+    <StackPanel Margin="24" Spacing="16">
+        <TextBlock Text="{i18n:Resx StartupErrorWindow.Title}"
+                   FontSize="20"
+                   FontWeight="SemiBold"
+                   TextWrapping="Wrap" />
+        <TextBlock Text="{i18n:Resx {Binding MessageKey}}"
+                   TextWrapping="Wrap" />
+        <SelectableTextBlock Text="{i18n:Resx StartupErrorWindow.LogHint, {Binding LogDirectory}}"
+                             TextWrapping="Wrap" />
+        <Button Content="{i18n:Resx Common.Close}"
+                Command="{Binding CloseCommand}"
+                IsDefault="True"
+                HorizontalAlignment="Right" />
+    </StackPanel>
+</Window>

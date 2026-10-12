@@ -25,16 +25,23 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Validation rules + unit tests (always-valid entities, `ValidationError` codes with texts in
   German/English, ADR-0011)
 
-## M2 – Persistence
-- ☐ `Database`/session factory setup for SQLite (file location: Q21)
-- ☐ Auto mapping conventions (ids, names, foreign keys, cascades) + overrides where needed
-- ☐ Map ids with the `assigned` generator and `Version` as NHibernate version (unsaved-value 0),
+## M2 – Persistence ☑ (completed 2026-10-12)
+- ☑ `Database`/session factory setup for SQLite (file location: Q21)
+- ☑ Auto mapping conventions (ids, names, foreign keys, cascades) + overrides where needed (ADR-0014)
+- ☑ Map ids with the `assigned` generator and `Version` as NHibernate version (unsaved-value 0),
   field access for validated properties, column lengths from the entity constants, images lazily
   loaded (ADR-0011, ADR-0012)
-- ☐ Unique pass number (if given), exactly one venue per installation – checked when saving
-- ☐ Seed the default TKV age groups (domain-model.md)
-- ☐ Migrations executed on app start
-- ☐ Integration tests: migrations on SQLite in-memory + mapping validation
+- ☑ Unique pass number (if given), exactly one venue per installation – checked when saving
+  (unique constraints, translated to `ValidationError` codes; ADR-0014)
+- ☑ Seed the default TKV age groups (domain-model.md)
+- ☑ Migrations executed on app start; an existing database file is backed up before a schema
+  upgrade (`backups/ninepins-schema<N>.db`, written to a temporary file first, ADR-0014)
+- ☑ Replaced or removed club logos / player photos are deleted (triggers, ADR-0014)
+- ☑ Databases with migrations unknown to the app are refused; app instances started at the same
+  time migrate one after the other (ADR-0014)
+- ☑ Localized startup error window if the database cannot be opened or upgraded
+- ☑ Integration tests: migrations on SQLite in-memory + mapping validation; reusing a freed unique
+  value (pass number, venue) needs a flush in between (documented by tests, ADR-0014)
 
 ## M3 – Scoring engine (120 throws first)
 - ☐ Game system model (120 / 100 / 200 throws), extensible
@@ -50,6 +57,10 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
 - ☐ Image import for club logos and player photos: downscale large images, re-encode as PNG/JPEG
 - ☐ Delete protection for data still referenced by matches
+- ☐ Save in a short session per operation (a session is unusable after an exception); flush
+  between freeing and reusing a pass number or replacing the venue; show the
+  errors detected when saving (`PassNumberInUse`, `VenueAlreadyExists`); call
+  `AgeGroup.CheckNoOverlap` with the stored age groups before saving an age group (ADR-0014)
 
 ## M5 – Match report workflow
 - ☐ "Start new match report" with minimal input (smart defaults from league/teams)
@@ -75,8 +86,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
   `Program` / `MainViewModel`)
 - ☐ Make log levels and log file limits configurable (ADR-0005; currently constants in
   `SerilogSetup`, together with the application settings file)
-- ☐ Show unexpected UI exceptions to the user as a localized message (global handler currently
-  only logs)
+- ◐ Show unexpected UI exceptions to the user as a localized message: done for database errors on
+  startup (`StartupErrorWindow`); the global handler for later exceptions still only logs
 - ☐ Application settings file (user preferences, not domain data) in
   `<LocalApplicationData>/NinePins/`, readable before the database is opened; missing or invalid
   file → defaults. Format/library to be decided (ADR).

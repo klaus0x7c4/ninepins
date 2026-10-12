@@ -31,18 +31,48 @@ public partial class App : Application
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             desktop.Exit += (_, _) => _services.Dispose();
 
-            NHibernateLogging.UseLoggerFactory(_services.GetRequiredService<ILoggerFactory>());
-
-            // must be set before any XAML using the Resx markup extension is loaded
+            // must be set before any XAML using the Resx markup extension is loaded, also for the error window
             InitializeLocalization(_services.GetRequiredService<ILocalizer>());
 
-            desktop.MainWindow = new MainWindow
-            {
-                DataContext = _services.GetRequiredService<MainViewModel>(),
-            };
+            NHibernateLogging.UseLoggerFactory(_services.GetRequiredService<ILoggerFactory>());
+            desktop.MainWindow = TryMigrateDatabase(_services) is { } errorMessageKey
+                ? new StartupErrorWindow
+                {
+                    DataContext = new StartupErrorViewModel(
+                        errorMessageKey, _services.GetRequiredService<AppPaths>().LogDirectory, () => desktop.Shutdown(1)),
+                }
+                : new MainWindow
+                {
+                    DataContext = _services.GetRequiredService<MainViewModel>(),
+                };
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    /// <summary>
+    /// creates or upgrades the database before it is used (ADR-0006)
+    /// </summary>
+    /// <returns>null if the database can be used, otherwise the resource key of the error message</returns>
+    private static string? TryMigrateDatabase(IServiceProvider services)
+    {
+        var log = services.GetRequiredService<ILogger<App>>();
+        try
+        {
+            services.GetRequiredService<Database>().Migrate();
+            return null;
+        }
+        catch (UnknownSchemaVersionException ex)
+        {
+            log.LogError(ex, "The database was upgraded by a newer version of NinePins");
+            return StartupErrorViewModel.UnknownSchemaVersionKey;
+        }
+        catch (Exception ex)
+        {
+            // the app cannot work without its database; the user gets a message instead of a crash
+            log.LogCritical(ex, "Cannot open or upgrade the database");
+            return StartupErrorViewModel.DatabaseFailedKey;
+        }
     }
 
     private static void InitializeLocalization(ILocalizer localizer)

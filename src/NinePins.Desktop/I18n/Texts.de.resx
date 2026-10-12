@@ -135,6 +135,12 @@
   <data name="ValidationError.SportsYearOutOfRange" xml:space="preserve">
     <value>Das Jahr muss zwischen {0} und {1} liegen.</value>
   </data>
+  <data name="ValidationError.PassNumberInUse" xml:space="preserve">
+    <value>Ein anderer Spieler hat bereits diese Passnummer.</value>
+  </data>
+  <data name="ValidationError.VenueAlreadyExists" xml:space="preserve">
+    <value>Es wurde bereits eine Bahnanlage erfasst. Pro Installation ist nur eine Bahnanlage möglich; bitte die vorhandene bearbeiten.</value>
+  </data>
   <data name="ValidationError.TeamAlreadyRegisteredInSeason" xml:space="preserve">
     <value>Die Mannschaft ist für diese Saison bereits gemeldet.</value>
   </data>
@@ -146,5 +152,20 @@
   </data>
   <data name="ValidationError.ValidityRangeInvalid" xml:space="preserve">
     <value>Das Ende der Gültigkeit darf nicht vor ihrem Beginn liegen.</value>
+  </data>
+  <data name="Common.Close" xml:space="preserve">
+    <value>Schließen</value>
+  </data>
+  <data name="StartupErrorWindow.Title" xml:space="preserve">
+    <value>NinePins kann nicht gestartet werden</value>
+  </data>
+  <data name="StartupErrorWindow.DatabaseFailed" xml:space="preserve">
+    <value>Die Datenbank konnte nicht geöffnet oder aktualisiert werden. Bitte an die Person wenden, die diesen PC betreut.</value>
+  </data>
+  <data name="StartupErrorWindow.UnknownSchemaVersion" xml:space="preserve">
+    <value>Die Datenbank wurde bereits von einer neueren Version von NinePins aktualisiert. Bitte die neueste Version von NinePins wieder installieren.</value>
+  </data>
+  <data name="StartupErrorWindow.LogHint" xml:space="preserve">
+    <value>Details stehen in den Protokolldateien in {0}.</value>
   </data>
 </root>

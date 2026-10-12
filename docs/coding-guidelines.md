@@ -26,6 +26,10 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
   when a second implementation or a test actually needs it.
 - **Persistence:** NHibernate's `ISession` is the repository and unit of work – use it directly.
   No `IRepository<T>`, per-entity repositories or unit-of-work wrappers (ADR-0013).
+- **Schema changes:** a new or changed entity is mapped by the conventions (ADR-0014) and needs a
+  new migration in `NinePins.NHib/Migrations` with literal values, numbered with its creation time
+  `yyyyMMddHHmm`; never edit a released migration. The schema validation test checks that mapping
+  and migrations match.
 - **Domain logic lives in `NinePins.Contracts`** (scoring, age groups, validation of domain
   rules) and is testable without database and UI. The UI and the persistence layer do not
   calculate results themselves.
