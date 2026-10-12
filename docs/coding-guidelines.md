@@ -24,6 +24,8 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
   - **Lane control** (later stage): connected through an interface.
 - Otherwise: **no abstractions in advance** (YAGNI). Introduce an interface or extension point
   when a second implementation or a test actually needs it.
+- **Persistence:** NHibernate's `ISession` is the repository and unit of work – use it directly.
+  No `IRepository<T>`, per-entity repositories or unit-of-work wrappers (ADR-0013).
 - **Domain logic lives in `NinePins.Contracts`** (scoring, age groups, validation of domain
   rules) and is testable without database and UI. The UI and the persistence layer do not
   calculate results themselves.

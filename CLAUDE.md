@@ -64,7 +64,8 @@ dotnet run --project src/NinePins.Desktop
 - .NET 10, C#
 - UI: Avalonia UI 12 (Fluent theme), MVVM with CommunityToolkit.Mvvm
 - Persistence: NHibernate 5 + FluentNHibernate auto mapping with conventions, SQLite only
-  (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004)
+  (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004); the NHibernate
+  `ISession` is the repository – no additional repository abstraction (ADR-0013)
 - Migrations: FluentMigrator, run on app start (ADR-0006)
 - PDF: QuestPDF, one class per exchangeable layout (ADR-0007)
 - DI: Microsoft.Extensions.DependencyInjection (ADR-0008)
