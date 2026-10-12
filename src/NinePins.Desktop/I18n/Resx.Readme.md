@@ -21,7 +21,7 @@ Texts live in `Texts.resx` (neutral = English) and `Texts.de.resx` (German). In 
 | Messages from view models | `<View>.<Message>` | `MatchReportView.LineupIncomplete` |
 | Generic UI words | `Common.<Text>` | `Common.Save`, `Common.Cancel` |
 | Domain terms (glossary) | `Term.<GlossaryName>` | `Term.TotalPins`, `Term.ClearingPins` |
-| Enum values (fixed by code) | `<EnumName>.<Value>` | `TeamType.Men` |
+| Enum values (fixed by code) | `<EnumName>.<Value>` | `Gender.Female`, `ValidationError.NameRequired` |
 
 - English identifiers in PascalCase (`Title`, not `Titel`), domain terms named as in `docs/glossary.md`.
 - `<View>` is the view's class name, so keys can be found by searching for it.

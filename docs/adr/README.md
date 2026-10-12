@@ -19,3 +19,5 @@ We record significant architecture and technology decisions as ADRs
 | [0008](0008-dependency-injection.md) | Dependency injection with Microsoft.Extensions.DependencyInjection | Accepted |
 | [0009](0009-localization-with-resx.md) | Localization with resx resources and the Resx markup extension | Accepted |
 | [0010](0010-mit-license.md) | MIT license | Accepted |
+| [0011](0011-domain-validation.md) | Domain validation with always-valid entities and error codes | Accepted |
+| [0012](0012-entity-identity.md) | Entity identity with GUIDs assigned on creation | Accepted |

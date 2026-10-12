@@ -9,6 +9,7 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 
 ### Player
 - Last name, first name, date of birth, pass number / player ID, gender
+- Pass number: **optional, but unique** if given (Q50); uniqueness is checked when saving (M2).
 - Gender: **female / male** only.
 - The report always prints the birth month/year (`MM.YY`) next to the ID.
 - Belongs to a **club** (home club).
@@ -26,13 +27,16 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
   of the same club.
 
 ### Association
-- State association a club belongs to, e.g. TKV (Thüringer Kegelverband). Name.
+- State association a club belongs to, e.g. TKV (Thüringer Kegelverband).
+- Name (e.g. "Thüringer Kegelverband") and optional abbreviation for the report header (e.g. "TKV").
 
 ### Images (club logo, player photo)
 - Stored **in the database** (backed up together with all other data, Q46).
 - Large images are **downscaled on import** to a reasonable size – only moderately, so they still
   look sharp on large displays (projector, lane result display). The exact maximum size is set
-  during implementation.
+  during implementation (import, M4).
+- An image is an entity of its own (PNG or JPEG), so lists of clubs/players load without the image
+  content; a changed image is replaced by a new one.
 
 ### Team
 - Name
@@ -44,8 +48,12 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
   the team in club B, flagged as guest player.
 - Stand-in players from other teams of the same club are *not* part of the registration; they are
   selected per match (`[E]`/`[OE]`, see [game-systems.md](game-systems.md#substitutions-and-stand-in-players)).
-- **(open)** Team type (women/men/mixed, existing `TeamType`) – derivable from the league's age
-  group?
+- A team does not change its club. One registration per team and season (`Team.Register`); a
+  player may have playing rights in several teams of a season (e.g. own youth team + guest player).
+- The guest flag is determined when the playing right is granted (player's club ≠ team's club) and
+  stays unchanged if the player changes clubs later.
+- No team type: women/men/mixed results from the category of the league the team is registered in
+  (Q47).
 
 ### Season
 - Name (e.g. `2026/2027`), start date, end date
@@ -54,8 +62,11 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 ### League
 - Name, assigned to a season (e.g. "3. Landesklasse Männer – 120 Wurf, Staffel II")
 - Game system and number of players per team (4/6) – both preset per league in the Excel tool
-- Age category (e.g. Männer)
-- **(open)** Teams participating in the league? Division (*Staffel*) as separate attribute?
+- **Category** as in the Excel tool (Q47): senior women, senior men, women, men, youth female,
+  youth male, mixed. Not an age group, because age groups are gender-specific and mixed leagues exist.
+- Allowed players per team: 120 throws 4 or 6, 100 throws 4 or 6, 200 throws 6.
+- The participating teams follow from the team registrations. The division (*Staffel*) is part of
+  the name (no separate attribute for now).
 
 ### Age group
 - **Age groups change over time** (e.g. U18 became U19) → must be master data, not an enum, and
@@ -63,7 +74,14 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 - The Excel player list uses values like "allgemein", "Sen A", "u23" (optional field).
 - **Gender-specific:** each age group exists per gender with its own name; the player has a gender
   and the age group must match age *and* gender (as in the existing `AgeGroup` draft).
-- Age limits are stored as **ages** (min/max), not as birth years, so they stay valid every year.
+- Age limits are stored as **ages** (min/max, each optional), not as birth years, so they stay
+  valid every year.
+- **Validity period** (optional "valid from" / "valid until", Q48): changed rules become new age
+  groups; the old ones keep their limits and get a "valid until" date. The calculation only uses
+  age groups valid on the season's reference date (its last day). Overlapping age groups (same
+  gender, ages and validity) are rejected before saving (`AgeGroup.CheckNoOverlap` with all
+  stored age groups, `AgeGroupOverlaps`); the calculation still reports them as
+  `AgeGroupAmbiguous`.
 
 #### Calculation rule (DKBC sports regulations)
 - Season = **sports year: 1 July – 30 June** of the following year.
@@ -71,7 +89,7 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
   place, i.e. the age on the **last day of the season** (30 June).
 - Example: born 15 Mar 2008, season 2026/27 → reaches 19 on 15 Mar 2027 → age 19 → U19.
 
-#### Default age groups (to be seeded)
+#### Default age groups (seeded by a migration in M2)
 
 Source: TKV, "Altersklassen für die Saison 2026/2027"
 (https://www.tkv-kegeln.de/index.php?article_id=68). Ages = age on 30 June at the end of the
@@ -99,6 +117,8 @@ Unit tests for the calculation should use exactly these boundary dates.
 - Data: name, town (sample reports: "Ort" and "Bahnanlage" are separate fields), **lane
   certification valid until** (*Bahnabnahme*, comparable to a vehicle inspection – warn when
   expired), lane classification (A–D), lane surface, pin material (from the Excel basic inputs).
+  Name and town are required, the other data optional. Exactly one venue per installation is
+  ensured when saving (M2/M4).
 - The venue data are **copied into each report as defaults and can be overridden per report**
   (e.g. a report entered afterwards for a match played elsewhere).
 
@@ -135,14 +155,15 @@ Unit tests for the calculation should use exactly these boundary dates.
 - Lifecycle: in progress → finished. A **finished report can be reopened**, e.g. to correct a typo
   or to print it again. Changes after finishing are not tracked (for now).
 
-## Existing code vs. requirements
+## Implementation status
 
-The current classes in `NinePins.Contracts` are an early draft. Known gaps:
-- `Player` has no gender property.
+The master data (M1) are implemented in `NinePins.Contracts`: `Association`, `Club`, `Player`,
+`Image`, `Team`, `TeamRegistration`, `PlayingRight`, `Season`, `League`, `AgeGroup`
+(+ `AgeGroupCalculator`) and `Venue`. All entities derive from `Entity` (GUID v7 id, ADR-0012) and
+validate their rules themselves (`DomainValidationException` with `ValidationError` code, ADR-0011).
+
+Still an early draft (M3/M5):
 - `Match` has no line-up, results, referee, checklist or final score; `State`/`Location`/`Facility`
   are untyped strings.
-- `Team` has no registration/roster per season.
-- `BiologicalSex` has a value `None`; the domain only knows female/male.
-- `League` has no game system / number of players.
-- Entities are not yet NHibernate-ready (non-virtual members, missing parameterless constructors
-  for `Team`, `RoundMode`, `MatchModePlayer`).
+- `RoundMode`/`MatchMode` (first draft of a configurable game system) are not NHibernate-ready
+  and will be reworked with the scoring engine (M3).

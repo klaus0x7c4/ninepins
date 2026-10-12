@@ -93,6 +93,9 @@ dotnet run --project src/NinePins.Desktop
 - Text files: UTF-8 without BOM, LF line endings (enforced by `.gitattributes`).
 - Entities in `NinePins.Contracts` must stay persistence-ignorant but NHibernate-compatible
   (see ADR-0004 notes: virtual members, protected parameterless constructors).
+  Entities derive from `Entity` (GUID v7 id, ADR-0012) and are always valid: violated domain rules
+  throw `DomainValidationException` with a `ValidationError` code; every code and every enum shown
+  in the UI needs a text in `Texts.resx` and `Texts.de.resx` (ADR-0011, checked by a test).
 - UI texts: resource keys follow the naming convention in
   [src/NinePins.Desktop/I18n/Resx.Readme.md](src/NinePins.Desktop/I18n/Resx.Readme.md)
   (`<View>.<Element>`, `Common.*`, `Term.*`, `EnumName.Value`).

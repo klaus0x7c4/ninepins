@@ -12,7 +12,139 @@
   <data name="ForwardTest" xml:space="preserve">
     <value>%ProgramName%</value>
   </data>
+  <data name="GameSystem.Throws100" xml:space="preserve">
+    <value>100 throws</value>
+  </data>
+  <data name="GameSystem.Throws120" xml:space="preserve">
+    <value>120 throws</value>
+  </data>
+  <data name="GameSystem.Throws200" xml:space="preserve">
+    <value>200 throws</value>
+  </data>
+  <data name="Gender.Female" xml:space="preserve">
+    <value>female</value>
+  </data>
+  <data name="Gender.Male" xml:space="preserve">
+    <value>male</value>
+  </data>
+  <data name="LaneClassification.A" xml:space="preserve">
+    <value>A</value>
+  </data>
+  <data name="LaneClassification.B" xml:space="preserve">
+    <value>B</value>
+  </data>
+  <data name="LaneClassification.C" xml:space="preserve">
+    <value>C</value>
+  </data>
+  <data name="LaneClassification.D" xml:space="preserve">
+    <value>D</value>
+  </data>
+  <data name="LaneSurface.Asphalt" xml:space="preserve">
+    <value>Asphalt</value>
+  </data>
+  <data name="LaneSurface.Other" xml:space="preserve">
+    <value>Other</value>
+  </data>
+  <data name="LaneSurface.Plastic" xml:space="preserve">
+    <value>Plastic</value>
+  </data>
+  <data name="LaneSurface.Segment" xml:space="preserve">
+    <value>Segment</value>
+  </data>
+  <data name="LeagueCategory.Men" xml:space="preserve">
+    <value>Men</value>
+  </data>
+  <data name="LeagueCategory.Mixed" xml:space="preserve">
+    <value>Mixed</value>
+  </data>
+  <data name="LeagueCategory.SeniorMen" xml:space="preserve">
+    <value>Senior men</value>
+  </data>
+  <data name="LeagueCategory.SeniorWomen" xml:space="preserve">
+    <value>Senior women</value>
+  </data>
+  <data name="LeagueCategory.Women" xml:space="preserve">
+    <value>Women</value>
+  </data>
+  <data name="LeagueCategory.YouthFemale" xml:space="preserve">
+    <value>Youth (female)</value>
+  </data>
+  <data name="LeagueCategory.YouthMale" xml:space="preserve">
+    <value>Youth (male)</value>
+  </data>
   <data name="ProgramName" xml:space="preserve">
     <value>NinePins (English)</value>
+  </data>
+  <data name="ValidationError.AbbreviationTooLong" xml:space="preserve">
+    <value>The abbreviation must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.AgeGroupAmbiguous" xml:space="preserve">
+    <value>More than one age group applies. Please check the age groups for overlapping ages.</value>
+  </data>
+  <data name="ValidationError.AgeGroupOverlaps" xml:space="preserve">
+    <value>The age group overlaps with the age group "{0}" in ages and validity.</value>
+  </data>
+  <data name="ValidationError.AgeNegative" xml:space="preserve">
+    <value>An age must not be negative.</value>
+  </data>
+  <data name="ValidationError.AgeRangeInvalid" xml:space="preserve">
+    <value>The maximum age must not be lower than the minimum age.</value>
+  </data>
+  <data name="ValidationError.BirthDateAfterAgeReferenceDate" xml:space="preserve">
+    <value>The player is not born yet at the end of the season. Please check the birth date.</value>
+  </data>
+  <data name="ValidationError.BirthDateTooEarly" xml:space="preserve">
+    <value>The birth date must not be before {0:d}.</value>
+  </data>
+  <data name="ValidationError.FirstNameRequired" xml:space="preserve">
+    <value>Please enter a first name.</value>
+  </data>
+  <data name="ValidationError.FirstNameTooLong" xml:space="preserve">
+    <value>The first name must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.ImageEmpty" xml:space="preserve">
+    <value>The image is empty.</value>
+  </data>
+  <data name="ValidationError.LastNameRequired" xml:space="preserve">
+    <value>Please enter a last name.</value>
+  </data>
+  <data name="ValidationError.LastNameTooLong" xml:space="preserve">
+    <value>The last name must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.NameRequired" xml:space="preserve">
+    <value>Please enter a name.</value>
+  </data>
+  <data name="ValidationError.NameTooLong" xml:space="preserve">
+    <value>The name must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.PassNumberTooLong" xml:space="preserve">
+    <value>The pass number must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.PinMaterialTooLong" xml:space="preserve">
+    <value>The pin material must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.PlayerAlreadyRegistered" xml:space="preserve">
+    <value>The player is already registered for this team.</value>
+  </data>
+  <data name="ValidationError.PlayersPerTeamNotSupported" xml:space="preserve">
+    <value>This game system is not played with {0} players per team (possible: {1}).</value>
+  </data>
+  <data name="ValidationError.SeasonEndNotAfterStart" xml:space="preserve">
+    <value>The end of the season must be after its start.</value>
+  </data>
+  <data name="ValidationError.SportsYearOutOfRange" xml:space="preserve">
+    <value>The year must be between {0} and {1}.</value>
+  </data>
+  <data name="ValidationError.TeamAlreadyRegisteredInSeason" xml:space="preserve">
+    <value>The team is already registered for this season.</value>
+  </data>
+  <data name="ValidationError.TownRequired" xml:space="preserve">
+    <value>Please enter a town.</value>
+  </data>
+  <data name="ValidationError.TownTooLong" xml:space="preserve">
+    <value>The town must not be longer than {0} characters.</value>
+  </data>
+  <data name="ValidationError.ValidityRangeInvalid" xml:space="preserve">
+    <value>The end of the validity must not be before its start.</value>
   </data>
 </root>

@@ -63,3 +63,7 @@ _No open questions at the moment._
 | Q45 | Club attributes | Name, association (e.g. TKV), optional logo. Club number omitted for now (not on the report, unclear whether uniform across associations). Players have a home club and an optional photo (no paper passes any more; some lane systems show player photos). Answered 2026-10-12. |
 | Q46 | Image storage | Club logos and player photos are stored in the database. Large images are downscaled on import to a reasonable size, but only moderately so they do not pixelate on large displays (e.g. lane result display). Answered 2026-10-12. |
 | Q41 | Match report language | A culture can be passed in when the report is created; default `de-DE`. Independent of UI language and regional settings. Answered 2026-10-12. |
+| Q47 | League category / team type | Enum `LeagueCategory` as in the Excel tool (senior women, senior men, women, men, youth female, youth male, mixed) on the league; no team type on the team. Answered 2026-10-12. |
+| Q48 | History of age groups | Optional validity period (valid from / valid until) per age group; changed rules become new age groups, the calculation uses the age groups valid in the season. Answered 2026-10-12. |
+| Q49 | Validation of domain rules | Always-valid entities throwing `DomainValidationException` with a `ValidationError` code, localized by the UI; form validation in view models (ADR-0011). Answered 2026-10-12. |
+| Q50 | Pass number required / unique? | Optional, but unique if given. Answered 2026-10-12. |

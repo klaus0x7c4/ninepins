@@ -40,6 +40,9 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
 
 - **Throw early:** validate arguments and domain rules where they enter (e.g.
   `ArgumentNullException.ThrowIfNull`, `ArgumentOutOfRangeException.ThrowIfNegative`).
+- **Domain rules** (user input errors) throw `DomainValidationException` with a `ValidationError`
+  code; entities are always valid. Programming errors (null, undefined enum values) throw the
+  usual argument exceptions (ADR-0011).
 - **Catch late:** only where the exception can really be handled, or at the UI boundary, where it
   is logged and shown to the user as an understandable, localized message.
 - A **global handler** catches and logs everything unexpected.

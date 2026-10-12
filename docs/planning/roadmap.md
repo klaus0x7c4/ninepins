@@ -17,20 +17,29 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Wire project references (Desktop → Contracts, NHib), set up DI + Serilog (AppData, size-based
   rolling) in the app shell; NHibernate logging bridged to the same pipeline
 
-## M1 – Domain model: master data
-- ☐ Association, Club (with logo), Player (with photo), Team, team registration per season (+ guest players), Season, League
-  (+ game system, players per team), Age group (+ calculation), venue of the installation (stored in the database, Q42)
-- ☐ Make entities NHibernate-compatible (virtual members, protected parameterless constructors)
-- ☐ Validation rules + unit tests
+## M1 – Domain model: master data ☑ (completed 2026-10-12)
+- ☑ Association, Club (with logo), Player (with photo), Team, team registration per season (+ guest players), Season, League
+  (+ category, game system, players per team), Age group (+ validity, calculation), venue of the installation (Q42, Q47–Q50)
+- ☑ Make entities NHibernate-compatible (virtual members, protected parameterless constructors;
+  checked by a test with NHibernate's proxy validator); ids: GUID v7 assigned on creation (ADR-0012)
+- ☑ Validation rules + unit tests (always-valid entities, `ValidationError` codes with texts in
+  German/English, ADR-0011)
 
 ## M2 – Persistence
 - ☐ `Database`/session factory setup for SQLite (file location: Q21)
 - ☐ Auto mapping conventions (ids, names, foreign keys, cascades) + overrides where needed
+- ☐ Map ids with the `assigned` generator and `Version` as NHibernate version (unsaved-value 0),
+  field access for validated properties, column lengths from the entity constants, images lazily
+  loaded (ADR-0011, ADR-0012)
+- ☐ Unique pass number (if given), exactly one venue per installation – checked when saving
+- ☐ Seed the default TKV age groups (domain-model.md)
 - ☐ Migrations executed on app start
 - ☐ Integration tests: migrations on SQLite in-memory + mapping validation
 
 ## M3 – Scoring engine (120 throws first)
 - ☐ Game system model (120 / 100 / 200 throws), extensible
+  (one class per game system; replaces `GameSystemExtensions.GetSupportedPlayersPerTeam` and the
+  `RoundMode`/`MatchMode` draft; the `GameSystem` enum stays the stored key)
 - ☐ Lane results: full + total + misses → clearing calculated
 - ☐ SP, MP per duel incl. tie rules, additional team MP, final score, table points, placement
 - ☐ Thorough unit tests, using the sample reports as test cases
@@ -38,6 +47,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 ## M4 – Master data UI
 - ☐ Application shell with navigation
 - ☐ List + edit views (create, edit, delete) for each master data entity
+- ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
+- ☐ Image import for club logos and player photos: downscale large images, re-encode as PNG/JPEG
 - ☐ Delete protection for data still referenced by matches
 
 ## M5 – Match report workflow

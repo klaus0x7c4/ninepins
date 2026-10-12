@@ -14,7 +14,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Bild | picture *(tbd)* | The current pin constellation during clearing |
 | Fehlwurf | miss | A throw where no pin falls; counted per lane |
 | Bahn | lane | One lane of a bowling alley |
-| Bahnanlage | bowling alley / venue *(tbd)* | Facility with several lanes (usually 4 or 6) |
+| Bahnanlage | venue | Facility with several lanes (usually 2 or 4, sometimes more 6, 8, ...); code: `Venue`, once per installation |
 | Satz | set | Playing one lane (full throws followed by clearers) |
 | Satzpunkt (SP) | set point | Awarded per lane in the international system |
 | Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
@@ -33,7 +33,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Vereinslogo | club logo | |
 | Spielerfoto / Passfoto | player photo | Passport-style photo of a player |
 | Spieler/in | player | |
-| Passnummer | pass number *(tbd)* | Player license number; existing code: `Player.PassportId` |
+| Passnummer | pass number | Player license number; code: `Player.PassNumber` (optional, unique) |
 | Saison | season | e.g. "2026/2027" |
 | Liga / Klasse | league | |
 | Altersgruppe / Altersklasse | age group | e.g. U14, U19, Seniors |
@@ -48,7 +48,11 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Ersatzspieler | stand-in player *(tbd)* | Player from another team of the club helping out in this match; marked `[E]` (from a lower/other team) or `[OE]` (from a higher team). Not the same as a substitute! |
 | Spieltag | match day | Round number within the schedule |
 | Spielplan | schedule / fixtures | All matches of a league in a season |
-| Spielrecht | playing right | Permission of a player to play for a team |
+| Spielrecht | playing right | Permission of a player to play for a team in a season; code: `PlayingRight` |
+| Mannschaftsmeldung | team registration | Registration of a team for a season in a league, holds the playing rights; code: `TeamRegistration` |
+| Gastspielgenehmigung | guest playing permit | Player of another club registered in a team; code: `PlayingRight.IsGuestPlayer` |
+| Geschlecht | gender | Female / male; code: `Gender` |
+| Kategorie (Liga) | league category | Women, men, seniors, youth, mixed; code: `LeagueCategory` |
 | Spieler-ID / Pass-Nr. | player ID | Same as pass number (renamed in the Excel tool) |
 | Staffel | division *(tbd)* | Parallel group within a league class, e.g. "Staffel II" |
 | Staffelleiter / Spielleiter | league manager *(tbd)* | Prepares schedule and player lists |
