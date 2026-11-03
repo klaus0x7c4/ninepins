@@ -10,6 +10,7 @@ into the relevant requirements document or ADR and the question is listed under 
 | # | Question | Status |
 |---|---|---|
 | Q51 | Do pass numbers outside Germany contain letters? If so, should uniqueness ignore upper/lower case (`ab-123` = `AB-123`)? | In Germany only digits are used (2026-11-03); other countries unknown. The unique index `UX_Player_PassNumber` compares case-sensitively. If needed, a later migration recreates it with `COLLATE NOCASE` (or the entity normalizes the value); this only fails if numbers differing in case already exist. |
+| Q52 | Are the derived values of a match report (SP, MP, team totals, final score, table points, placements) stored or always calculated from the lane results? Storing allows queries (e.g. season tables) and keeps finished reports unchanged if a scoring rule changes later; calculating avoids inconsistent data. | Open – needed for M3 (match report persistence). |
 
 ### Localization
 _No open questions at the moment._

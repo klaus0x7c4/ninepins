@@ -172,7 +172,7 @@ single venue are enforced by unique constraints when saving (`PassNumberInUse`,
 `VenueAlreadyExists`). Not yet enforced when saving: overlapping age groups
 (`AgeGroup.CheckNoOverlap` must be called by the UI before saving, M4).
 
-Still an early draft (M3/M5), not mapped (they do not derive from `Entity`):
+Still an early draft (reworked and persisted in M3), not mapped (they do not derive from `Entity`):
 - `Match` has no line-up, results, referee, checklist or final score; `State`/`Location`/`Facility`
   are untyped strings.
 - `RoundMode`/`MatchMode` (first draft of a configurable game system) are not NHibernate-ready

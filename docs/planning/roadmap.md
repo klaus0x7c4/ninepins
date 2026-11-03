@@ -43,7 +43,14 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Integration tests: migrations on SQLite in-memory + mapping validation; reusing a freed unique
   value (pass number, venue) needs a flush in between (documented by tests, ADR-0014)
 
-## M3 – Scoring engine (120 throws first)
+## M3 – Match report model and scoring engine (120 throws first)
+- ☐ Match report domain model (replaces the `Match` draft; domain-model.md "Match"): `Entity`,
+  always valid; league, match number/day/type, host and guest team, date and times, venue data
+  (defaults from the installation's venue), line-up per position incl. stand-ins `[E]`/`[OE]` and
+  substitutes with throw number, results per position and lane, checklist (configurable items),
+  referee OK, remarks, names, lifecycle in progress → finished (reopenable)
+- ☐ Persistence of the match report: mapping by the conventions, migration, round-trip tests
+  (ADR-0014); whether derived values (SP, MP, final score, …) are stored: Q52
 - ☐ Game system model (120 / 100 / 200 throws), extensible
   (one class per game system; replaces `GameSystemExtensions.GetSupportedPlayersPerTeam` and the
   `RoundMode`/`MatchMode` draft; the `GameSystem` enum stays the stored key)
