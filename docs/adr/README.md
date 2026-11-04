@@ -24,3 +24,5 @@ We record significant architecture and technology decisions as ADRs
 | [0013](0013-nhibernate-session-as-repository.md) | NHibernate session as repository | Accepted |
 | [0014](0014-persistence-mapping-and-schema-conventions.md) | Persistence mapping and schema conventions | Accepted |
 | [0015](0015-archive-referenced-master-data.md) | Archive instead of delete for referenced master data | Accepted |
+| [0016](0016-ui-concept-and-navigation.md) | UI concept: start tiles, in-window navigation and master-detail views | Accepted |
+| [0017](0017-image-import-with-skiasharp.md) | Image import with SkiaSharp | Accepted |

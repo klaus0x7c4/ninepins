@@ -59,15 +59,27 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ SP, MP per duel incl. tie rules, additional team MP, final score, table points, placement
 - ☑ Thorough unit tests, using the sample reports as test cases
 
-## M4 – Master data UI
-- ☐ Application shell with navigation
-- ☐ List + edit views (create, edit, delete) for each master data entity
+## M4 – Master data UI (concept: ADR-0016, Q72–Q78)
+- ☐ Application shell: start page with large tiles, navigation inside the main window
+  (`NavigationService`, page stack, *Back* + breadcrumb)
+- ☐ Own MVVM message box as an overlay in the main window (`IDialogService`)
+- ☐ Global error handler: localized error message box with an expander for the exception details
+  (Q75)
+- ☐ First-time setup when no venue exists: venue, first association
+- ☐ Settings page: UI language, venue; in-memory `AppSettings` (settings file later, Q78)
+- ☐ Master-detail views (navigation rail, list with search and *Show archived*, form) for each
+  master data entity; automatic save when leaving a form, invalid input cancels the navigation
+- ☐ Team registrations at the team (per season, playing rights, guest players) and at the league
+  (registered teams); *Take over from previous season* (Q73, Q74)
 - ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
-- ☐ Image import for club logos and player photos: downscale large images, re-encode as PNG/JPEG
+- ☐ Image import for club logos and player photos with SkiaSharp: EXIF orientation, longer edge
+  ≤ 1024 px, logos PNG, photos JPEG (ADR-0017)
+- ☐ Unit tests of the view models (fake `IDialogService` / navigation)
 - ☐ Delete protection for referenced data: archive players, teams and clubs instead of deleting
-  (nullable timestamp `ArchivedAt`), delete only unreferenced entries, `StillInUse` for a foreign key violation (ADR-0015)
-- ☐ Fill a new association with the default checklist items of the Excel tool (texts in the report
-  language, Q60); edit, reorder and remove items
+  (nullable timestamp `ArchivedAt`), delete only unreferenced entries,
+  `StillInUse` for a foreign key violation (ADR-0015)
+- ☐ Fill a new association with the default checklist items of the Excel tool (German texts,
+  Q60, Q76); edit, reorder and remove items
 - ☐ Venue: number of lanes (Q66)
 - ☐ Save in a short session per operation (a session is unusable after an exception); flush
   between freeing and reusing a pass number or replacing the venue; show the
@@ -99,12 +111,12 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)
 - ☑ Register the localizer in the DI container as `ILocalizer` (replaces the ToDos in
   `Program` / `MainViewModel`)
-- ☐ Warning limits of the results (Q65) in the settings file or editable in the UI – decide when
-  the settings file (or M4) is done
+- ☐ Warning limits of the results (Q65) in the settings file or editable in the UI – together with
+  the settings file, not in M4 (Q78)
 - ☐ Make log levels and log file limits configurable (ADR-0005; currently constants in
   `SerilogSetup`, together with the application settings file)
 - ◐ Show unexpected UI exceptions to the user as a localized message: done for database errors on
-  startup (`StartupErrorWindow`); the global handler for later exceptions still only logs
+  startup (`StartupErrorWindow`); the global handler for later exceptions follows in M4 (Q75)
 - ☐ Application settings file (user preferences, not domain data) in
   `<LocalApplicationData>/NinePins/`, readable before the database is opened; missing or invalid
   file → defaults. Format/library to be decided (ADR).
