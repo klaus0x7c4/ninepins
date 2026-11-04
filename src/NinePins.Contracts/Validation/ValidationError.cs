@@ -63,4 +63,56 @@ public enum ValidationError
     PassNumberInUse = 25,
     /// <summary>a venue already exists; there is exactly one per installation (Q13); checked when saving</summary>
     VenueAlreadyExists = 26,
+    /// <summary>full pins, total pins or misses of a lane are negative</summary>
+    LaneResultNegative = 27,
+    /// <summary>the total pins of a lane are lower than its full pins</summary>
+    TotalPinsLessThanFullPins = 28,
+    /// <summary>more full pins on a lane than the full throws allow; argument: maximum full pins</summary>
+    FullPinsTooHigh = 29,
+    /// <summary>more clearing pins (total − full) on a lane than the clearing throws allow;
+    /// argument: maximum clearing pins</summary>
+    ClearingPinsTooHigh = 30,
+    /// <summary>more misses on a lane than possible with the entered pins; argument: maximum misses</summary>
+    MissesTooHigh = 31,
+    /// <summary>the number of lanes of a venue is lower than 1</summary>
+    LaneCountInvalid = 32,
+    /// <summary>the match report is finished; it has to be reopened to change it</summary>
+    MatchReportFinished = 33,
+    /// <summary>host team and guest team are the same team</summary>
+    HostAndGuestTeamSame = 34,
+    /// <summary>match number longer than allowed; argument: maximum length</summary>
+    MatchNumberTooLong = 35,
+    /// <summary>the match day is lower than 1</summary>
+    MatchDayInvalid = 36,
+    /// <summary>referee name longer than allowed; argument: maximum length</summary>
+    RefereeNameTooLong = 37,
+    /// <summary>remarks longer than allowed; argument: maximum length</summary>
+    RemarksTooLong = 38,
+    /// <summary>team captain name longer than allowed; argument: maximum length</summary>
+    CaptainNameTooLong = 39,
+    /// <summary>no text entered for a checklist item</summary>
+    ChecklistItemTextRequired = 40,
+    /// <summary>checklist item text longer than allowed; argument: maximum length</summary>
+    ChecklistItemTextTooLong = 41,
+    /// <summary>the player is already in the line-up of this match (as player or substitute, Q59)</summary>
+    PlayerAlreadyInLineUp = 42,
+    /// <summary>a substitute needs a player on the position who is replaced</summary>
+    SubstituteWithoutPlayer = 43,
+    /// <summary>results can only be entered for a position with a player</summary>
+    PositionWithoutPlayer = 44,
+    /// <summary>the player cannot be removed from the position, because results are entered</summary>
+    PlayerHasResults = 45,
+    /// <summary>a lane number outside the lanes of the game system; argument: number of lanes</summary>
+    LaneNumberInvalid = 46,
+    /// <summary>finishing: lane results are missing</summary>
+    ResultsIncomplete = 47,
+    /// <summary>finishing: no start time entered</summary>
+    StartTimeRequired = 48,
+    /// <summary>finishing: no end time entered</summary>
+    EndTimeRequired = 49,
+    /// <summary>finishing: the name of a team captain is missing</summary>
+    CaptainNameRequired = 50,
+    /// <summary>the league is played with another game system or number of players per team than the
+    /// match report, which are fixed when the report is created</summary>
+    LeagueGameSystemMismatch = 51,
 }

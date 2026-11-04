@@ -31,13 +31,22 @@ yet – see [../planning/open-questions.md](../planning/open-questions.md).
 ## Game systems
 
 Every competition defines the game system it is played with. The model must allow adding further
-game systems (configurable rather than hard-coded where reasonable). The existing classes
-`RoundMode`/`RoundPart` and `MatchMode` in `NinePins.Contracts` are a first draft of such a
-configuration.
+game systems. Implementation: one class per game system derived from `GameSystemRules`
+(`NinePins.Contracts.GameSystems`, `GameSystemRules.For(GameSystem)`) with lanes, throws,
+supported team sizes, the hard limits of a lane result and the scoring.
+
+### Scoring while results are missing
+
+While the report is in progress, the scoring shows what is decided so far: totals of the entered
+lanes, set points of lanes where both players are entered, match points of duels where both
+players are complete. Placements are shown once all results of a team are entered; additional
+match points, final score and table points once all results of the match are entered.
 
 ### 120 throws – international system
 
 - 120 throws per player = 4 lanes × 30 throws (15 full + 15 clearing per lane).
+- Playing time: **12 minutes per lane** (30 throws). The playing time is fixed per game system;
+  other game systems may have other times.
 - A team has **4 or 6 players**, depending on the league class (higher classes always 6).
 - Players are paired: player *n* of the host team plays a **duel** against player *n* of the guest
   team over **4 sets** (lanes).
@@ -56,6 +65,7 @@ configuration.
 ### 100 throws
 
 - 100 throws per player = 2 lanes × 50 throws (25 full + 25 clearing per lane).
+- Playing time: **20 minutes per lane** (50 throws).
 - Typically **4 players** per team, sometimes 6.
 - **No SP/MP.** Only the **team total pins** count; the team with more pins wins.
   Equal totals → draw.
@@ -63,6 +73,7 @@ configuration.
 ### 200 throws
 
 - 200 throws per player = 4 lanes × 50 throws (25 full + 25 clearing per lane).
+- Playing time: **20 minutes per lane** (50 throws).
 - Always **6 players** per team.
 - **No SP/MP.** Only the **team total pins** count; the team with more pins wins.
   Equal totals → draw.
@@ -93,10 +104,29 @@ Two different things – do not mix them up:
 - A player is replaced **during the match** by a substitute.
 - The substitute may come from the **same team** (a team usually has more registered players than
   the 4 or 6 who play) or be a stand-in player (see below).
-- Recorded: the **substitute** and the **throw number** from which they played.
+- Recorded: the **substitute** per position (printed below the replaced player with pass number
+  and name). The **throw number** is not stored: a substitution is possible at any time, the info
+  "B for A from throw N" is free text in the remarks (the UI may suggest the text, Q58).
   The lane results stay on the **position** – they are not split between the two players.
 - The report shows the substitute below the replaced player and a remark like
   "B for A from throw 66".
+- At most **one substitution per position** (Q58).
+- Per team: 4 players → **1** substitution, 6 players → **2** (all game systems). The model does
+  not enforce this limit; the UI shows a hint.
+- A substitution may already happen during the **warm-up** (5 min). It is entered as free text in
+  the remarks and not shown at the position – the substitute is simply the player in the line-up.
+
+## Team playing short
+
+- A team may play with fewer players, e.g. a team of 4 with 3 players in the 120 system – it can
+  still draw (Q57).
+- The results of the missing player count as **0** (each lane lost, the duel's MP lost).
+- Usually the team still names a player for the position (on a replay that player could play);
+  the position may also stay empty, as in the Excel tool.
+- An empty position gets **no placement**; the other players are placed among themselves.
+- If both teams leave the same position empty, the duel is a tie: 0.5 SP per lane and 0.5 MP each.
+- A team without any player has not played yet: its results count as missing, so the report
+  cannot be finished (a no-show of a whole team: Q64).
 
 ### Stand-in player (*Ersatzspieler*)
 - A player who is **not registered in this team** but helps out in this match, coming from another
@@ -108,3 +138,28 @@ Two different things – do not mix them up:
     senior helping out in the men's team.
 - The **user selects** the marker; the app does not derive it (there is no ranking of a club's
   teams).
+
+## Warnings for unusual results
+
+Unusual values are only warnings (Q56, Q65); the limits are defaults per game system, configurable
+in code (later possibly in the settings or the UI). A lane that was not played (0 pins) is not
+"too low".
+
+| Warning per lane if … | 120 throws | 100 / 200 throws |
+|---|---|---|
+| total pins below | 70 | 120 |
+| total pins above | 180 | 280 |
+| full pins above | 120 | 190 |
+| clearing pins above | 75 | 110 |
+| misses above | 10 | 15 |
+
+## Estimated match duration
+
+The players of both teams play in rounds of as many players as the venue has lanes; every round
+takes *lanes per player × playing time per lane* (`GameSystemRules.EstimatePlayingTime`, without
+warm-up and breaks):
+
+- 120 throws, 4 players per team, 4 lanes: 2 rounds × 4 × 12 min = 96 min (in practice a good 2 h)
+- 120 throws, 4 players per team, 2 lanes: 4 rounds × 48 min = 192 min (in practice at least 4 h)
+
+Used for a warning on an implausible match duration (start/end time); limits: see Q66.

@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using NinePins.Contracts;
+using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 using NinePins.Desktop.I18n;
 
@@ -23,6 +24,12 @@ public class DomainTextsTests
             typeof(GameSystem),
             typeof(LaneClassification),
             typeof(LaneSurface),
+            typeof(MatchKind),
+            typeof(MatchSide),
+            typeof(MatchReportState),
+            typeof(LineUpRole),
+            typeof(StandInMarker),
+            typeof(WarningCode),
         ];
         var data = new TheoryData<string, string>();
         foreach (var culture in new[] { "", "de" })

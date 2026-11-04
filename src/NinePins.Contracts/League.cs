@@ -1,3 +1,4 @@
+using NinePins.Contracts.GameSystems;
 using NinePins.Contracts.Validation;
 
 namespace NinePins.Contracts;
@@ -60,7 +61,7 @@ public class League : Entity
     /// <exception cref="DomainValidationException"><see cref="ValidationError.PlayersPerTeamNotSupported"/></exception>
     public virtual void SetGameSystem(GameSystem gameSystem, int playersPerTeam)
     {
-        var supported = Guard.Defined(gameSystem).GetSupportedPlayersPerTeam();
+        var supported = GameSystemRules.For(Guard.Defined(gameSystem)).SupportedPlayersPerTeam;
         if (!supported.Contains(playersPerTeam))
         {
             throw new DomainValidationException(ValidationError.PlayersPerTeamNotSupported, playersPerTeam, string.Join(", ", supported));

@@ -29,6 +29,9 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 ### Association
 - State association a club belongs to, e.g. TKV (Thüringer Kegelverband).
 - Name (e.g. "Thüringer Kegelverband") and optional abbreviation for the report header (e.g. "TKV").
+- **Checklist template** for the match reports (ordered yes/no items, Q60); a new report copies the
+  template of the host club's association. The UI fills a new association with the default items
+  (M4).
 
 ### Images (club logo, player photo)
 - Stored **in the database** (backed up together with all other data, Q46).
@@ -121,6 +124,7 @@ former U18).
 - Data: name, town (sample reports: "Ort" and "Bahnanlage" are separate fields), **lane
   certification valid until** (*Bahnabnahme*, comparable to a vehicle inspection – warn when
   expired), lane classification (A–D), lane surface, pin material (from the Excel basic inputs).
+  **Number of lanes** (used to estimate the match duration, Q66).
   Name and town are required, the other data optional. Exactly one venue per installation is
   ensured when saving (M2/M4).
 - The venue data are **copied into each report as defaults and can be overridden per report**
@@ -142,22 +146,57 @@ former U18).
 ## Transactional data
 
 ### Match (match report)
-- League, match number, match day, match type (league/cup/international/club match)
+- League (optional: cup, club or international matches may have none, Q54), match number, match
+  day, match type (league/cup/international/club match)
+- Game system and players per team: stored on the report, defaulted from the league (Q54); fixed
+  when the report is created, as line-up and lane results depend on them
 - Host team, guest team (tournaments with more teams: later)
 - Date, start time, end time, town, venue
 - Line-up per team: player per position (registered player or stand-in with `[E]`/`[OE]`),
-  optional substitute (+ throw number of the substitution)
+  optional substitute (no throw number, Q58). A position may stay empty (team
+  playing short, Q57). See [game-systems.md](game-systems.md#substitutions-and-stand-in-players)
+  for the substitution rules (Q58).
+  - A player appears only **once per match** (line-up and substitutes) – hard error (Q59).
+  - A **playing right is not required**; a missing one is only a warning (may be submitted later,
+    or the league manager decides, Q59).
+- Master data are referenced; the printed values (name, pass number, birth month/year, age group,
+  team name, league name, association) are **copied into the report**, so later master data changes do
+  not alter it (Q53). The age group is determined by the app from the age groups valid in the season
+  of the league (without league: the sports year of the match date). While the report is in
+  progress, the copies can be refreshed (`RefreshMasterData`), e.g. after correcting a typo in a
+  player's name or after changing the date or league. A league must have the report's game system
+  and players per team. Replacing the host team by a team of another association copies that
+  association's name and checklist.
 - Venue data (defaults from the installation's venue, overridable)
 - Results per position and lane: full pins, total pins, misses (clearing pins calculated)
-- Derived: SP, MP, team totals, additional MP, final score, table points, placements
-- Checklist items (yes/no), referee OK per team, attachments.
+  - A lane result may be missing while the report is in progress; once entered, all three values
+    are required (Q55).
+  - Impossible values (negative, total < full, above the maximum of the game system) are hard
+    errors; unusual values are warnings only (Q56).
+  - Positions without a player or with a player who did not play count with 0 pins (Q57); an empty
+    position gets no placement, a team without any player counts as not entered.
+- Derived: SP, MP, team totals, additional MP, final score, table points, placements – calculated
+  live; when the report is finished, the result (total pins, SP, MP and TP per team) is stored in
+  addition; reopening recalculates (Q52).
+- Checklist items (yes/no), referee OK per team.
   The checklist depends on the association and the layout; the items from the Excel tool are the
   default list (see [excel-tool-analysis.md](excel-tool-analysis.md#checklist-yesno-per-item)).
-  → the checklist must be configurable, not hard-coded.
-- Remarks (free text)
+  → the checklist must be configurable, not hard-coded: a checklist template per association,
+  defaulted with the Excel items; the report copies the item texts with their values (Q60).
+  Attachments (*Anlagen*) are left out for now.
+- Remarks (free text, also holds the substitution info "B for A from throw N", Q58)
 - Names: host team captain, referee (free text), guest team captain
 - Lifecycle: in progress → finished. A **finished report can be reopened**, e.g. to correct a typo
-  or to print it again. Changes after finishing are not tracked (for now).
+  or to print it again. Changes after finishing are not tracked (for now); the report only counts
+  how often it was reopened (`ReopenCount`).
+  Finishing requires complete results, start and end time and the names of both team captains (Q61).
+- Warnings (Q65): unusual lane results (limits per game system, see
+  [game-systems.md](game-systems.md#warnings-for-unusual-results)), match date in the future or
+  outside the season of the league, lane certification expired on the match date, end time not
+  after the start time (match ended on the next day, Q67), more
+  substitutions than allowed per team, missing playing right. Implausible match duration (Q66). Age/gender vs.
+  league category are not checked.
+- Not yet defined: match not played by a whole team, abandoned match (Q64).
 
 ## Implementation status
 
@@ -172,8 +211,11 @@ single venue are enforced by unique constraints when saving (`PassNumberInUse`,
 `VenueAlreadyExists`). Not yet enforced when saving: overlapping age groups
 (`AgeGroup.CheckNoOverlap` must be called by the UI before saving, M4).
 
-Still an early draft (reworked and persisted in M3), not mapped (they do not derive from `Entity`):
-- `Match` has no line-up, results, referee, checklist or final score; `State`/`Location`/`Facility`
-  are untyped strings.
-- `RoundMode`/`MatchMode` (first draft of a configurable game system) are not NHibernate-ready
-  and will be reworked with the scoring engine (M3).
+The game systems and the scoring (M3) are implemented in `NinePins.Contracts.GameSystems`
+(`GameSystemRules`, `LaneResult`, `MatchScore`, `WarningLimits`).
+
+The match report (M3) is implemented in `NinePins.Contracts.MatchReports`: `MatchReport` with
+`MatchTeam` (host/guest), `MatchPosition` (line-up position with `MatchPlayer` entries for player
+and substitute, `MatchLane` results) and `MatchChecklistItem`; warnings by `MatchReportWarnings`.
+The checklist template is `ChecklistTemplateItem` of `Association`. All are persisted (migration
+`CreateMatchReports`). A finished report rejects changes (`MatchReportFinished`) until it is reopened.

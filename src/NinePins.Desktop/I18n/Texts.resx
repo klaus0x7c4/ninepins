@@ -126,6 +126,21 @@
   <data name="ValidationError.PlayerAlreadyRegistered" xml:space="preserve">
     <value>The player is already registered for this team.</value>
   </data>
+  <data name="ValidationError.LaneResultNegative" xml:space="preserve">
+    <value>Full pins, total pins and misses must not be negative.</value>
+  </data>
+  <data name="ValidationError.TotalPinsLessThanFullPins" xml:space="preserve">
+    <value>The total pins must not be lower than the full pins.</value>
+  </data>
+  <data name="ValidationError.FullPinsTooHigh" xml:space="preserve">
+    <value>At most {0} full pins are possible on a lane.</value>
+  </data>
+  <data name="ValidationError.ClearingPinsTooHigh" xml:space="preserve">
+    <value>At most {0} clearing pins (total minus full) are possible on a lane.</value>
+  </data>
+  <data name="ValidationError.MissesTooHigh" xml:space="preserve">
+    <value>With these pins at most {0} misses are possible on a lane.</value>
+  </data>
   <data name="ValidationError.PlayersPerTeamNotSupported" xml:space="preserve">
     <value>This game system is not played with {0} players per team (possible: {1}).</value>
   </data>
@@ -167,5 +182,140 @@
   </data>
   <data name="StartupErrorWindow.LogHint" xml:space="preserve">
     <value>Details can be found in the log files in {0}.</value>
+  </data>
+  <data name="ValidationError.LaneCountInvalid" xml:space="preserve">
+    <value>The number of lanes must be at least 1.</value>
+  </data>
+  <data name="ValidationError.MatchReportFinished" xml:space="preserve">
+    <value>The match report is finished. Reopen it to make changes.</value>
+  </data>
+  <data name="ValidationError.HostAndGuestTeamSame" xml:space="preserve">
+    <value>Host team and guest team must be different teams.</value>
+  </data>
+  <data name="ValidationError.MatchNumberTooLong" xml:space="preserve">
+    <value>The match number may have at most {0} characters.</value>
+  </data>
+  <data name="ValidationError.MatchDayInvalid" xml:space="preserve">
+    <value>The match day must be at least 1.</value>
+  </data>
+  <data name="ValidationError.RefereeNameTooLong" xml:space="preserve">
+    <value>The referee's name may have at most {0} characters.</value>
+  </data>
+  <data name="ValidationError.RemarksTooLong" xml:space="preserve">
+    <value>The remarks may have at most {0} characters.</value>
+  </data>
+  <data name="ValidationError.CaptainNameTooLong" xml:space="preserve">
+    <value>The team captain's name may have at most {0} characters.</value>
+  </data>
+  <data name="ValidationError.ChecklistItemTextRequired" xml:space="preserve">
+    <value>Please enter a text for the checklist item.</value>
+  </data>
+  <data name="ValidationError.ChecklistItemTextTooLong" xml:space="preserve">
+    <value>The text of a checklist item may have at most {0} characters.</value>
+  </data>
+  <data name="ValidationError.PlayerAlreadyInLineUp" xml:space="preserve">
+    <value>This player is already in the line-up of this match.</value>
+  </data>
+  <data name="ValidationError.SubstituteWithoutPlayer" xml:space="preserve">
+    <value>A substitute needs a player on the position whom they replace.</value>
+  </data>
+  <data name="ValidationError.PositionWithoutPlayer" xml:space="preserve">
+    <value>Results can only be entered for a position with a player.</value>
+  </data>
+  <data name="ValidationError.PlayerHasResults" xml:space="preserve">
+    <value>The player cannot be removed because results have already been entered.</value>
+  </data>
+  <data name="ValidationError.LaneNumberInvalid" xml:space="preserve">
+    <value>In this game system the lanes are numbered 1 to {0}.</value>
+  </data>
+  <data name="ValidationError.ResultsIncomplete" xml:space="preserve">
+    <value>Not all lane results have been entered yet.</value>
+  </data>
+  <data name="ValidationError.StartTimeRequired" xml:space="preserve">
+    <value>Please enter the start of the match.</value>
+  </data>
+  <data name="ValidationError.EndTimeRequired" xml:space="preserve">
+    <value>Please enter the end of the match.</value>
+  </data>
+  <data name="ValidationError.CaptainNameRequired" xml:space="preserve">
+    <value>Please enter the names of both team captains.</value>
+  </data>
+  <data name="ValidationError.LeagueGameSystemMismatch" xml:space="preserve">
+    <value>The league is played with a different game system or number of players per team than this match report.</value>
+  </data>
+  <data name="MatchKind.LeagueMatch" xml:space="preserve">
+    <value>League match</value>
+  </data>
+  <data name="MatchKind.CupMatch" xml:space="preserve">
+    <value>Cup match</value>
+  </data>
+  <data name="MatchKind.InternationalMatch" xml:space="preserve">
+    <value>International match</value>
+  </data>
+  <data name="MatchKind.ClubMatch" xml:space="preserve">
+    <value>Club match</value>
+  </data>
+  <data name="MatchSide.Host" xml:space="preserve">
+    <value>Host team</value>
+  </data>
+  <data name="MatchSide.Guest" xml:space="preserve">
+    <value>Guest team</value>
+  </data>
+  <data name="MatchReportState.InProgress" xml:space="preserve">
+    <value>In progress</value>
+  </data>
+  <data name="MatchReportState.Finished" xml:space="preserve">
+    <value>Finished</value>
+  </data>
+  <data name="LineUpRole.Player" xml:space="preserve">
+    <value>Player</value>
+  </data>
+  <data name="LineUpRole.Substitute" xml:space="preserve">
+    <value>Substitute</value>
+  </data>
+  <data name="StandInMarker.FromOtherTeam" xml:space="preserve">
+    <value>[E] from a lower or other team</value>
+  </data>
+  <data name="StandInMarker.FromHigherTeam" xml:space="preserve">
+    <value>[OE] from a higher team</value>
+  </data>
+  <data name="WarningCode.TotalPinsLow" xml:space="preserve">
+    <value>Unusually few pins on this lane (less than {0}).</value>
+  </data>
+  <data name="WarningCode.TotalPinsHigh" xml:space="preserve">
+    <value>Unusually many pins on this lane (more than {0}).</value>
+  </data>
+  <data name="WarningCode.FullPinsHigh" xml:space="preserve">
+    <value>Unusually many full pins on this lane (more than {0}).</value>
+  </data>
+  <data name="WarningCode.ClearingPinsHigh" xml:space="preserve">
+    <value>Unusually many clearing pins on this lane (more than {0}).</value>
+  </data>
+  <data name="WarningCode.MissesHigh" xml:space="preserve">
+    <value>Unusually many misses on this lane (more than {0}).</value>
+  </data>
+  <data name="WarningCode.MatchDateInFuture" xml:space="preserve">
+    <value>The match date is in the future.</value>
+  </data>
+  <data name="WarningCode.MatchDateOutsideSeason" xml:space="preserve">
+    <value>The match date is outside the season of the league ({0:d} – {1:d}).</value>
+  </data>
+  <data name="WarningCode.LaneCertificationExpired" xml:space="preserve">
+    <value>The lane certification expired on {0:d}.</value>
+  </data>
+  <data name="WarningCode.TooManySubstitutions" xml:space="preserve">
+    <value>More substitutions than allowed for this team (at most {0}).</value>
+  </data>
+  <data name="WarningCode.PlayingRightMissing" xml:space="preserve">
+    <value>{0} has no playing right for this team in the season.</value>
+  </data>
+  <data name="WarningCode.MatchDurationTooShort" xml:space="preserve">
+    <value>The match was shorter than the pure playing time (about {0} minutes).</value>
+  </data>
+  <data name="WarningCode.MatchDurationTooLong" xml:space="preserve">
+    <value>The match took much longer than estimated (pure playing time about {0} minutes).</value>
+  </data>
+  <data name="WarningCode.MatchEndsNextDay" xml:space="preserve">
+    <value>The end of the match is before its start: did the match end on the next day?</value>
   </data>
 </root>

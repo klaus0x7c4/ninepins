@@ -43,27 +43,32 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Integration tests: migrations on SQLite in-memory + mapping validation; reusing a freed unique
   value (pass number, venue) needs a flush in between (documented by tests, ADR-0014)
 
-## M3 – Match report model and scoring engine (120 throws first)
-- ☐ Match report domain model (replaces the `Match` draft; domain-model.md "Match"): `Entity`,
+## M3 – Match report model and scoring engine (120, 100 and 200 throws, Q62) ☑ (completed 2026-11-04)
+- ☑ Match report domain model (replaces the `Match` draft; domain-model.md "Match"): `Entity`,
   always valid; league, match number/day/type, host and guest team, date and times, venue data
   (defaults from the installation's venue), line-up per position incl. stand-ins `[E]`/`[OE]` and
-  substitutes with throw number, results per position and lane, checklist (configurable items),
+  substitutes (throw number only in the remarks, Q58), results per position and lane, checklist (configurable items),
   referee OK, remarks, names, lifecycle in progress → finished (reopenable)
-- ☐ Persistence of the match report: mapping by the conventions, migration, round-trip tests
-  (ADR-0014); whether derived values (SP, MP, final score, …) are stored: Q52
-- ☐ Game system model (120 / 100 / 200 throws), extensible
+- ☑ Warnings for unusual values (Q65): `WarningLimits` per game system, configurable in code
+- ☑ Persistence of the match report: mapping by the conventions, migration, round-trip tests
+  (ADR-0014); the result (MP, TP, final score) is stored when finishing (Q52)
+- ☑ Game system model (120 / 100 / 200 throws), extensible
   (one class per game system; replaces `GameSystemExtensions.GetSupportedPlayersPerTeam` and the
   `RoundMode`/`MatchMode` draft; the `GameSystem` enum stays the stored key)
-- ☐ Lane results: full + total + misses → clearing calculated
-- ☐ SP, MP per duel incl. tie rules, additional team MP, final score, table points, placement
-- ☐ Thorough unit tests, using the sample reports as test cases
+- ☑ Lane results: full + total + misses → clearing calculated
+- ☑ SP, MP per duel incl. tie rules, additional team MP, final score, table points, placement
+- ☑ Thorough unit tests, using the sample reports as test cases
 
 ## M4 – Master data UI
 - ☐ Application shell with navigation
 - ☐ List + edit views (create, edit, delete) for each master data entity
 - ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
 - ☐ Image import for club logos and player photos: downscale large images, re-encode as PNG/JPEG
-- ☐ Delete protection for data still referenced by matches
+- ☐ Delete protection for referenced data: archive players, teams and clubs instead of deleting,
+  delete only unreferenced entries, `StillInUse` for a foreign key violation (ADR-0015)
+- ☐ Fill a new association with the default checklist items of the Excel tool (texts in the report
+  language, Q60); edit, reorder and remove items
+- ☐ Venue: number of lanes (Q66)
 - ☐ Save in a short session per operation (a session is unusable after an exception); flush
   between freeing and reusing a pass number or replacing the venue; show the
   errors detected when saving (`PassNumberInUse`, `VenueAlreadyExists`); call
@@ -71,8 +76,11 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 
 ## M5 – Match report workflow
 - ☐ "Start new match report" with minimal input (smart defaults from league/teams)
-- ☐ Line-up per team incl. substitutes
-- ☐ Fast manual result entry (keyboard-friendly, live totals, error highlighting)
+- ☐ Line-up per team incl. substitutes; load the age groups for `SetPlayer`/`SetSubstitute`;
+  action to refresh the copied master data (`RefreshMasterData`), suggested after changing the
+  date or league
+- ☐ Fast manual result entry (keyboard-friendly, live totals, error highlighting); a quick input
+  "did not play" (0 / 0 / 0 on every lane) for a named player of a team playing short (Q57)
 - ☐ Header data, checklist, remarks, names
 - ☐ Continue unfinished reports; finish a report
 - ☐ Start screen with recent / unfinished reports
@@ -91,6 +99,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)
 - ☑ Register the localizer in the DI container as `ILocalizer` (replaces the ToDos in
   `Program` / `MainViewModel`)
+- ☐ Warning limits of the results (Q65) in the settings file or editable in the UI – decide when
+  the settings file (or M4) is done
 - ☐ Make log levels and log file limits configurable (ADR-0005; currently constants in
   `SerilogSetup`, together with the application settings file)
 - ◐ Show unexpected UI exceptions to the user as a localized message: done for database errors on
@@ -108,6 +118,7 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - Upload to the results service (e.g. TKV) – after stage 1 has proven itself
 - Result texts ("Heimsieg / Auswärtssieg …")
 - Not planned: playing-rights CSV import, player list export
-- Individual competitions, tournaments, additional game systems
+- Individual competitions, tournaments, additional game systems (e.g. 24-hour bowling: x players
+  per team rotate on the lanes until the time is up; report format unknown, Q67)
 - Lane control: configure and start competitions, take over results automatically
 - Online results service with season tables

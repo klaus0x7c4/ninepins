@@ -17,6 +17,7 @@ public class Venue : Entity
     private string? _pinMaterial;
     private LaneClassification? _laneClassification;
     private LaneSurface? _laneSurface;
+    private int? _laneCount;
 
     /// <exception cref="DomainValidationException">see <see cref="Name"/>, <see cref="Town"/></exception>
     public Venue(string name, string town)
@@ -70,6 +71,16 @@ public class Venue : Entity
     {
         get => _pinMaterial;
         set => _pinMaterial = Guard.OptionalText(value, MaxPinMaterialLength, ValidationError.PinMaterialTooLong);
+    }
+
+    /// <summary>
+    /// number of lanes, e.g. 4; used to estimate the duration of a match (Q66); null: unknown
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.LaneCountInvalid"/></exception>
+    public virtual int? LaneCount
+    {
+        get => _laneCount;
+        set => _laneCount = Guard.LaneCount(value);
     }
 
     /// <summary>

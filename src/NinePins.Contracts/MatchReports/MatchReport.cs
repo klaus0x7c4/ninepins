@@ -1,0 +1,585 @@
+using System.Collections.ObjectModel;
+using System.Globalization;
+using NinePins.Contracts.GameSystems;
+using NinePins.Contracts.Validation;
+
+namespace NinePins.Contracts.MatchReports;
+
+/// <summary>
+/// match report (*Spielbericht*) of a team match between a host and a guest team
+/// (docs/requirements/domain-model.md, "Match")
+/// </summary>
+/// <remarks>
+/// <para>Master data are referenced; the printed values (team, league, association, players) are
+/// copied, so later changes of the master data do not alter the report (Q53). The venue data are
+/// copied from the installation's venue and can be overridden (Q34).</para>
+/// <para>The scoring is calculated from the lane results (<see cref="Score"/>); when the report is
+/// finished, the result is stored in addition (Q52). A finished report cannot be changed until it is
+/// reopened.</para>
+/// </remarks>
+public class MatchReport : Entity
+{
+    public const string DefaultCultureName = "de-DE";
+    public const int MaxCultureNameLength = 20;
+    public const int MaxMatchNumberLength = 20;
+    public const int MaxLeagueNameLength = League.MaxNameLength;
+    public const int MaxAssociationNameLength = Association.MaxNameLength;
+    public const int MaxVenueNameLength = Venue.MaxNameLength;
+    public const int MaxTownLength = Venue.MaxTownLength;
+    public const int MaxPinMaterialLength = Venue.MaxPinMaterialLength;
+    public const int MaxRefereeNameLength = 80;
+    public const int MaxRemarksLength = 2000;
+
+    private readonly IList<MatchTeam> _teams = new List<MatchTeam>();
+    private readonly IList<MatchChecklistItem> _checklistItems = new List<MatchChecklistItem>();
+    private League? _league;
+    private string? _leagueName;
+    private LeagueCategory? _leagueCategory;
+    private string? _matchNumber;
+    private int? _matchDay;
+    private MatchKind _matchType;
+    private DateOnly _date;
+    private TimeOnly? _startTime;
+    private TimeOnly? _endTime;
+    private string? _venueName;
+    private string? _town;
+    private DateOnly? _laneCertificationValidUntil;
+    private LaneClassification? _laneClassification;
+    private LaneSurface? _laneSurface;
+    private string? _pinMaterial;
+    private int? _laneCount;
+    private string? _refereeName;
+    private string? _remarks;
+
+    /// <summary>
+    /// creates a report in progress with empty line-ups; the checklist is copied from the template of
+    /// the host club's association
+    /// </summary>
+    /// <remarks><c>cultureName</c>: language of the printed report (Q41)</remarks>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.PlayersPerTeamNotSupported"/>,
+    /// <see cref="ValidationError.HostAndGuestTeamSame"/></exception>
+    /// <exception cref="CultureNotFoundException"><paramref name="cultureName"/> is not a culture</exception>
+    public MatchReport(GameSystem gameSystem, int playersPerTeam, Team hostTeam, Team guestTeam, DateOnly date,
+        string cultureName = DefaultCultureName)
+    {
+        ArgumentNullException.ThrowIfNull(hostTeam);
+        ArgumentNullException.ThrowIfNull(guestTeam);
+        var supported = GameSystemRules.For(Guard.Defined(gameSystem)).SupportedPlayersPerTeam;
+        if (!supported.Contains(playersPerTeam))
+        {
+            throw new DomainValidationException(ValidationError.PlayersPerTeamNotSupported, playersPerTeam, string.Join(", ", supported));
+        }
+        if (hostTeam.Equals(guestTeam))
+        {
+            throw new DomainValidationException(ValidationError.HostAndGuestTeamSame);
+        }
+
+        // fields instead of the virtual properties, which must not be called by the constructor
+        State = MatchReportState.InProgress;
+        GameSystem = gameSystem;
+        PlayersPerTeam = playersPerTeam;
+        CultureName = CultureInfo.GetCultureInfo(cultureName).Name;
+        _date = date;
+        _matchType = MatchKind.LeagueMatch;
+        _teams.Add(new MatchTeam(this, MatchSide.Host, hostTeam, playersPerTeam));
+        _teams.Add(new MatchTeam(this, MatchSide.Guest, guestTeam, playersPerTeam));
+        CopyAssociationData(hostTeam.Club.Association);
+    }
+
+    protected MatchReport()
+    {
+        // always set by the public constructor; this one is only used by NHibernate, which sets it
+        CultureName = null!;
+    }
+
+    /// <summary>
+    /// creates a report for a league match with the defaults of the league (game system, players per
+    /// team) and the venue of the installation
+    /// </summary>
+    /// <inheritdoc cref="MatchReport(GameSystem, int, Team, Team, DateOnly, string)"/>
+    public static MatchReport CreateLeagueMatch(League league, Team hostTeam, Team guestTeam, DateOnly date, Venue? venue,
+        string cultureName = DefaultCultureName)
+    {
+        ArgumentNullException.ThrowIfNull(league);
+
+        var report = new MatchReport(league.GameSystem, league.PlayersPerTeam, hostTeam, guestTeam, date, cultureName)
+        {
+            League = league,
+        };
+        if (venue is not null)
+        {
+            report.CopyVenue(venue);
+        }
+        return report;
+    }
+
+    public virtual MatchReportState State { get; protected set; }
+
+    public virtual bool IsFinished => State == MatchReportState.Finished;
+
+    /// <summary>
+    /// how often the finished report was reopened (<see cref="Reopen"/>), e.g. to show that a report was
+    /// corrected after it was finished
+    /// </summary>
+    public virtual int ReopenCount { get; protected set; }
+
+    /// <summary>
+    /// season whose age reference date decides the age groups of the players: the season of the league,
+    /// without a league the sports year containing the match date
+    /// </summary>
+    public virtual Season AgeGroupSeason => _league?.Season ?? Season.CreateSportsYearContaining(_date);
+
+    /// <summary>
+    /// stored on the report, defaulted from the league (Q54); fixed when the report is created, as the
+    /// line-up and the lane results depend on it
+    /// </summary>
+    public virtual GameSystem GameSystem { get; protected set; }
+
+    public virtual int PlayersPerTeam { get; protected set; }
+
+    public virtual GameSystemRules Rules => GameSystemRules.For(GameSystem);
+
+    /// <summary>
+    /// language of the printed report, e.g. "de-DE" (Q41)
+    /// </summary>
+    public virtual string CultureName { get; protected set; }
+
+    /// <summary>
+    /// abbreviation or name of the host club's association, printed in the header; copied when the
+    /// report is created or the host team is replaced by a team of another association
+    /// </summary>
+    public virtual string? AssociationName { get; protected set; }
+
+    /// <summary>
+    /// optional: cup, club or international matches may have no league (Q54); setting the league copies
+    /// its name and category
+    /// </summary>
+    /// <remarks>
+    /// the age groups of the players are not determined again; call <see cref="RefreshMasterData"/>
+    /// </remarks>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
+    /// <see cref="ValidationError.LeagueGameSystemMismatch"/> if the league is played with another game
+    /// system or number of players per team</exception>
+    public virtual League? League
+    {
+        get => _league;
+        set
+        {
+            CheckInProgress();
+            if (value is not null && (value.GameSystem != GameSystem || value.PlayersPerTeam != PlayersPerTeam))
+            {
+                throw new DomainValidationException(ValidationError.LeagueGameSystemMismatch);
+            }
+            _league = value;
+            _leagueName = value?.Name;
+            _leagueCategory = value?.Category;
+        }
+    }
+
+    /// <summary>
+    /// printed league name; copied from the league, can be entered for a match without league
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.NameTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? LeagueName
+    {
+        get => _leagueName;
+        set => _leagueName = Change(() => Guard.OptionalText(value, MaxLeagueNameLength, ValidationError.NameTooLong));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual LeagueCategory? LeagueCategory
+    {
+        get => _leagueCategory;
+        set => _leagueCategory = Change(() => Guard.Defined(value, nameof(LeagueCategory)));
+    }
+
+    /// <summary>
+    /// official identifier of the match (*Spielnummer*)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchNumberTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? MatchNumber
+    {
+        get => _matchNumber;
+        set => _matchNumber = Change(() => Guard.OptionalText(value, MaxMatchNumberLength, ValidationError.MatchNumberTooLong));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchDayInvalid"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual int? MatchDay
+    {
+        get => _matchDay;
+        set => _matchDay = Change(() => value < 1 ? throw new DomainValidationException(ValidationError.MatchDayInvalid) : value);
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual MatchKind MatchType
+    {
+        get => _matchType;
+        set => _matchType = Change(() => Guard.Defined(value, nameof(MatchType)));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual DateOnly Date
+    {
+        get => _date;
+        set => _date = Change(() => value);
+    }
+
+    /// <summary>
+    /// start of the match (*Spielbeginn*); required to finish the report
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual TimeOnly? StartTime
+    {
+        get => _startTime;
+        set => _startTime = Change(() => value);
+    }
+
+    /// <summary>
+    /// end of the match (*Spielende*); required to finish the report. An end time not after the start
+    /// time means the match ended on the next day (e.g. 24-hour bowling, Q67), see <see cref="Duration"/>.
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual TimeOnly? EndTime
+    {
+        get => _endTime;
+        set => _endTime = Change(() => value);
+    }
+
+    /// <summary>
+    /// duration from <see cref="StartTime"/> to <see cref="EndTime"/>; an end time not after the start
+    /// time is on the next day (equal times: 24 hours); null if a time is missing
+    /// </summary>
+    public virtual TimeSpan? Duration
+    {
+        get
+        {
+            if (StartTime is not { } start || EndTime is not { } end)
+            {
+                return null;
+            }
+            // TimeOnly subtraction runs on a circular clock: 01:00 - 23:00 = 2 hours
+            var duration = end - start;
+            return duration == TimeSpan.Zero ? TimeSpan.FromDays(1) : duration;
+        }
+    }
+
+    /// <summary>
+    /// the match ended on the next day (<see cref="EndTime"/> not after <see cref="StartTime"/>)
+    /// </summary>
+    public virtual bool EndsNextDay => StartTime is { } start && EndTime is { } end && end <= start;
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.NameTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? VenueName
+    {
+        get => _venueName;
+        set => _venueName = Change(() => Guard.OptionalText(value, MaxVenueNameLength, ValidationError.NameTooLong));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.TownTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? Town
+    {
+        get => _town;
+        set => _town = Change(() => Guard.OptionalText(value, MaxTownLength, ValidationError.TownTooLong));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual DateOnly? LaneCertificationValidUntil
+    {
+        get => _laneCertificationValidUntil;
+        set => _laneCertificationValidUntil = Change(() => value);
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual LaneClassification? LaneClassification
+    {
+        get => _laneClassification;
+        set => _laneClassification = Change(() => Guard.Defined(value, nameof(LaneClassification)));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual LaneSurface? LaneSurface
+    {
+        get => _laneSurface;
+        set => _laneSurface = Change(() => Guard.Defined(value, nameof(LaneSurface)));
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.PinMaterialTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? PinMaterial
+    {
+        get => _pinMaterial;
+        set => _pinMaterial = Change(() => Guard.OptionalText(value, MaxPinMaterialLength, ValidationError.PinMaterialTooLong));
+    }
+
+    /// <summary>
+    /// number of lanes of the venue; used to estimate the duration of the match (Q66)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.LaneCountInvalid"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual int? LaneCount
+    {
+        get => _laneCount;
+        set => _laneCount = Change(() => Guard.LaneCount(value));
+    }
+
+    /// <summary>
+    /// referee (free text, Q13)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.RefereeNameTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? RefereeName
+    {
+        get => _refereeName;
+        set => _refereeName = Change(() => Guard.OptionalText(value, MaxRefereeNameLength, ValidationError.RefereeNameTooLong));
+    }
+
+    /// <summary>
+    /// free text, also for the substitutions ("B for A from throw 66", Q58)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.RemarksTooLong"/>,
+    /// <see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual string? Remarks
+    {
+        get => _remarks;
+        set => _remarks = Change(() => Guard.OptionalText(value, MaxRemarksLength, ValidationError.RemarksTooLong));
+    }
+
+    public virtual IReadOnlyList<MatchTeam> Teams => new ReadOnlyCollection<MatchTeam>(_teams);
+
+    public virtual MatchTeam HostTeam => GetTeam(MatchSide.Host);
+
+    public virtual MatchTeam GuestTeam => GetTeam(MatchSide.Guest);
+
+    /// <summary>
+    /// checklist copied from the association's template, ordered by number (Q60)
+    /// </summary>
+    public virtual IReadOnlyList<MatchChecklistItem> ChecklistItems => [.. _checklistItems.OrderBy(i => i.Number)];
+
+    /// <summary>
+    /// stored result (Q52): total pins of the host team; null while the report is in progress
+    /// </summary>
+    public virtual int? HostTotalPins { get; protected set; }
+
+    /// <inheritdoc cref="HostTotalPins"/>
+    public virtual int? GuestTotalPins { get; protected set; }
+
+    /// <summary>
+    /// stored result (Q52): set points of the host team, e.g. for the order of a league table; null while
+    /// in progress or if the game system has no set points
+    /// </summary>
+    public virtual decimal? HostSetPoints { get; protected set; }
+
+    /// <inheritdoc cref="HostSetPoints"/>
+    public virtual decimal? GuestSetPoints { get; protected set; }
+
+    /// <summary>
+    /// stored result (Q52): final score of the host team; null while in progress or if the game
+    /// system has no match points
+    /// </summary>
+    public virtual decimal? HostMatchPoints { get; protected set; }
+
+    /// <inheritdoc cref="HostMatchPoints"/>
+    public virtual decimal? GuestMatchPoints { get; protected set; }
+
+    /// <summary>
+    /// stored result (Q52): table points of the host team; null while the report is in progress
+    /// </summary>
+    public virtual int? HostTablePoints { get; protected set; }
+
+    /// <inheritdoc cref="HostTablePoints"/>
+    public virtual int? GuestTablePoints { get; protected set; }
+
+    public virtual MatchTeam GetTeam(MatchSide side)
+    {
+        return _teams.Single(t => t.Side == Guard.Defined(side));
+    }
+
+    /// <summary>
+    /// copies the venue data as defaults; they can be overridden afterwards
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual void CopyVenue(Venue venue)
+    {
+        ArgumentNullException.ThrowIfNull(venue);
+        CheckInProgress();
+
+        VenueName = venue.Name;
+        Town = venue.Town;
+        LaneCertificationValidUntil = venue.LaneCertificationValidUntil;
+        LaneClassification = venue.LaneClassification;
+        LaneSurface = venue.LaneSurface;
+        PinMaterial = venue.PinMaterial;
+        LaneCount = venue.LaneCount;
+    }
+
+    /// <summary>
+    /// the entry of <paramref name="player"/> in the line-up of either team (as player or substitute)
+    /// </summary>
+    /// <returns>null if the player is not in the line-up</returns>
+    public virtual MatchPlayer? FindInLineUp(Player player)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return _teams
+            .SelectMany(t => t.Positions)
+            .SelectMany(p => p.Players)
+            .FirstOrDefault(p => p.Player.Equals(player));
+    }
+
+    /// <summary>
+    /// scoring of the current lane results; positions without a player count with 0 pins (Q57), a team
+    /// without any player counts as not entered, so the report cannot be finished
+    /// </summary>
+    public virtual MatchScore Score()
+    {
+        return Rules.Score(HostTeam.GetLaneResults(), GuestTeam.GetLaneResults());
+    }
+
+    /// <summary>
+    /// what is missing to finish the report (Q61): complete results, start and end time, the names of
+    /// both team captains
+    /// </summary>
+    /// <returns>empty if the report can be finished</returns>
+    public virtual IReadOnlyList<ValidationError> GetFinishErrors()
+    {
+        return GetFinishErrors(Score());
+    }
+
+    /// <summary>
+    /// finishes the report and stores the result (Q52)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>, the first
+    /// of <see cref="GetFinishErrors()"/></exception>
+    public virtual void Finish()
+    {
+        CheckInProgress();
+        var score = Score();
+        var errors = GetFinishErrors(score);
+        if (errors.Count > 0)
+        {
+            throw new DomainValidationException(errors[0]);
+        }
+
+        HostTotalPins = score.Host.Totals.TotalPins;
+        GuestTotalPins = score.Guest.Totals.TotalPins;
+        HostSetPoints = score.Host.SetPoints;
+        GuestSetPoints = score.Guest.SetPoints;
+        HostMatchPoints = score.Host.MatchPoints;
+        GuestMatchPoints = score.Guest.MatchPoints;
+        HostTablePoints = score.Host.TablePoints;
+        GuestTablePoints = score.Guest.TablePoints;
+        State = MatchReportState.Finished;
+    }
+
+    /// <summary>
+    /// reopens a finished report, e.g. to correct a typo (Q14); the stored result is removed and
+    /// stored again when the report is finished, <see cref="ReopenCount"/> is incremented
+    /// </summary>
+    /// <exception cref="InvalidOperationException">the report is not finished</exception>
+    public virtual void Reopen()
+    {
+        if (!IsFinished)
+        {
+            throw new InvalidOperationException("Only a finished match report can be reopened");
+        }
+        State = MatchReportState.InProgress;
+        ReopenCount++;
+        HostTotalPins = null;
+        GuestTotalPins = null;
+        HostSetPoints = null;
+        GuestSetPoints = null;
+        HostMatchPoints = null;
+        GuestMatchPoints = null;
+        HostTablePoints = null;
+        GuestTablePoints = null;
+    }
+
+    /// <summary>
+    /// copies the master data again (Q53), e.g. after a typo in a player's name was corrected or the
+    /// league or date was changed: association name (the checklist is kept), league name and category,
+    /// team names, the data of all players and their age groups in <see cref="AgeGroupSeason"/>
+    /// </summary>
+    /// <param name="ageGroups">all stored age groups</param>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>, the errors of
+    /// <see cref="AgeGroupCalculator.FindAgeGroup(IEnumerable{AgeGroup}, Player, Season)"/></exception>
+    public virtual void RefreshMasterData(IEnumerable<AgeGroup> ageGroups)
+    {
+        ArgumentNullException.ThrowIfNull(ageGroups);
+        CheckInProgress();
+
+        var association = HostTeam.Team.Club.Association;
+        AssociationName = association.Abbreviation ?? association.Name;
+        if (_league is not null)
+        {
+            _leagueName = _league.Name;
+            _leagueCategory = _league.Category;
+        }
+        var groups = ageGroups as IReadOnlyCollection<AgeGroup> ?? [.. ageGroups];
+        var season = AgeGroupSeason;
+        foreach (var team in _teams)
+        {
+            team.RefreshMasterData(groups, season);
+        }
+    }
+
+    /// <summary>
+    /// replaces association name and checklist when the host team is replaced by a team of another
+    /// association (called by <see cref="MatchTeam.Team"/>)
+    /// </summary>
+    protected internal virtual void CopyAssociation(Association association)
+    {
+        CopyAssociationData(association);
+    }
+
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    protected virtual void CheckInProgress()
+    {
+        MatchReportGuard.InProgress(this);
+    }
+
+    private List<ValidationError> GetFinishErrors(MatchScore score)
+    {
+        var errors = new List<ValidationError>();
+        if (!score.IsComplete)
+        {
+            errors.Add(ValidationError.ResultsIncomplete);
+        }
+        if (StartTime is null)
+        {
+            errors.Add(ValidationError.StartTimeRequired);
+        }
+        if (EndTime is null)
+        {
+            errors.Add(ValidationError.EndTimeRequired);
+        }
+        if (_teams.Any(t => t.CaptainName is null))
+        {
+            errors.Add(ValidationError.CaptainNameRequired);
+        }
+        return errors;
+    }
+
+    /// <summary>
+    /// checks the state before the new value is validated, so a finished report always reports
+    /// <see cref="ValidationError.MatchReportFinished"/>
+    /// </summary>
+    private T Change<T>(Func<T> value)
+    {
+        CheckInProgress();
+        return value();
+    }
+
+    private void CopyAssociationData(Association association)
+    {
+        AssociationName = association.Abbreviation ?? association.Name;
+        _checklistItems.Clear();
+        foreach (var item in association.ChecklistItems)
+        {
+            _checklistItems.Add(new MatchChecklistItem(this, item.Number, item.Text));
+        }
+    }
+}

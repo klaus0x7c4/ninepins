@@ -126,6 +126,21 @@
   <data name="ValidationError.PlayerAlreadyRegistered" xml:space="preserve">
     <value>Der Spieler ist für diese Mannschaft bereits gemeldet.</value>
   </data>
+  <data name="ValidationError.LaneResultNegative" xml:space="preserve">
+    <value>Volle, Gesamtkegel und Fehlwürfe dürfen nicht negativ sein.</value>
+  </data>
+  <data name="ValidationError.TotalPinsLessThanFullPins" xml:space="preserve">
+    <value>Die Gesamtkegel dürfen nicht kleiner als die Vollen sein.</value>
+  </data>
+  <data name="ValidationError.FullPinsTooHigh" xml:space="preserve">
+    <value>Auf einer Bahn sind höchstens {0} Kegel in die Vollen möglich.</value>
+  </data>
+  <data name="ValidationError.ClearingPinsTooHigh" xml:space="preserve">
+    <value>Auf einer Bahn sind höchstens {0} Kegel im Abräumen (Gesamt minus Volle) möglich.</value>
+  </data>
+  <data name="ValidationError.MissesTooHigh" xml:space="preserve">
+    <value>Mit diesen Kegeln sind auf einer Bahn höchstens {0} Fehlwürfe möglich.</value>
+  </data>
   <data name="ValidationError.PlayersPerTeamNotSupported" xml:space="preserve">
     <value>Dieses Spielsystem wird nicht mit {0} Spielern pro Mannschaft gespielt (möglich: {1}).</value>
   </data>
@@ -167,5 +182,140 @@
   </data>
   <data name="StartupErrorWindow.LogHint" xml:space="preserve">
     <value>Details stehen in den Protokolldateien in {0}.</value>
+  </data>
+  <data name="ValidationError.LaneCountInvalid" xml:space="preserve">
+    <value>Die Anzahl der Bahnen muss mindestens 1 sein.</value>
+  </data>
+  <data name="ValidationError.MatchReportFinished" xml:space="preserve">
+    <value>Der Spielbericht ist abgeschlossen. Für Änderungen bitte wieder öffnen.</value>
+  </data>
+  <data name="ValidationError.HostAndGuestTeamSame" xml:space="preserve">
+    <value>Heim- und Gastmannschaft müssen verschiedene Mannschaften sein.</value>
+  </data>
+  <data name="ValidationError.MatchNumberTooLong" xml:space="preserve">
+    <value>Die Spielnummer darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ValidationError.MatchDayInvalid" xml:space="preserve">
+    <value>Der Spieltag muss mindestens 1 sein.</value>
+  </data>
+  <data name="ValidationError.RefereeNameTooLong" xml:space="preserve">
+    <value>Der Name des Schiedsrichters darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ValidationError.RemarksTooLong" xml:space="preserve">
+    <value>Die Bemerkungen dürfen höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ValidationError.CaptainNameTooLong" xml:space="preserve">
+    <value>Der Name des Mannschaftsführers darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ValidationError.ChecklistItemTextRequired" xml:space="preserve">
+    <value>Bitte einen Text für den Checklistenpunkt eingeben.</value>
+  </data>
+  <data name="ValidationError.ChecklistItemTextTooLong" xml:space="preserve">
+    <value>Der Text eines Checklistenpunkts darf höchstens {0} Zeichen lang sein.</value>
+  </data>
+  <data name="ValidationError.PlayerAlreadyInLineUp" xml:space="preserve">
+    <value>Dieser Spieler ist in diesem Spiel bereits aufgestellt.</value>
+  </data>
+  <data name="ValidationError.SubstituteWithoutPlayer" xml:space="preserve">
+    <value>Ein Auswechselspieler braucht einen Spieler auf dem Startplatz, den er ersetzt.</value>
+  </data>
+  <data name="ValidationError.PositionWithoutPlayer" xml:space="preserve">
+    <value>Ergebnisse können nur für einen Startplatz mit Spieler eingetragen werden.</value>
+  </data>
+  <data name="ValidationError.PlayerHasResults" xml:space="preserve">
+    <value>Der Spieler kann nicht entfernt werden, weil bereits Ergebnisse eingetragen sind.</value>
+  </data>
+  <data name="ValidationError.LaneNumberInvalid" xml:space="preserve">
+    <value>In diesem Spielsystem sind die Bahnen von 1 bis {0} nummeriert.</value>
+  </data>
+  <data name="ValidationError.ResultsIncomplete" xml:space="preserve">
+    <value>Es sind noch nicht alle Bahnergebnisse eingetragen.</value>
+  </data>
+  <data name="ValidationError.StartTimeRequired" xml:space="preserve">
+    <value>Bitte den Spielbeginn eintragen.</value>
+  </data>
+  <data name="ValidationError.EndTimeRequired" xml:space="preserve">
+    <value>Bitte das Spielende eintragen.</value>
+  </data>
+  <data name="ValidationError.CaptainNameRequired" xml:space="preserve">
+    <value>Bitte die Namen beider Mannschaftsführer eintragen.</value>
+  </data>
+  <data name="ValidationError.LeagueGameSystemMismatch" xml:space="preserve">
+    <value>Die Liga wird mit einem anderen Spielsystem oder einer anderen Spielerzahl pro Mannschaft gespielt als dieser Spielbericht.</value>
+  </data>
+  <data name="MatchKind.LeagueMatch" xml:space="preserve">
+    <value>Punktspiel</value>
+  </data>
+  <data name="MatchKind.CupMatch" xml:space="preserve">
+    <value>Pokalspiel</value>
+  </data>
+  <data name="MatchKind.InternationalMatch" xml:space="preserve">
+    <value>Länderspiel</value>
+  </data>
+  <data name="MatchKind.ClubMatch" xml:space="preserve">
+    <value>Clubspiel</value>
+  </data>
+  <data name="MatchSide.Host" xml:space="preserve">
+    <value>Heimmannschaft</value>
+  </data>
+  <data name="MatchSide.Guest" xml:space="preserve">
+    <value>Gastmannschaft</value>
+  </data>
+  <data name="MatchReportState.InProgress" xml:space="preserve">
+    <value>In Bearbeitung</value>
+  </data>
+  <data name="MatchReportState.Finished" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="LineUpRole.Player" xml:space="preserve">
+    <value>Spieler</value>
+  </data>
+  <data name="LineUpRole.Substitute" xml:space="preserve">
+    <value>Auswechselspieler</value>
+  </data>
+  <data name="StandInMarker.FromOtherTeam" xml:space="preserve">
+    <value>[E] aus einer unteren oder anderen Mannschaft</value>
+  </data>
+  <data name="StandInMarker.FromHigherTeam" xml:space="preserve">
+    <value>[OE] aus einer oberen Mannschaft</value>
+  </data>
+  <data name="WarningCode.TotalPinsLow" xml:space="preserve">
+    <value>Ungewöhnlich wenige Kegel auf dieser Bahn (weniger als {0}).</value>
+  </data>
+  <data name="WarningCode.TotalPinsHigh" xml:space="preserve">
+    <value>Ungewöhnlich viele Kegel auf dieser Bahn (mehr als {0}).</value>
+  </data>
+  <data name="WarningCode.FullPinsHigh" xml:space="preserve">
+    <value>Ungewöhnlich viele Kegel in die Vollen auf dieser Bahn (mehr als {0}).</value>
+  </data>
+  <data name="WarningCode.ClearingPinsHigh" xml:space="preserve">
+    <value>Ungewöhnlich viele Kegel im Abräumen auf dieser Bahn (mehr als {0}).</value>
+  </data>
+  <data name="WarningCode.MissesHigh" xml:space="preserve">
+    <value>Ungewöhnlich viele Fehlwürfe auf dieser Bahn (mehr als {0}).</value>
+  </data>
+  <data name="WarningCode.MatchDateInFuture" xml:space="preserve">
+    <value>Das Spieldatum liegt in der Zukunft.</value>
+  </data>
+  <data name="WarningCode.MatchDateOutsideSeason" xml:space="preserve">
+    <value>Das Spieldatum liegt außerhalb der Saison der Liga ({0:d} – {1:d}).</value>
+  </data>
+  <data name="WarningCode.LaneCertificationExpired" xml:space="preserve">
+    <value>Die Bahnabnahme ist am {0:d} abgelaufen.</value>
+  </data>
+  <data name="WarningCode.TooManySubstitutions" xml:space="preserve">
+    <value>Mehr Auswechslungen als für diese Mannschaft erlaubt (höchstens {0}).</value>
+  </data>
+  <data name="WarningCode.PlayingRightMissing" xml:space="preserve">
+    <value>{0} hat in dieser Saison kein Spielrecht für diese Mannschaft.</value>
+  </data>
+  <data name="WarningCode.MatchDurationTooShort" xml:space="preserve">
+    <value>Das Spiel war kürzer als die reine Spielzeit (etwa {0} Minuten).</value>
+  </data>
+  <data name="WarningCode.MatchDurationTooLong" xml:space="preserve">
+    <value>Das Spiel hat deutlich länger gedauert als geschätzt (reine Spielzeit etwa {0} Minuten).</value>
+  </data>
+  <data name="WarningCode.MatchEndsNextDay" xml:space="preserve">
+    <value>Das Spielende liegt vor dem Spielbeginn: Hat das Spiel am nächsten Tag geendet?</value>
   </data>
 </root>

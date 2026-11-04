@@ -38,6 +38,15 @@ internal static class Guard
     }
 
     /// <summary>
+    /// number of lanes of a venue: unknown (null) or at least 1
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.LaneCountInvalid"/></exception>
+    public static int? LaneCount(int? value)
+    {
+        return value < 1 ? throw new DomainValidationException(ValidationError.LaneCountInvalid) : value;
+    }
+
+    /// <summary>
     /// an undefined enum value is a programming error, not a user input error
     /// </summary>
     /// <remarks>property setters pass <c>nameof(Property)</c> as paramName, otherwise it is "value"</remarks>

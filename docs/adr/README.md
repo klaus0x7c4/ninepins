@@ -23,3 +23,4 @@ We record significant architecture and technology decisions as ADRs
 | [0012](0012-entity-identity.md) | Entity identity with GUIDs assigned on creation | Accepted |
 | [0013](0013-nhibernate-session-as-repository.md) | NHibernate session as repository | Accepted |
 | [0014](0014-persistence-mapping-and-schema-conventions.md) | Persistence mapping and schema conventions | Accepted |
+| [0015](0015-archive-referenced-master-data.md) | Archive instead of delete for referenced master data | Accepted |

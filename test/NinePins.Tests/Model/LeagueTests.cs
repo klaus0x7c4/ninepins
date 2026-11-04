@@ -74,12 +74,4 @@ public class LeagueTests
         Assert.Throws<ArgumentNullException>(() => new League("Kreisliga", null!, LeagueCategory.Men, GameSystem.Throws120, 6));
     }
 
-    [Fact]
-    public void GetSupportedPlayersPerTeam_EveryGameSystem_NotEmpty()
-    {
-        foreach (var gameSystem in Enum.GetValues<GameSystem>())
-        {
-            Assert.NotEmpty(gameSystem.GetSupportedPlayersPerTeam());
-        }
-    }
 }

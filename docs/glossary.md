@@ -10,7 +10,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Kugel | ball | |
 | Wurf | throw | A single delivery of the ball |
 | Volle / in die Vollen | full (throws) *(tbd)* | All 9 pins are set up for every throw |
-| Räumer / Abräumen | clearers / clearing | Pins stay down; play continues on the remaining "picture" until all 9 pins are down, then all 9 are set up again. Existing code: `RoundPart.AreClearers` |
+| Räumer / Abräumen | clearers / clearing | Pins stay down; play continues on the remaining "picture" until all 9 pins are down, then all 9 are set up again. |
 | Bild | picture *(tbd)* | The current pin constellation during clearing |
 | Fehlwurf | miss | A throw where no pin falls; counted per lane |
 | Bahn | lane | One lane of a bowling alley |
@@ -20,7 +20,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
 | Spielbericht | match report | The document this application produces |
 | Spiel | match | A competition event between teams/players |
-| Spielnummer | match number | Official identifier of a match (code: `Match.Identifier`) |
+| Spielnummer | match number | Official identifier of a match (code: `MatchReport.MatchNumber`) |
 | Spielsystem | game system | Rules: number of throws, lanes, scoring |
 | Wettkampf / Wettbewerb | competition | |
 | Mannschaftswettkampf | team competition | |
@@ -46,6 +46,8 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Auswechslung | substitution | Replacing a player during the match |
 | Auswechselspieler (Awsp.) | substitute | Player coming in during the match; may be from the same team |
 | Ersatzspieler | stand-in player *(tbd)* | Player from another team of the club helping out in this match; marked `[E]` (from a lower/other team) or `[OE]` (from a higher team). Not the same as a substitute! |
+| Startplatz | position | Place in the line-up of a team (1 to 4 or 6); duels are played between the same positions; code: `MatchPosition` |
+| Mannschaftsführer | team captain | Signs the match report; code: `MatchTeam.CaptainName` |
 | Spieltag | match day | Round number within the schedule |
 | Spielplan | schedule / fixtures | All matches of a league in a season |
 | Spielrecht | playing right | Permission of a player to play for a team in a season; code: `PlayingRight` |
@@ -56,7 +58,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Spieler-ID / Pass-Nr. | player ID | Same as pass number (renamed in the Excel tool) |
 | Staffel | division *(tbd)* | Parallel group within a league class, e.g. "Staffel II" |
 | Staffelleiter / Spielleiter | league manager *(tbd)* | Prepares schedule and player lists |
-| Spielart | match type | League match, cup match, international match, club match |
+| Spielart | match type | League match, cup match, international match, club match; code: enum `MatchKind` (property `MatchReport.MatchType`) |
 | Tabellenpunkte | table points | Points for the league table (winner 2 : 0) |
 | Kegelpunkte (Zusatz-MP) | additional match points *(tbd)* | 2 MP for the team with more total pins |
 | Platzierung (Pl.) / Platzziffer (Pz) | placement *(tbd)* | Rank of a player within the team |
