@@ -64,8 +64,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☐ List + edit views (create, edit, delete) for each master data entity
 - ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
 - ☐ Image import for club logos and player photos: downscale large images, re-encode as PNG/JPEG
-- ☐ Delete protection for referenced data: archive players, teams and clubs instead of deleting,
-  delete only unreferenced entries, `StillInUse` for a foreign key violation (ADR-0015)
+- ☐ Delete protection for referenced data: archive players, teams and clubs instead of deleting
+  (nullable timestamp `ArchivedAt`), delete only unreferenced entries, `StillInUse` for a foreign key violation (ADR-0015)
 - ☐ Fill a new association with the default checklist items of the Excel tool (texts in the report
   language, Q60); edit, reorder and remove items
 - ☐ Venue: number of lanes (Q66)
@@ -82,7 +82,7 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☐ Fast manual result entry (keyboard-friendly, live totals, error highlighting); a quick input
   "did not play" (0 / 0 / 0 on every lane) for a named player of a team playing short (Q57)
 - ☐ Header data, checklist, remarks, names
-- ☐ Continue unfinished reports; finish a report
+- ☐ Continue unfinished reports; finish a report; delete a report in progress (Q69)
 - ☐ Start screen with recent / unfinished reports
 
 ## M5b – Live score window (may also move to a later version)

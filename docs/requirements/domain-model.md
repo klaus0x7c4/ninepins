@@ -190,6 +190,8 @@ former U18).
   or to print it again. Changes after finishing are not tracked (for now); the report only counts
   how often it was reopened (`ReopenCount`).
   Finishing requires complete results, start and end time and the names of both team captains (Q61).
+  A report can only be deleted while it is in progress (e.g. created by mistake), never when it is
+  finished (Q69).
 - Warnings (Q65): unusual lane results (limits per game system, see
   [game-systems.md](game-systems.md#warnings-for-unusual-results)), match date in the future or
   outside the season of the league, lane certification expired on the match date, end time not

@@ -30,7 +30,10 @@ Options considered:
 
 - The foreign keys to master data **stay restrictive** (no `ON DELETE` action). Match reports are
   never deleted as a side effect of deleting master data.
-- **Players, teams and clubs can be archived** (`IsArchived`, changeable in both directions).
+- **Players, teams and clubs can be archived**, changeable in both directions. The state is a
+  nullable timestamp **`ArchivedAt`** instead of a flag, so it can be traced later when an entry
+  was archived: null = active, set = archived (UTC, from `TimeProvider`; stored as ISO 8601 text
+  like the dates of ADR-0014). Restoring an entry sets it back to null.
   Archived entries are hidden in selection lists (e.g. the line-up) and in the master data lists
   unless the user shows them with a filter; existing references and reports are unchanged.
 - **Leagues, seasons and associations are not archived:** leagues are selected per season, so old
@@ -52,5 +55,5 @@ Options considered:
 - Every selection list must filter archived entries; the "is it referenced?" queries must be kept
   in sync with new references (a missing query is caught by the foreign key and the `StillInUse`
   safety net).
-- Implemented with the master data UI (M4): migration adding `IsArchived`, the reference queries,
+- Implemented with the master data UI (M4): migration adding `ArchivedAt`, the reference queries,
   the `StillInUse` code.
