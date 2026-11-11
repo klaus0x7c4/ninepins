@@ -1,0 +1,98 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.AssociationFormView"
+             x:DataType="vm:AssociationFormViewModel">
+
+    <!-- association: name, abbreviation, checklist of the match reports (ADR-0016, Q60) -->
+    <StackPanel Spacing="18">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding SubHeading}}"
+                       IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid Classes="form" ColumnDefinitions="2*,*">
+            <StackPanel Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx AssociationForm.Name}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <TextBox Text="{Binding Name}"
+                         MaxLength="{x:Static vm:AssociationFormViewModel.MaxNameLength}"
+                         PlaceholderText="{i18n:Resx SetupView.AssociationNamePlaceholder}"
+                         Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx AssociationForm.Name}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+            <StackPanel Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx AssociationForm.Abbreviation}" />
+                <TextBox Text="{Binding Abbreviation}"
+                         MaxLength="{x:Static vm:AssociationFormViewModel.MaxAbbreviationLength}"
+                         PlaceholderText="{i18n:Resx SetupView.AssociationAbbreviationPlaceholder}"
+                         Classes.invalid="{Binding AbbreviationError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx AssociationForm.Abbreviation}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding AbbreviationError}}"
+                           IsVisible="{Binding AbbreviationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- checklist: yes/no questions of the match report, in this order -->
+        <Border Classes="section">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="sectionTitle" Text="{i18n:Resx AssociationForm.Checklist}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx AssociationForm.ChecklistHint}" />
+                <ItemsControl ItemsSource="{Binding Checklist}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChecklistItemRow">
+                            <Grid ColumnDefinitions="28,*,Auto,Auto,Auto" Margin="0,3">
+                                <TextBlock Classes="muted" Text="{Binding Number}" VerticalAlignment="Center" Margin="0,0,0,0" />
+                                <StackPanel Grid.Column="1" Spacing="4">
+                                    <TextBox Text="{Binding Text}"
+                                             MaxLength="{x:Static vm:AssociationFormViewModel.MaxChecklistItemLength}"
+                                             Classes.invalid="{Binding TextError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                             AutomationProperties.Name="{i18n:Resx AssociationForm.ChecklistItem}" />
+                                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding TextError}}"
+                                               IsVisible="{Binding TextError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Classes="icon" VerticalAlignment="Top"
+                                        Command="{Binding $parent[ItemsControl].((vm:AssociationFormViewModel)DataContext).MoveChecklistItemUpCommand, FallbackValue={x:Null}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{i18n:Resx AssociationForm.MoveUp}"
+                                        AutomationProperties.Name="{i18n:Resx AssociationForm.MoveUp}">
+                                    <themes:LineIcon Data="{StaticResource Icon.MoveUp}" />
+                                </Button>
+                                <Button Grid.Column="3" Classes="icon" VerticalAlignment="Top"
+                                        Command="{Binding $parent[ItemsControl].((vm:AssociationFormViewModel)DataContext).MoveChecklistItemDownCommand, FallbackValue={x:Null}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{i18n:Resx AssociationForm.MoveDown}"
+                                        AutomationProperties.Name="{i18n:Resx AssociationForm.MoveDown}">
+                                    <themes:LineIcon Data="{StaticResource Icon.MoveDown}" />
+                                </Button>
+                                <Button Grid.Column="4" Classes="icon destructive" VerticalAlignment="Top"
+                                        Command="{Binding $parent[ItemsControl].((vm:AssociationFormViewModel)DataContext).RemoveChecklistItemCommand, FallbackValue={x:Null}}"
+                                        CommandParameter="{Binding}"
+                                        ToolTip.Tip="{i18n:Resx AssociationForm.RemoveItem}"
+                                        AutomationProperties.Name="{i18n:Resx AssociationForm.RemoveItem}">
+                                    <themes:LineIcon Data="{StaticResource Icon.Remove}" />
+                                </Button>
+                            </Grid>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Button HorizontalAlignment="Left" Command="{Binding AddChecklistItemCommand}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <themes:LineIcon Data="{StaticResource Icon.Add}" Width="16" Height="16" StrokeThickness="2" />
+                        <TextBlock Text="{i18n:Resx AssociationForm.AddItem}" />
+                    </StackPanel>
+                </Button>
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

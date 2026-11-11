@@ -6,7 +6,7 @@ namespace NinePins.Contracts;
 /// player of a club; the playing rights for a team are held by the <see cref="TeamRegistration"/> of a
 /// season
 /// </summary>
-public class Player : Entity
+public class Player : ArchivableEntity
 {
     public const int MaxNameLength = 80;
     public const int MaxPassNumberLength = 20;

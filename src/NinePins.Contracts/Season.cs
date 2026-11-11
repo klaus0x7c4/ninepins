@@ -71,6 +71,28 @@ public class Season : Entity
         return CreateSportsYear(date.Month >= SportsYearStartMonth ? date.Year : date.Year - 1);
     }
 
+    /// <returns>the season containing <paramref name="date"/>, the one that started last if seasons overlap;
+    /// null if there is none</returns>
+    public static Season? FindContaining(IEnumerable<Season> seasons, DateOnly date)
+    {
+        ArgumentNullException.ThrowIfNull(seasons);
+
+        return seasons.Where(season => season.Contains(date)).MaxBy(season => season.StartDate);
+    }
+
+    /// <summary>
+    /// the current season, e.g. the one whose registrations and age groups are shown: the season containing
+    /// <paramref name="today"/> (<see cref="FindContaining"/>), otherwise the newest
+    /// </summary>
+    /// <returns>null if there is no season</returns>
+    public static Season? FindCurrent(IEnumerable<Season> seasons, DateOnly today)
+    {
+        ArgumentNullException.ThrowIfNull(seasons);
+
+        var all = seasons as IReadOnlyCollection<Season> ?? seasons.ToList();
+        return FindContaining(all, today) ?? all.MaxBy(season => season.StartDate);
+    }
+
     /// <exception cref="DomainValidationException"><see cref="ValidationError.SeasonEndNotAfterStart"/></exception>
     public virtual void SetPeriod(DateOnly startDate, DateOnly endDate)
     {

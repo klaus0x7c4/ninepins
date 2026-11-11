@@ -32,7 +32,9 @@ public class MatchReport : Entity
 
     private readonly IList<MatchTeam> _teams = new List<MatchTeam>();
     private readonly IList<MatchChecklistItem> _checklistItems = new List<MatchChecklistItem>();
-    private League? _league;
+    // always set by the public constructor; the protected one is only used by NHibernate, which sets it
+    private League _league = null!;
+    private Association _association = null!;
     private string? _leagueName;
     private LeagueCategory? _leagueCategory;
     private string? _matchNumber;
@@ -52,16 +54,19 @@ public class MatchReport : Entity
     private string? _remarks;
 
     /// <summary>
-    /// creates a report in progress with empty line-ups; the checklist is copied from the template of
-    /// the host club's association
+    /// creates a report in progress with empty line-ups; league name, category, association name and
+    /// checklist are copied from the league (Q82)
     /// </summary>
-    /// <remarks><c>cultureName</c>: language of the printed report (Q41)</remarks>
+    /// <remarks><c>gameSystem</c>, <c>playersPerTeam</c>: usually the defaults of the league, but a match may
+    /// be played differently, e.g. a friendly match with 4 players (Q54, Q82); <c>cultureName</c>: language of
+    /// the printed report (Q41)</remarks>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.PlayersPerTeamNotSupported"/>,
     /// <see cref="ValidationError.HostAndGuestTeamSame"/></exception>
     /// <exception cref="CultureNotFoundException"><paramref name="cultureName"/> is not a culture</exception>
-    public MatchReport(GameSystem gameSystem, int playersPerTeam, Team hostTeam, Team guestTeam, DateOnly date,
+    public MatchReport(League league, GameSystem gameSystem, int playersPerTeam, Team hostTeam, Team guestTeam, DateOnly date,
         string cultureName = DefaultCultureName)
     {
+        ArgumentNullException.ThrowIfNull(league);
         ArgumentNullException.ThrowIfNull(hostTeam);
         ArgumentNullException.ThrowIfNull(guestTeam);
         var supported = GameSystemRules.For(Guard.Defined(gameSystem)).SupportedPlayersPerTeam;
@@ -83,7 +88,10 @@ public class MatchReport : Entity
         _matchType = MatchKind.LeagueMatch;
         _teams.Add(new MatchTeam(this, MatchSide.Host, hostTeam, playersPerTeam));
         _teams.Add(new MatchTeam(this, MatchSide.Guest, guestTeam, playersPerTeam));
-        CopyAssociationData(hostTeam.Club.Association);
+        _league = league;
+        _leagueName = league.Name;
+        _leagueCategory = league.Category;
+        CopyAssociationData(league.Association);
     }
 
     protected MatchReport()
@@ -96,16 +104,13 @@ public class MatchReport : Entity
     /// creates a report for a league match with the defaults of the league (game system, players per
     /// team) and the venue of the installation
     /// </summary>
-    /// <inheritdoc cref="MatchReport(GameSystem, int, Team, Team, DateOnly, string)"/>
+    /// <inheritdoc cref="MatchReport(League, GameSystem, int, Team, Team, DateOnly, string)"/>
     public static MatchReport CreateLeagueMatch(League league, Team hostTeam, Team guestTeam, DateOnly date, Venue? venue,
         string cultureName = DefaultCultureName)
     {
         ArgumentNullException.ThrowIfNull(league);
 
-        var report = new MatchReport(league.GameSystem, league.PlayersPerTeam, hostTeam, guestTeam, date, cultureName)
-        {
-            League = league,
-        };
+        var report = new MatchReport(league, league.GameSystem, league.PlayersPerTeam, hostTeam, guestTeam, date, cultureName);
         if (venue is not null)
         {
             report.CopyVenue(venue);
@@ -124,14 +129,13 @@ public class MatchReport : Entity
     public virtual int ReopenCount { get; protected set; }
 
     /// <summary>
-    /// season whose age reference date decides the age groups of the players: the season of the league,
-    /// without a league the sports year containing the match date
+    /// season whose age reference date decides the age groups of the players: the season of the league
     /// </summary>
-    public virtual Season AgeGroupSeason => _league?.Season ?? Season.CreateSportsYearContaining(_date);
+    public virtual Season AgeGroupSeason => _league.Season;
 
     /// <summary>
-    /// stored on the report, defaulted from the league (Q54); fixed when the report is created, as the
-    /// line-up and the lane results depend on it
+    /// stored on the report, defaulted from the league, may differ from it (Q54, Q82); fixed when the report
+    /// is created, as the line-up and the lane results depend on it
     /// </summary>
     public virtual GameSystem GameSystem { get; protected set; }
 
@@ -145,39 +149,46 @@ public class MatchReport : Entity
     public virtual string CultureName { get; protected set; }
 
     /// <summary>
-    /// abbreviation or name of the host club's association, printed in the header; copied when the
-    /// report is created or the host team is replaced by a team of another association
+    /// abbreviation or name of the league's association, printed in the header; copied when the report is
+    /// created or the league is replaced by a league of another association
     /// </summary>
     public virtual string? AssociationName { get; protected set; }
 
     /// <summary>
-    /// optional: cup, club or international matches may have no league (Q54); setting the league copies
-    /// its name and category
+    /// the association whose name and checklist were copied into the report; differs from the association of
+    /// the league once that was changed in the master data, until <see cref="RefreshMasterData"/>
+    /// </summary>
+    public virtual Association Association => _association;
+
+    /// <summary>
+    /// every match has a league, cups and friendly matches as well (Q82); setting the league copies its name
+    /// and category, and name and checklist of its association if that differs (answers of the old checklist
+    /// are lost). Game system and players per team stay unchanged (Q54).
     /// </summary>
     /// <remarks>
     /// the age groups of the players are not determined again; call <see cref="RefreshMasterData"/>
     /// </remarks>
-    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
-    /// <see cref="ValidationError.LeagueGameSystemMismatch"/> if the league is played with another game
-    /// system or number of players per team</exception>
-    public virtual League? League
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual League League
     {
         get => _league;
         set
         {
+            ArgumentNullException.ThrowIfNull(value);
             CheckInProgress();
-            if (value is not null && (value.GameSystem != GameSystem || value.PlayersPerTeam != PlayersPerTeam))
-            {
-                throw new DomainValidationException(ValidationError.LeagueGameSystemMismatch);
-            }
+            var associationChanged = !_association.Equals(value.Association);
             _league = value;
-            _leagueName = value?.Name;
-            _leagueCategory = value?.Category;
+            _leagueName = value.Name;
+            _leagueCategory = value.Category;
+            if (associationChanged)
+            {
+                CopyAssociationData(value.Association);
+            }
         }
     }
 
     /// <summary>
-    /// printed league name; copied from the league, can be entered for a match without league
+    /// printed league name; copied from the league, can be changed for this report
     /// </summary>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.NameTooLong"/>,
     /// <see cref="ValidationError.MatchReportFinished"/></exception>
@@ -500,8 +511,10 @@ public class MatchReport : Entity
 
     /// <summary>
     /// copies the master data again (Q53), e.g. after a typo in a player's name was corrected or the
-    /// league or date was changed: association name (the checklist is kept), league name and category,
-    /// team names, the data of all players and their age groups in <see cref="AgeGroupSeason"/>
+    /// league or date was changed: association name, league name and category, team names, the data of all
+    /// players and their age groups in <see cref="AgeGroupSeason"/>. The checklist is kept unless the league
+    /// belongs to another association by now: then name and checklist of that association are copied, as
+    /// when the league is replaced (answers of the old checklist are lost).
     /// </summary>
     /// <param name="ageGroups">all stored age groups</param>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>, the errors of
@@ -511,28 +524,23 @@ public class MatchReport : Entity
         ArgumentNullException.ThrowIfNull(ageGroups);
         CheckInProgress();
 
-        var association = HostTeam.Team.Club.Association;
-        AssociationName = association.Abbreviation ?? association.Name;
-        if (_league is not null)
+        var association = _league.Association;
+        if (association.Equals(_association))
         {
-            _leagueName = _league.Name;
-            _leagueCategory = _league.Category;
+            AssociationName = association.Abbreviation ?? association.Name;
         }
+        else
+        {
+            CopyAssociationData(association);
+        }
+        _leagueName = _league.Name;
+        _leagueCategory = _league.Category;
         var groups = ageGroups as IReadOnlyCollection<AgeGroup> ?? [.. ageGroups];
         var season = AgeGroupSeason;
         foreach (var team in _teams)
         {
             team.RefreshMasterData(groups, season);
         }
-    }
-
-    /// <summary>
-    /// replaces association name and checklist when the host team is replaced by a team of another
-    /// association (called by <see cref="MatchTeam.Team"/>)
-    /// </summary>
-    protected internal virtual void CopyAssociation(Association association)
-    {
-        CopyAssociationData(association);
     }
 
     /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
@@ -575,6 +583,7 @@ public class MatchReport : Entity
 
     private void CopyAssociationData(Association association)
     {
+        _association = association;
         AssociationName = association.Abbreviation ?? association.Name;
         _checklistItems.Clear();
         foreach (var item in association.ChecklistItems)

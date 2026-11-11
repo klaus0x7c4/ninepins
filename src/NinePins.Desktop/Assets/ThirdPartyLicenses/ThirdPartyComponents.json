@@ -1,0 +1,275 @@
+[
+  {
+    "name": "Avalonia UI",
+    "kind": "Library",
+    "version": "12.1.3",
+    "license": "MIT",
+    "url": "https://avaloniaui.net",
+    "licenseFile": "Avalonia-MIT.txt",
+    "packages": [
+      "Avalonia/12.1.3",
+      "Avalonia.Desktop/12.1.3",
+      "Avalonia.FreeDesktop/12.1.3",
+      "Avalonia.FreeDesktop.AtSpi/12.1.3",
+      "Avalonia.HarfBuzz/12.1.3",
+      "Avalonia.Native/12.1.3",
+      "Avalonia.Remote.Protocol/12.1.3",
+      "Avalonia.Skia/12.1.3",
+      "Avalonia.Themes.Fluent/12.1.3",
+      "Avalonia.Wayland/12.1.3",
+      "Avalonia.Win32/12.1.3",
+      "Avalonia.X11/12.1.3"
+    ]
+  },
+  {
+    "name": "ANGLE",
+    "kind": "Library",
+    "version": "2.1.27548.20260419",
+    "license": "BSD-3-Clause",
+    "url": "https://chromium.googlesource.com/angle/angle",
+    "licenseFile": "ANGLE-BSD-3-Clause.txt",
+    "packages": [ "Avalonia.Angle.Windows.Natives/2.1.27548.20260419" ]
+  },
+  {
+    "name": "MicroCom.Runtime",
+    "kind": "Library",
+    "version": "0.11.6",
+    "license": "MIT",
+    "url": "https://github.com/kekekeks/MicroCom",
+    "licenseFile": "MicroCom-MIT.txt",
+    "packages": [ "MicroCom.Runtime/0.11.6" ]
+  },
+  {
+    "name": "NWayland",
+    "kind": "Library",
+    "version": "0.11.0",
+    "license": "MIT",
+    "url": "https://github.com/kekekeks/NWayland",
+    "licenseFile": "NWayland-MIT.txt",
+    "packages": [ "NWayland/0.11.0" ]
+  },
+  {
+    "name": "Tmds.DBus.Protocol",
+    "kind": "Library",
+    "version": "0.94.1",
+    "license": "MIT",
+    "url": "https://github.com/tmds/Tmds.DBus",
+    "licenseFile": "Tmds.DBus-MIT.txt",
+    "packages": [ "Tmds.DBus.Protocol/0.94.1" ]
+  },
+  {
+    "name": "SkiaSharp",
+    "kind": "Library",
+    "version": "3.119.4",
+    "license": "MIT",
+    "url": "https://github.com/mono/SkiaSharp",
+    "licenseFile": "SkiaSharp-HarfBuzzSharp-MIT.txt",
+    "packages": [
+      "SkiaSharp/3.119.4",
+      "SkiaSharp.NativeAssets.Linux/3.119.4",
+      "SkiaSharp.NativeAssets.macOS/3.119.4",
+      "SkiaSharp.NativeAssets.Win32/3.119.4"
+    ]
+  },
+  {
+    "name": "HarfBuzzSharp",
+    "kind": "Library",
+    "version": "8.3.1.3",
+    "license": "MIT",
+    "url": "https://github.com/mono/SkiaSharp",
+    "licenseFile": "SkiaSharp-HarfBuzzSharp-MIT.txt",
+    "packages": [
+      "HarfBuzzSharp/8.3.1.3",
+      "HarfBuzzSharp.NativeAssets.Linux/8.3.1.3",
+      "HarfBuzzSharp.NativeAssets.macOS/8.3.1.3",
+      "HarfBuzzSharp.NativeAssets.Win32/8.3.1.3"
+    ]
+  },
+  {
+    "name": "CommunityToolkit.Mvvm",
+    "kind": "Library",
+    "version": "8.4.2",
+    "license": "MIT",
+    "url": "https://github.com/CommunityToolkit/dotnet",
+    "licenseFile": "CommunityToolkit-MIT.txt",
+    "packages": [ "CommunityToolkit.Mvvm/8.4.2" ]
+  },
+  {
+    "name": "Microsoft.Extensions (DependencyInjection, Logging, Options)",
+    "kind": "Library",
+    "version": "10.0.12",
+    "license": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "licenseFile": "dotnet-runtime-MIT.txt",
+    "packages": [
+      "Microsoft.Extensions.DependencyInjection/10.0.12",
+      "Microsoft.Extensions.DependencyInjection.Abstractions/10.0.12",
+      "Microsoft.Extensions.Logging/10.0.12",
+      "Microsoft.Extensions.Logging.Abstractions/10.0.12",
+      "Microsoft.Extensions.Options/10.0.12",
+      "Microsoft.Extensions.Primitives/10.0.12"
+    ]
+  },
+  {
+    "name": "Microsoft.Extensions.Configuration.Abstractions",
+    "kind": "Library",
+    "version": "8.0.0",
+    "license": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "licenseFile": "dotnet-runtime-MIT.txt",
+    "packages": [ "Microsoft.Extensions.Configuration.Abstractions/8.0.0" ]
+  },
+  {
+    "name": "System.ComponentModel.Annotations",
+    "kind": "Library",
+    "version": "5.0.0",
+    "license": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "licenseFile": "dotnet-runtime-MIT.txt",
+    "packages": [ "System.ComponentModel.Annotations/5.0.0" ]
+  },
+  {
+    "name": "System.Configuration.ConfigurationManager",
+    "kind": "Library",
+    "version": "10.0.0",
+    "license": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "licenseFile": "dotnet-runtime-MIT.txt",
+    "packages": [
+      "System.Configuration.ConfigurationManager/10.0.0",
+      "System.Diagnostics.EventLog/10.0.0",
+      "System.Security.Cryptography.ProtectedData/10.0.0"
+    ]
+  },
+  {
+    "name": "NHibernate",
+    "kind": "Library",
+    "version": "5.7.0",
+    "license": "LGPL-2.1-only",
+    "url": "https://nhibernate.info",
+    "licenseFile": "LGPL-2.1.txt",
+    "packages": [ "NHibernate/5.7.0" ]
+  },
+  {
+    "name": "Iesi.Collections",
+    "kind": "Library",
+    "version": "4.1.1",
+    "license": "Public Domain",
+    "url": "https://github.com/nhibernate/iesi.collections",
+    "licenseFile": "Iesi.Collections-PublicDomain.txt",
+    "packages": [ "Iesi.Collections/4.1.1" ]
+  },
+  {
+    "name": "Antlr3.Runtime",
+    "kind": "Library",
+    "version": "3.5.1",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/antlr/antlrcs",
+    "licenseFile": "Antlr3-BSD-3-Clause.txt",
+    "packages": [ "Antlr3.Runtime/3.5.1" ]
+  },
+  {
+    "name": "re-linq",
+    "kind": "Library",
+    "version": "2.2.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/re-motion/Relinq",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [ "Remotion.Linq/2.2.0" ]
+  },
+  {
+    "name": "re-linq EagerFetching",
+    "kind": "Library",
+    "version": "2.2.0",
+    "license": "LGPL-2.1-or-later",
+    "url": "https://github.com/re-motion/Relinq-EagerFetching",
+    "licenseFile": "LGPL-2.1.txt",
+    "packages": [ "Remotion.Linq.EagerFetching/2.2.0" ]
+  },
+  {
+    "name": "FluentNHibernate",
+    "kind": "Library",
+    "version": "3.5.0",
+    "license": "BSD-3-Clause",
+    "url": "https://github.com/nhibernate/fluent-nhibernate",
+    "licenseFile": "FluentNHibernate-BSD-3-Clause.txt",
+    "packages": [ "FluentNHibernate/3.5.0" ]
+  },
+  {
+    "name": "FluentMigrator",
+    "kind": "Library",
+    "version": "8.0.1",
+    "license": "Apache-2.0",
+    "url": "https://fluentmigrator.github.io",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [
+      "FluentMigrator/8.0.1",
+      "FluentMigrator.Abstractions/8.0.1",
+      "FluentMigrator.Runner.Core/8.0.1",
+      "FluentMigrator.Runner.SQLite/8.0.1"
+    ]
+  },
+  {
+    "name": "System.Data.SQLite",
+    "kind": "Library",
+    "version": "1.0.119",
+    "license": "Public Domain",
+    "url": "https://system.data.sqlite.org",
+    "licenseFile": "SQLite-PublicDomain.txt",
+    "packages": [ "Stub.System.Data.SQLite.Core.NetStandard/1.0.119" ]
+  },
+  {
+    "name": "Serilog",
+    "kind": "Library",
+    "version": "4.4.0",
+    "license": "Apache-2.0",
+    "url": "https://serilog.net",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [ "Serilog/4.4.0" ]
+  },
+  {
+    "name": "Serilog.Extensions.Logging",
+    "kind": "Library",
+    "version": "10.0.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/serilog/serilog-extensions-logging",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [ "Serilog.Extensions.Logging/10.0.0" ]
+  },
+  {
+    "name": "Serilog.Sinks.Debug",
+    "kind": "Library",
+    "version": "3.0.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/serilog/serilog-sinks-debug",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [ "Serilog.Sinks.Debug/3.0.0" ]
+  },
+  {
+    "name": "Serilog.Sinks.File",
+    "kind": "Library",
+    "version": "7.0.0",
+    "license": "Apache-2.0",
+    "url": "https://github.com/serilog/serilog-sinks-file",
+    "licenseFile": "Apache-2.0.txt",
+    "packages": [ "Serilog.Sinks.File/7.0.0" ]
+  },
+  {
+    "name": "Atkinson Hyperlegible",
+    "kind": "Font",
+    "version": "1.006",
+    "license": "OFL-1.1",
+    "url": "https://www.brailleinstitute.org/freefont/",
+    "licenseFile": "AtkinsonHyperlegible-OFL.txt",
+    "packages": []
+  },
+  {
+    "name": "Barlow Semi Condensed",
+    "kind": "Font",
+    "version": "1.408",
+    "license": "OFL-1.1",
+    "url": "https://github.com/jpt/barlow",
+    "licenseFile": "BarlowSemiCondensed-OFL.txt",
+    "packages": []
+  }
+]

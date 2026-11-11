@@ -6,7 +6,7 @@ namespace NinePins.Contracts;
 /// <summary>
 /// team of a club; registered once per season in a league (<see cref="TeamRegistration"/>)
 /// </summary>
-public class Team : Entity
+public class Team : ArchivableEntity
 {
     public const int MaxNameLength = 80;
 
@@ -44,15 +44,16 @@ public class Team : Entity
     public virtual IReadOnlyList<TeamRegistration> Registrations => new ReadOnlyCollection<TeamRegistration>(_registrations);
 
     /// <summary>
-    /// registers the team in a league for the league's season
+    /// registers the team in a league; a team may play in several leagues of a season (e.g. TKV and DKBC cup),
+    /// each with its own playing rights (Q82)
     /// </summary>
-    /// <exception cref="DomainValidationException"><see cref="ValidationError.TeamAlreadyRegisteredInSeason"/></exception>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.TeamAlreadyRegisteredInLeague"/></exception>
     public virtual TeamRegistration Register(League league)
     {
         ArgumentNullException.ThrowIfNull(league);
-        if (GetRegistration(league.Season) is not null)
+        if (GetRegistration(league) is not null)
         {
-            throw new DomainValidationException(ValidationError.TeamAlreadyRegisteredInSeason);
+            throw new DomainValidationException(ValidationError.TeamAlreadyRegisteredInLeague);
         }
 
         var registration = new TeamRegistration(this, league);
@@ -67,10 +68,10 @@ public class Team : Entity
         return _registrations.Remove(registration);
     }
 
-    /// <returns>the registration for <paramref name="season"/> or null if the team is not registered</returns>
-    public virtual TeamRegistration? GetRegistration(Season season)
+    /// <returns>the registration in <paramref name="league"/> or null if the team is not registered there</returns>
+    public virtual TeamRegistration? GetRegistration(League league)
     {
-        ArgumentNullException.ThrowIfNull(season);
-        return _registrations.FirstOrDefault(r => r.Season.Equals(season));
+        ArgumentNullException.ThrowIfNull(league);
+        return _registrations.FirstOrDefault(r => r.League.Equals(league));
     }
 }

@@ -114,14 +114,53 @@ public class MatchReportWarningsTests
     }
 
     [Fact]
-    public void Find_WithoutLeague_NoSeasonAndPlayingRightWarnings()
+    public void Find_LeagueWithAllClubPlayersEligible_NoPlayingRightWarnings()
     {
+        // e.g. a cup or friendly match (Q82); the teams are not registered in this league either
         var report = _data.CreateReport();
-        report.League = null;
-        report.Date = new DateOnly(2026, 6, 30);
+        report.League = DefaultLeague.CreateFriendlyMatch(_data.Season, _data.Association);
         report.HostTeam.GetPosition(1).SetPlayer(new Player("Neu", "Spieler", new DateOnly(1990, 1, 1), Gender.Male, _data.HostClub), _data.AgeGroups);
+        report.GuestTeam.GetPosition(1).SetPlayer(_data.GuestPlayers[0], _data.AgeGroups);
 
         Assert.Empty(MatchReportWarnings.Find(report, Today));
+    }
+
+    [Fact]
+    public void Find_LeagueWithAllClubPlayersEligiblePlayerOfOtherClub_Warning()
+    {
+        // only the players of the team's club are eligible without a playing right (Q82)
+        var report = _data.CreateReport();
+        report.League = DefaultLeague.CreateFriendlyMatch(_data.Season, _data.Association);
+        report.HostTeam.GetPosition(1).SetPlayer(_data.GuestPlayers[4], _data.AgeGroups);
+
+        var warning = Assert.Single(MatchReportWarnings.Find(report, Today));
+
+        Assert.Equal((WarningCode.PlayingRightMissing, MatchSide.Host, 1), (warning.Code, warning.Side, warning.Position));
+    }
+
+    [Fact]
+    public void Find_LeagueWithAllClubPlayersEligibleGuestWithPlayingRight_NoWarning()
+    {
+        var friendly = DefaultLeague.CreateFriendlyMatch(_data.Season, _data.Association);
+        _data.HostTeam.Register(friendly).GrantPlayingRight(_data.GuestPlayers[4]);
+        var report = _data.CreateReport();
+        report.League = friendly;
+        report.HostTeam.GetPosition(1).SetPlayer(_data.GuestPlayers[4], _data.AgeGroups);
+
+        Assert.Empty(MatchReportWarnings.Find(report, Today));
+    }
+
+    [Fact]
+    public void Find_PlayingRightInOtherLeagueOfSeason_Warning()
+    {
+        // playing rights belong to the registration in a league, not to the season (Q82)
+        var report = _data.CreateReport();
+        report.League = new League("Kreispokal", _data.Season, _data.Association, LeagueCategory.Men, GameSystem.Throws120, 4);
+        report.GuestTeam.GetPosition(1).SetPlayer(_data.GuestPlayers[0], _data.AgeGroups);
+
+        var warning = Assert.Single(MatchReportWarnings.Find(report, Today));
+
+        Assert.Equal(WarningCode.PlayingRightMissing, warning.Code);
     }
 
     [Fact]

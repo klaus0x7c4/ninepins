@@ -29,13 +29,13 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Mannschaft | team | |
 | Verein | club | Teams and players belong to a club |
 | Heimatverein | home club | The club a player belongs to |
-| Verband / Landesverband | association | e.g. TKV; a club belongs to an association |
+| Verband / Landesverband / Kreisverband | association | e.g. DKBC, TKV or a district association; runs leagues and cups, a league belongs to an association (Q82) |
 | Vereinslogo | club logo | |
 | Spielerfoto / Passfoto | player photo | Passport-style photo of a player |
 | Spieler/in | player | |
 | Passnummer | pass number | Player license number; code: `Player.PassNumber` (optional, unique) |
 | Saison | season | e.g. "2026/2027" |
-| Liga / Klasse | league | |
+| Liga / Klasse | league | Also cups and friendly matches ("TKV-Pokal", "Freundschaftsspiel"), so every match report has a league (Q82) |
 | Altersgruppe / Altersklasse | age group | e.g. U14, U19, Seniors |
 | Sportjahr | sports year | 1 July – 30 June; treated as identical to the season |
 | Jugend A/B/C, Junioren/Juniorinnen, Senioren/Seniorinnen A/B/C | (age group names) | Kept as German names in the master data |
@@ -51,7 +51,8 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Spieltag | match day | Round number within the schedule |
 | Spielplan | schedule / fixtures | All matches of a league in a season |
 | Spielrecht | playing right | Permission of a player to play for a team in a season; code: `PlayingRight` |
-| Mannschaftsmeldung | team registration | Registration of a team for a season in a league, holds the playing rights; code: `TeamRegistration` |
+| Mannschaftsmeldung | team registration | Registration of a team in a league (of a season), holds the playing rights; code: `TeamRegistration` |
+| Alle Spieler des Vereins spielberechtigt | all club players eligible | Cups and friendly matches: every player of the team's club may play without a playing right (players of other clubs still need one); code: `League.AllClubPlayersEligible` (Q82) |
 | Gastspielgenehmigung | guest playing permit | Player of another club registered in a team; code: `PlayingRight.IsGuestPlayer` |
 | Geschlecht | gender | Female / male; code: `Gender` |
 | Kategorie (Liga) | league category | Women, men, seniors, youth, mixed; code: `LeagueCategory` |
@@ -67,7 +68,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Ergebnisdienst | results service | Online service of the association (e.g. TKV) |
 | Bahnabnahme(-urkunde) | lane certification | Certificate with expiry date |
 | Bahnklassifizierung | lane classification | A–D |
-| Lauffläche | lane surface | Asphalt, plastic, segment, other |
+| Lauffläche | lane surface | Asphalt, plastic, segment (Excel also has "other" – not used, same as not specified) |
 | Kegelmaterial | pin material | e.g. "Syndur Top" |
 | Abrechnungsblatt | tally sheet *(tbd)* | Printed sheet to transcribe lane machine print-outs |
 | FW / Fe | misses | Abbreviation on the report |

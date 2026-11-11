@@ -1,0 +1,196 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.LeagueFormView"
+             x:DataType="vm:LeagueFormViewModel">
+
+    <!-- league, cup or friendly match: season, association, game system, eligibility (Q82) -->
+    <StackPanel Spacing="18">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding SubHeading}}"
+                       IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+            <StackPanel Grid.ColumnSpan="2" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Name}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <TextBox Text="{Binding Name}"
+                         MaxLength="{x:Static vm:LeagueFormViewModel.MaxNameLength}"
+                         PlaceholderText="{i18n:Resx LeagueForm.NamePlaceholder}"
+                         Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx LeagueForm.Name}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Season}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <!-- the season of a stored league is fixed: read-only text, better readable than a disabled list -->
+                <TextBox Text="{Binding Season?.Name, Mode=OneWay}"
+                         IsReadOnly="True"
+                         IsVisible="{Binding !IsNew}"
+                         AutomationProperties.Name="{i18n:Resx LeagueForm.Season}" />
+                <ComboBox ItemsSource="{Binding Seasons}"
+                          SelectedItem="{Binding Season}"
+                          IsVisible="{Binding IsNew}"
+                          HorizontalAlignment="Stretch"
+                          Classes.invalid="{Binding SeasonError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.Season}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx LeagueForm.SeasonFixedHint}"
+                           IsVisible="{Binding !IsNew}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding SeasonError}}"
+                           IsVisible="{Binding SeasonError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Association}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <ComboBox ItemsSource="{Binding Associations}"
+                          SelectedItem="{Binding Association}"
+                          HorizontalAlignment="Stretch"
+                          Classes.invalid="{Binding AssociationError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.Association}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx LeagueForm.AssociationHint}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding AssociationError}}"
+                           IsVisible="{Binding AssociationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="2" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Category}" />
+                <ComboBox ItemsSource="{x:Static vm:LeagueFormViewModel.Categories}"
+                          SelectedItem="{Binding Category}"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.Category}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.GameSystem}" />
+                <ComboBox ItemsSource="{x:Static vm:LeagueFormViewModel.GameSystems}"
+                          SelectedItem="{Binding GameSystem}"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.GameSystem}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+            </StackPanel>
+
+            <StackPanel Grid.Row="3" Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.PlayersPerTeam}" />
+                <ComboBox ItemsSource="{Binding PlayersPerTeamChoices}"
+                          SelectedItem="{Binding PlayersPerTeam}"
+                          HorizontalAlignment="Stretch"
+                          Classes.invalid="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.PlayersPerTeam}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding PlayersPerTeamError}}"
+                           IsVisible="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- playing rights: cups and friendly matches allow every player of the club -->
+        <Border Classes="section">
+            <StackPanel Spacing="8">
+                <TextBlock Classes="sectionTitle" Text="{i18n:Resx LeagueForm.Eligibility}" />
+                <CheckBox IsChecked="{Binding AllClubPlayersEligible}">
+                    <TextBlock Text="{i18n:Resx LeagueForm.AllClubPlayersEligible}" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx LeagueForm.AllClubPlayersEligibleHint}" />
+            </StackPanel>
+        </Border>
+
+        <!-- registered teams (Q73); their playing rights are entered at the team -->
+        <Border Classes="section">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="sectionTitle" Text="{i18n:Resx LeagueForm.RegisteredTeams}" />
+                <TextBlock Classes="muted" Text="{i18n:Resx LeagueForm.NoRegisteredTeams}"
+                           IsVisible="{Binding !HasRegisteredTeams}" />
+                <ItemsControl ItemsSource="{Binding RegisteredTeams}" IsVisible="{Binding HasRegisteredTeams}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:RegisteredTeamRow">
+                            <Border Classes="listRow">
+                                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                                    <StackPanel Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Team.Name}" VerticalAlignment="Center" />
+                                        <TextBlock Classes="muted" Text="{Binding Team.ClubName}" VerticalAlignment="Center" />
+                                        <Border Classes="chip archived" IsVisible="{Binding Team.IsArchived}">
+                                            <TextBlock Text="{i18n:Resx MasterDataView.Archived}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="12">
+                                        <TextBlock Classes="muted" VerticalAlignment="Center"
+                                                   Text="{i18n:Resx KeyBinding={Binding PlayingRightsText}}"
+                                                   IsVisible="{Binding !$parent[ItemsControl].((vm:LeagueFormViewModel)DataContext).AllClubPlayersEligible, FallbackValue=True}" />
+                                        <Button Classes="icon destructive"
+                                                Command="{Binding $parent[ItemsControl].((vm:LeagueFormViewModel)DataContext).RemoveTeamCommand, FallbackValue={x:Null}}"
+                                                CommandParameter="{Binding}"
+                                                ToolTip.Tip="{i18n:Resx TeamForm.RemoveRegistration}"
+                                                AutomationProperties.Name="{i18n:Resx TeamForm.RemoveRegistration}">
+                                            <themes:LineIcon Data="{StaticResource Icon.Remove}" />
+                                        </Button>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
+                    <ComboBox ItemsSource="{Binding AvailableTeams}"
+                              SelectedItem="{Binding SelectedTeam}"
+                              PlaceholderText="{i18n:Resx LeagueForm.ChooseTeam}"
+                              HorizontalAlignment="Stretch"
+                              AutomationProperties.Name="{i18n:Resx LeagueForm.ChooseTeam}">
+                        <ComboBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:IChoice">
+                                <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                            </DataTemplate>
+                        </ComboBox.ItemTemplate>
+                    </ComboBox>
+                    <Button Grid.Column="1" Command="{Binding RegisterTeamCommand}">
+                        <StackPanel Orientation="Horizontal" Spacing="6">
+                            <themes:LineIcon Data="{StaticResource Icon.Add}" Width="16" Height="16" StrokeThickness="2" />
+                            <TextBlock Text="{i18n:Resx LeagueForm.RegisterTeam}" />
+                        </StackPanel>
+                    </Button>
+                </Grid>
+                <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx LeagueForm.NoTeamHint}"
+                           IsVisible="{Binding !HasAvailableTeams}" />
+                <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx LeagueForm.PlayingRightsAtTeamHint}"
+                           IsVisible="{Binding !AllClubPlayersEligible}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

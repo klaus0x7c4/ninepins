@@ -1,3 +1,4 @@
+using System.Globalization;
 using NHibernate;
 using NHibernate.Linq;
 using NHibernate.Mapping;
@@ -14,8 +15,8 @@ public sealed class MappingTests : DatabaseTestBase
     public void Save_MasterDataGraph_LoadsAllProperties()
     {
         var association = new Association("Testkegelverband", "TKX");
-        var club = new Club("KSV Musterstadt", association) { Logo = new Image([1, 2, 3], ImageFormat.Png) };
-        var guestClub = new Club("SV Beispielhausen", association);
+        var club = new Club("KSV Musterstadt") { Logo = new Image([1, 2, 3], ImageFormat.Png) };
+        var guestClub = new Club("SV Beispielhausen");
         var player = new Player("Max", "Mustermann", new DateOnly(1990, 5, 17), Gender.Male, club)
         {
             PassNumber = "P-1",
@@ -23,7 +24,7 @@ public sealed class MappingTests : DatabaseTestBase
         };
         var guest = new Player("Erika", "Beispiel", new DateOnly(2009, 2, 28), Gender.Female, guestClub);
         var season = Season.CreateSportsYear(2026);
-        var league = new League("Landesklasse Männer", season, LeagueCategory.Men, GameSystem.Throws120, 6);
+        var league = new League("Landesklasse Männer", season, association, LeagueCategory.Men, GameSystem.Throws120, 6) { AllClubPlayersEligible = true };
         var team = new Team("KSV Musterstadt I", club);
         var registration = team.Register(league);
         registration.GrantPlayingRight(player);
@@ -35,7 +36,6 @@ public sealed class MappingTests : DatabaseTestBase
 
         Assert.Equal("KSV Musterstadt I", loaded.Name);
         Assert.Equal("KSV Musterstadt", loaded.Club.Name);
-        Assert.Equal("TKX", loaded.Club.Association.Abbreviation);
         Assert.Equal([1, 2, 3], loaded.Club.Logo!.Content.ToArray());
         Assert.Equal(ImageFormat.Png, loaded.Club.Logo.Format);
         var loadedRegistration = Assert.Single(loaded.Registrations);
@@ -43,6 +43,8 @@ public sealed class MappingTests : DatabaseTestBase
         Assert.Equal(new DateOnly(2027, 6, 30), loadedRegistration.Season.EndDate);
         Assert.Equal(LeagueCategory.Men, loadedRegistration.League.Category);
         Assert.Equal(GameSystem.Throws120, loadedRegistration.League.GameSystem);
+        Assert.Equal("TKX", loadedRegistration.League.Association.Abbreviation);
+        Assert.True(loadedRegistration.League.AllClubPlayersEligible);
         Assert.Equal(6, loadedRegistration.League.PlayersPerTeam);
         Assert.Equal(2, loadedRegistration.PlayingRights.Count);
         var loadedPlayer = loadedRegistration.PlayingRights.Single(r => !r.IsGuestPlayer).Player;
@@ -127,7 +129,7 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var player = TestData.Player();
         player.Photo = new Image([1, 2, 3], ImageFormat.Png);
-        Save(player.Club.Association, player.Club, player);
+        Save(player.Club, player);
 
         using var session = Database.OpenSession();
         var loaded = session.Get<Player>(player.Id);
@@ -141,7 +143,7 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var player = TestData.Player();
         player.Photo = new Image([1, 2, 3], ImageFormat.Png);
-        Save(player.Club.Association, player.Club, player);
+        Save(player.Club, player);
 
         InTransaction(s => s.Get<Player>(player.Id).Photo = new Image([4, 5], ImageFormat.Jpeg));
 
@@ -155,7 +157,7 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var club = TestData.Club();
         club.Logo = new Image([1, 2, 3], ImageFormat.Png);
-        Save(club.Association, club);
+        Save(club);
 
         InTransaction(s => s.Get<Club>(club.Id).Logo = null);
 
@@ -167,7 +169,7 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var club = TestData.Club();
         club.Logo = new Image([1, 2, 3], ImageFormat.Png);
-        Save(club.Association, club);
+        Save(club);
 
         InTransaction(s => s.Get<Club>(club.Id).Name = "SV Beispielhausen");
 
@@ -180,11 +182,55 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var player = TestData.Player();
         player.Photo = new Image([1, 2, 3], ImageFormat.Png);
-        Save(player.Club.Association, player.Club, player);
+        Save(player.Club, player);
 
         InTransaction(s => s.Delete(s.Get<Player>(player.Id)));
 
         Assert.Equal(0, CountRows("Image"));
+    }
+
+    [Fact]
+    public void Save_ArchivedPlayerTeamAndClub_ArchivedAtLoadedAsIsoText()
+    {
+        var archivedAt = new DateTime(2026, 11, 9, 20, 15, 30, DateTimeKind.Utc);
+        var team = TestData.Team();
+        var player = TestData.Player(team.Club);
+        team.Club.Archive(archivedAt);
+        team.Archive(archivedAt);
+        player.Archive(archivedAt);
+        Save(team.Club, player, team);
+
+        using var session = Database.OpenSession();
+        Assert.Equal(archivedAt, session.Get<Player>(player.Id).ArchivedAt);
+        Assert.Equal(archivedAt, session.Get<Team>(team.Id).ArchivedAt);
+        Assert.Equal(archivedAt, session.Get<Club>(team.Club.Id).ArchivedAt);
+        var stored = session.CreateSQLQuery("select ArchivedAt from Player").UniqueResult<string>();
+        Assert.StartsWith("2026-11-09 20:15:30", stored);
+    }
+
+    [Theory]
+    [InlineData("2026-11-09T20:15:30Z")]
+    // 02:30 summer time in Central Europe; the same local time exists again an hour later in winter time
+    [InlineData("2026-10-25T00:30:00Z")]
+    public void Get_ArchivedPlayerTeamAndClub_SameTimeAndNotDirty(string archived)
+    {
+        var archivedAt = DateTime.Parse(archived, CultureInfo.InvariantCulture, DateTimeStyles.AdjustToUniversal);
+        var team = TestData.Team();
+        var player = TestData.Player(team.Club);
+        team.Club.Archive(archivedAt);
+        team.Archive(archivedAt);
+        player.Archive(archivedAt);
+        Save(team.Club, player, team);
+
+        using var session = Database.OpenSession();
+        var loaded = new IArchivable[]
+        {
+            session.Get<Player>(player.Id), session.Get<Team>(team.Id), session.Get<Club>(team.Club.Id),
+        };
+
+        Assert.All(loaded, entry => Assert.Equal(DateTimeKind.Utc, entry.ArchivedAt?.Kind));
+        Assert.All(loaded, entry => Assert.Equal(archivedAt, entry.ArchivedAt));
+        Assert.False(session.IsDirty());
     }
 
     [Fact]
@@ -194,7 +240,7 @@ public sealed class MappingTests : DatabaseTestBase
         var player = TestData.Player(team.Club);
         var league = TestData.League();
         team.Register(league).GrantPlayingRight(player);
-        Save(team.Club.Association, team.Club, player, league.Season, league, team);
+        Save(league.Association, team.Club, player, league.Season, league, team);
 
         InTransaction(s => s.Get<Team>(team.Id).Registrations[0].RevokePlayingRight(player));
 
@@ -224,7 +270,7 @@ public sealed class MappingTests : DatabaseTestBase
         var club = TestData.Club();
         var first = TestData.Player(club);
         first.PassNumber = "123";
-        Save(club.Association, club, first);
+        Save(club, first);
         var second = TestData.Player(club);
         second.PassNumber = "123";
 
@@ -241,7 +287,7 @@ public sealed class MappingTests : DatabaseTestBase
         var second = TestData.Player(club);
         first.PassNumber = second.PassNumber = "123";
 
-        var exception = Assert.Throws<DomainValidationException>(() => Save(club.Association, club, first, second));
+        var exception = Assert.Throws<DomainValidationException>(() => Save(club, first, second));
 
         Assert.Equal(ValidationError.PassNumberInUse, exception.Error);
     }
@@ -251,7 +297,7 @@ public sealed class MappingTests : DatabaseTestBase
     {
         var club = TestData.Club();
 
-        Save(club.Association, club, TestData.Player(club), TestData.Player(club));
+        Save(club, TestData.Player(club), TestData.Player(club));
 
         Assert.Equal(2, CountRows("Player"));
     }
@@ -384,12 +430,32 @@ public sealed class MappingTests : DatabaseTestBase
     }
 
     [Fact]
-    public void Save_ForeignKeyViolated_ThrowsADOException()
+    public void Delete_StillReferenced_ThrowsStillInUse()
     {
-        var club = TestData.Club();
-        Save(club.Association, club);
+        // the safety net of ADR-0015: the UI checks the references before deleting
+        var league = TestData.League();
+        Save(league.Association, league.Season, league);
 
-        Assert.Throws<NHibernate.Exceptions.GenericADOException>(() => InTransaction(s => s.Delete(s.Get<Association>(club.Association.Id))));
+        var exception = Assert.Throws<DomainValidationException>(() => InTransaction(s => s.Delete(s.Get<Association>(league.Association.Id))));
+
+        Assert.Equal(ValidationError.StillInUse, exception.Error);
+    }
+
+    [Fact]
+    public void Save_ReferencedEntryDeletedMeanwhile_NotStillInUse()
+    {
+        // e.g. a second instance of the app deleted the league while this one registers a team in it
+        var team = TestData.Team();
+        Save(team.Club, team);
+
+        var exception = Assert.ThrowsAny<ADOException>(() => InTransaction(s => s
+            .CreateSQLQuery("INSERT INTO TeamRegistration (Id, Version, TeamId, LeagueId) VALUES (:id, 1, :team, :league)")
+            .SetParameter("id", Guid.CreateVersion7())
+            .SetParameter("team", team.Id)
+            .SetParameter("league", Guid.CreateVersion7())
+            .ExecuteUpdate()));
+
+        Assert.Contains("FOREIGN KEY", exception.InnerException?.Message, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -421,7 +487,7 @@ public sealed class MappingTests : DatabaseTestBase
 
     [Theory]
     [InlineData(typeof(Club), nameof(Club.Name), "field.camelcase-underscore")]
-    [InlineData(typeof(Club), nameof(Club.Association), "field.camelcase-underscore")]
+    [InlineData(typeof(League), nameof(League.Association), "field.camelcase-underscore")]
     [InlineData(typeof(Season), nameof(Season.StartDate), "property")]
     [InlineData(typeof(Team), nameof(Team.Registrations), "field.camelcase-underscore")]
     public void Mapping_Property_FieldAccessIfBackingField(Type entityType, string property, string expected)
@@ -434,7 +500,8 @@ public sealed class MappingTests : DatabaseTestBase
     [Fact]
     public void Mapping_AllEntities_Mapped()
     {
-        var entityTypes = typeof(Entity).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Entity)));
+        // abstract base classes such as ArchivableEntity have no table of their own
+        var entityTypes = typeof(Entity).Assembly.GetTypes().Where(t => t.IsSubclassOf(typeof(Entity)) && !t.IsAbstract);
 
         Assert.All(entityTypes, t => Assert.NotNull(Database.GetConfiguration().GetClassMapping(t)));
     }
@@ -451,7 +518,7 @@ public sealed class MappingTests : DatabaseTestBase
         var club = TestData.Club();
         var first = TestData.Player(club);
         first.PassNumber = "123";
-        Save(club.Association, club, first);
+        Save(club, first);
         var second = TestData.Player(club);
         second.PassNumber = "123";
         return (first, second);
@@ -463,7 +530,7 @@ public sealed class MappingTests : DatabaseTestBase
         var giver = TestData.Player(club);
         giver.PassNumber = "123";
         var receiver = TestData.Player(club);
-        Save(club.Association, club, giver, receiver);
+        Save(club, giver, receiver);
         return (giver, receiver);
     }
 

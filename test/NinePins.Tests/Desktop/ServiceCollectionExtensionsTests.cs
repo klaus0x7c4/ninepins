@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using NinePins.Desktop;
 using NinePins.Desktop.I18n;
+using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using NinePins.NHib;
 

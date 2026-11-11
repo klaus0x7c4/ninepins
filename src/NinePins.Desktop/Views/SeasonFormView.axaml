@@ -1,0 +1,62 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.SeasonFormView"
+             x:DataType="vm:SeasonFormViewModel">
+
+    <!-- season: name and period; the last day is the reference date of the age groups (Q29, Q37) -->
+    <StackPanel Spacing="18">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding SubHeading}}"
+                       IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <StackPanel Grid.ColumnSpan="2" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx SeasonForm.Name}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <TextBox Text="{Binding Name}"
+                         MaxLength="{x:Static vm:SeasonFormViewModel.MaxNameLength}"
+                         PlaceholderText="{i18n:Resx SeasonForm.NamePlaceholder}"
+                         Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx SeasonForm.Name}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx SeasonForm.StartDate}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <CalendarDatePicker MinWidth="220"
+                                    SelectedDate="{Binding StartDate}"
+                                    Classes.invalid="{Binding StartDateError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    AutomationProperties.Name="{i18n:Resx SeasonForm.StartDate}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding StartDateError}}"
+                           IsVisible="{Binding StartDateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx SeasonForm.EndDate}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <CalendarDatePicker MinWidth="220"
+                                    SelectedDate="{Binding EndDate}"
+                                    Classes.invalid="{Binding EndDateError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                    AutomationProperties.Name="{i18n:Resx SeasonForm.EndDate}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx SeasonForm.EndDateHint}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding EndDateError}}"
+                           IsVisible="{Binding EndDateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+    </StackPanel>
+</UserControl>

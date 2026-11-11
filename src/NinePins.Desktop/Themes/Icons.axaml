@@ -1,0 +1,32 @@
+<!--
+  Own line icons of the app (ADR-0016), drawn by LineIcon on a 24 × 24 grid with round line caps.
+  Path data uses the SVG path syntax; circles are written as two arcs.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <!-- logo: the nine pins in diamond formation as on the pin deck; filled, 18 × 18 grid -->
+  <StreamGeometry x:Key="Icon.Logo">M10.6 2.5A1.6 1.6 0 1 1 7.4 2.5A1.6 1.6 0 1 1 10.6 2.5Z M7.35 5.75A1.6 1.6 0 1 1 4.15 5.75A1.6 1.6 0 1 1 7.35 5.75Z M13.85 5.75A1.6 1.6 0 1 1 10.65 5.75A1.6 1.6 0 1 1 13.85 5.75Z M4.1 9A1.6 1.6 0 1 1 0.9 9A1.6 1.6 0 1 1 4.1 9Z M10.9 9A1.9 1.9 0 1 1 7.1 9A1.9 1.9 0 1 1 10.9 9Z M17.1 9A1.6 1.6 0 1 1 13.9 9A1.6 1.6 0 1 1 17.1 9Z M7.35 12.25A1.6 1.6 0 1 1 4.15 12.25A1.6 1.6 0 1 1 7.35 12.25Z M13.85 12.25A1.6 1.6 0 1 1 10.65 12.25A1.6 1.6 0 1 1 13.85 12.25Z M10.6 15.5A1.6 1.6 0 1 1 7.4 15.5A1.6 1.6 0 1 1 10.6 15.5Z</StreamGeometry>
+
+  <!-- person with a list -->
+  <StreamGeometry x:Key="Icon.MasterData">M12 8.5A3 3 0 1 1 6 8.5A3 3 0 1 1 12 8.5Z M3.5 19C4.25 15.5 6.5 14 9 14S13.75 15.5 14.5 19 M15 7H20.5 M15 10.5H20.5 M16.5 14H20.5</StreamGeometry>
+
+  <!-- three sliders -->
+  <StreamGeometry x:Key="Icon.Settings">M4 7H14 M18 7H20 M4 12H7 M11 12H20 M4 17H12 M16 17H20 M18 7A2 2 0 1 1 14 7A2 2 0 1 1 18 7Z M11 12A2 2 0 1 1 7 12A2 2 0 1 1 11 12Z M16 17A2 2 0 1 1 12 17A2 2 0 1 1 16 17Z</StreamGeometry>
+
+  <StreamGeometry x:Key="Icon.Back">M19 12H5 M11 6L5 12L11 18</StreamGeometry>
+
+  <!-- symbols of the message box kinds, drawn inside a colored circle -->
+  <StreamGeometry x:Key="Icon.Information">M12 11V17 M12 7.5L12 7.55</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Question">M9.2 9.3C9.5 7.9 10.6 7 12 7C13.7 7 14.9 8.1 14.9 9.6C14.9 11.4 12 11.8 12 13.8 M12 16.8L12 16.85</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Warning">M12 7V13 M12 16.5L12 16.55</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Error">M8 8L16 16 M16 8L8 16</StreamGeometry>
+
+  <StreamGeometry x:Key="Icon.Globe">M21 12A9 9 0 1 1 3 12A9 9 0 1 1 21 12Z M3 12H21 M12 3C14.6 5.6 15.6 8.6 15.6 12S14.6 18.4 12 21C9.4 18.4 8.4 15.4 8.4 12S9.4 5.6 12 3Z</StreamGeometry>
+
+  <!-- small symbols of lists and forms -->
+  <StreamGeometry x:Key="Icon.Search">M17 10.5A6.5 6.5 0 1 1 4 10.5A6.5 6.5 0 1 1 17 10.5Z M15.2 15.2L20 20</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Add">M12 5V19 M5 12H19</StreamGeometry>
+  <StreamGeometry x:Key="Icon.Remove">M7 7L17 17 M17 7L7 17</StreamGeometry>
+  <StreamGeometry x:Key="Icon.MoveUp">M12 19V5 M6 11L12 5L18 11</StreamGeometry>
+  <StreamGeometry x:Key="Icon.MoveDown">M12 5V19 M6 13L12 19L18 13</StreamGeometry>
+</ResourceDictionary>

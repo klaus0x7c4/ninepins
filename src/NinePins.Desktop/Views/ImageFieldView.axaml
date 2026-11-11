@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:views="using:NinePins.Desktop.Views"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.ImageFieldView"
+             x:DataType="vm:ImageFieldViewModel">
+
+    <!-- optional image of a form (logo, photo): preview, choose, remove (ADR-0017) -->
+    <Border Classes="section">
+        <StackPanel Spacing="10">
+            <TextBlock Classes="sectionTitle" Text="{i18n:Resx KeyBinding={Binding Title}}" />
+            <TextBlock Classes="fieldHint" Text="{i18n:Resx KeyBinding={Binding Hint}}" />
+            <StackPanel Orientation="Horizontal" Spacing="18">
+                <Border Classes="imagePreview">
+                    <Panel>
+                        <Image Source="{Binding Content, Converter={x:Static views:ImageConverters.FromBytes}}"
+                               Stretch="Uniform"
+                               IsVisible="{Binding HasImage}"
+                               AutomationProperties.Name="{i18n:Resx KeyBinding={Binding Title}}" />
+                        <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding NoneText}}"
+                                   HorizontalAlignment="Center" VerticalAlignment="Center"
+                                   IsVisible="{Binding !HasImage}" />
+                    </Panel>
+                </Border>
+                <StackPanel Spacing="8" VerticalAlignment="Center">
+                    <Button Command="{Binding ChooseCommand}">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding ChooseText}}" />
+                    </Button>
+                    <Button Classes="destructive" Command="{Binding RemoveCommand}"
+                            IsVisible="{Binding HasImage}">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding RemoveText}}" />
+                    </Button>
+                </StackPanel>
+            </StackPanel>
+            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding Error}}"
+                       IsVisible="{Binding Error, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Border>
+</UserControl>

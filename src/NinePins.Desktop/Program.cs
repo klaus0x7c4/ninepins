@@ -1,5 +1,6 @@
 using Avalonia;
-using NinePins.Desktop.Logging;
+using NinePins.Desktop.Infrastructure;
+using NinePins.Desktop.Themes;
 using Serilog;
 
 namespace NinePins.Desktop;
@@ -46,7 +47,7 @@ internal sealed class Program
 #if DEBUG
             .WithDeveloperTools()
 #endif
-            .WithInterFont()
+            .WithNinePinsFonts()
             .LogToTrace();
 
         if (OperatingSystem.IsLinux()

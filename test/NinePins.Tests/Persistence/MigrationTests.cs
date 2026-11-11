@@ -70,6 +70,23 @@ public sealed class MigrationTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Migrate_VenueWithRemovedLaneSurfaceOther_NotSpecified()
+    {
+        // a venue stored before the migration with the former value "other" (4)
+        Save(new Venue("Kegelbahn am Markt", "Eichberg") { LaneSurface = LaneSurface.Segment });
+        InTransaction(s =>
+        {
+            s.CreateSQLQuery("update Venue set LaneSurface = 4").ExecuteUpdate();
+            s.CreateSQLQuery("delete from VersionInfo where Version = :version").SetParameter("version", RemoveLaneSurfaceOther.Version).ExecuteUpdate();
+        });
+
+        Database.Migrate();
+
+        using var session = Database.OpenSession();
+        Assert.Null(session.Query<Venue>().Single().LaneSurface);
+    }
+
+    [Fact]
     public void Migrate_AlreadyMigrated_KeepsData()
     {
         Save(TestData.Association());
@@ -100,7 +117,7 @@ public sealed class MigrationTests : DatabaseTestBase
     public void Migrate_GuidAndDateColumns_DescriptiveTypeNamesWithTextValues()
     {
         var player = TestData.Player();
-        Save(player.Club.Association, player.Club, player);
+        Save(player.Club, player);
 
         using var session = Database.OpenSession();
         var declaredTypes = session.CreateSQLQuery("select type from pragma_table_info('Player') where name in ('Id', 'BirthDate') order by name")

@@ -1,0 +1,100 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.SetupView"
+             x:DataType="vm:SetupViewModel">
+
+    <!-- first-time setup: a card in the middle with two steps (ADR-0016, docs/design/m4-mockup.html) -->
+    <ScrollViewer>
+        <Border Classes="setupCard">
+            <StackPanel Spacing="18">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Border Classes="step" Classes.active="{Binding IsVenueStep}">
+                        <TextBlock Text="{i18n:Resx SetupView.StepVenue}" />
+                    </Border>
+                    <Border Classes="step" Classes.active="{Binding IsAssociationStep}">
+                        <TextBlock Text="{i18n:Resx SetupView.StepAssociation}" />
+                    </Border>
+                </StackPanel>
+
+                <!-- step 1: venue -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsVenueStep}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{i18n:Resx SetupView.VenueHeading}" />
+                        <TextBlock Classes="muted" Text="{i18n:Resx SetupView.VenueLead}" />
+                    </StackPanel>
+                    <ContentControl Content="{Binding Venue}" />
+                    <Button Classes="accent" HorizontalAlignment="Right" MinWidth="120"
+                            HorizontalContentAlignment="Center"
+                            Content="{i18n:Resx SetupView.Next}"
+                            Command="{Binding NextCommand}" />
+                </StackPanel>
+
+                <!-- step 2: association with the default checklist -->
+                <StackPanel Spacing="18" IsVisible="{Binding IsAssociationStep}">
+                    <StackPanel Spacing="6">
+                        <TextBlock Classes="heading" Text="{i18n:Resx SetupView.AssociationHeading}" />
+                        <TextBlock Classes="muted" Text="{i18n:Resx SetupView.AssociationLead}" />
+                    </StackPanel>
+
+                    <Grid Classes="form" ColumnDefinitions="2*,*">
+                        <StackPanel Classes="field">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx SetupView.AssociationName}" />
+                                <TextBlock Classes="required" Text="*" />
+                            </StackPanel>
+                            <TextBox Text="{Binding AssociationName}"
+                                     PlaceholderText="{i18n:Resx SetupView.AssociationNamePlaceholder}"
+                                     MaxLength="{x:Static vm:SetupViewModel.MaxAssociationNameLength}"
+                                     Classes.invalid="{Binding AssociationNameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{i18n:Resx SetupView.AssociationName}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding AssociationNameError}}"
+                                       IsVisible="{Binding AssociationNameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                        <StackPanel Grid.Column="1" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx SetupView.AssociationAbbreviation}" />
+                            <TextBox Text="{Binding AssociationAbbreviation}"
+                                     PlaceholderText="{i18n:Resx SetupView.AssociationAbbreviationPlaceholder}"
+                                     MaxLength="{x:Static vm:SetupViewModel.MaxAssociationAbbreviationLength}"
+                                     Classes.invalid="{Binding AssociationAbbreviationError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{i18n:Resx SetupView.AssociationAbbreviation}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding AssociationAbbreviationError}}"
+                                       IsVisible="{Binding AssociationAbbreviationError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <Border Classes="section">
+                        <StackPanel Spacing="8">
+                            <TextBlock Classes="sectionTitle" Text="{i18n:Resx SetupView.Checklist}" />
+                            <ItemsControl ItemsSource="{x:Static vm:SetupViewModel.ChecklistItems}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="x:String">
+                                        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,2">
+                                            <TextBlock Classes="muted" Text="•" />
+                                            <TextBlock Text="{Binding}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <TextBlock Classes="fieldHint" Text="{i18n:Resx SetupView.ChecklistHint}" />
+                        </StackPanel>
+                    </Border>
+
+                    <DockPanel>
+                        <Button DockPanel.Dock="Left" MinWidth="120" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx Common.Back}"
+                                Command="{Binding PreviousCommand}" />
+                        <Button Classes="accent" HorizontalAlignment="Right" MinWidth="120"
+                                HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx SetupView.Finish}"
+                                Command="{Binding FinishCommand}" />
+                    </DockPanel>
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

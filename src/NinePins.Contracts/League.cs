@@ -5,7 +5,8 @@ namespace NinePins.Contracts;
 
 /// <summary>
 /// league of a season, e.g. "3. Landesklasse Männer – 120 Wurf, Staffel II"; the division
-/// (*Staffel*) is part of the name
+/// (*Staffel*) is part of the name. Cups and friendly matches are leagues as well (e.g. "TKV-Pokal",
+/// "Freundschaftsspiel"), so every match report has a league (Q82).
 /// </summary>
 public class League : Entity
 {
@@ -13,14 +14,17 @@ public class League : Entity
 
     private string _name = string.Empty;
     private LeagueCategory _category;
+    // always set by the public constructor; the protected one is only used by NHibernate, which sets it
+    private Association _association = null!;
 
     /// <exception cref="DomainValidationException">see <see cref="Name"/>, <see cref="SetGameSystem"/></exception>
-    public League(string name, Season season, LeagueCategory category, GameSystem gameSystem, int playersPerTeam)
+    public League(string name, Season season, Association association, LeagueCategory category, GameSystem gameSystem, int playersPerTeam)
     {
         ArgumentNullException.ThrowIfNull(season);
 
         Name = name;
         Season = season;
+        Association = association;
         Category = category;
         SetGameSystem(gameSystem, playersPerTeam);
     }
@@ -44,6 +48,20 @@ public class League : Entity
     /// </summary>
     public virtual Season Season { get; protected set; }
 
+    /// <summary>
+    /// association running the league (e.g. DKBC for the 2. Bundesliga, TKV for a Landesklasse); the match
+    /// reports of the league copy its name and checklist (Q60, Q82)
+    /// </summary>
+    public virtual Association Association
+    {
+        get => _association;
+        set
+        {
+            ArgumentNullException.ThrowIfNull(value);
+            _association = value;
+        }
+    }
+
     public virtual LeagueCategory Category
     {
         get => _category;
@@ -53,6 +71,12 @@ public class League : Entity
     public virtual GameSystem GameSystem { get; protected set; }
 
     public virtual int PlayersPerTeam { get; protected set; }
+
+    /// <summary>
+    /// every player of a club may play for its teams without a playing right of the registration, e.g. in a
+    /// cup or a friendly match (Q82); players of other clubs still need a playing right
+    /// </summary>
+    public virtual bool AllClubPlayersEligible { get; set; }
 
     /// <summary>
     /// sets the game system together with the number of players per team, as only certain

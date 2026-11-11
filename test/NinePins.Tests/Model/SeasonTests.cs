@@ -94,4 +94,44 @@ public class SeasonTests
 
         Assert.Equal(expected, season.Contains(DateOnly.Parse(date, System.Globalization.CultureInfo.InvariantCulture)));
     }
+
+    [Fact]
+    public void FindCurrent_SeasonContainingToday_ThatSeasonAlsoIfNotNewest()
+    {
+        var current = Season.CreateSportsYear(2026);
+        Season[] seasons = [Season.CreateSportsYear(2025), Season.CreateSportsYear(2027), current];
+
+        Assert.Same(current, Season.FindCurrent(seasons, new DateOnly(2027, 3, 14)));
+    }
+
+    [Fact]
+    public void FindCurrent_NoSeasonContainingToday_Newest()
+    {
+        var newest = Season.CreateSportsYear(2024);
+        Season[] seasons = [Season.CreateSportsYear(2022), newest, Season.CreateSportsYear(2023)];
+
+        Assert.Same(newest, Season.FindCurrent(seasons, new DateOnly(2027, 3, 14)));
+    }
+
+    [Fact]
+    public void FindCurrent_NoSeason_Null()
+    {
+        Assert.Null(Season.FindCurrent([], new DateOnly(2027, 3, 14)));
+    }
+
+    [Fact]
+    public void FindContaining_OverlappingSeasons_StartedLast()
+    {
+        var sportsYear = Season.CreateSportsYear(2026);
+        var cup = new Season("Pokal 2027", new DateOnly(2027, 1, 1), new DateOnly(2027, 5, 31));
+
+        Assert.Same(cup, Season.FindContaining([cup, sportsYear], new DateOnly(2027, 3, 14)));
+        Assert.Same(cup, Season.FindContaining([sportsYear, cup], new DateOnly(2027, 3, 14)));
+    }
+
+    [Fact]
+    public void FindContaining_NoSeasonContainingDate_Null()
+    {
+        Assert.Null(Season.FindContaining([Season.CreateSportsYear(2024)], new DateOnly(2027, 3, 14)));
+    }
 }

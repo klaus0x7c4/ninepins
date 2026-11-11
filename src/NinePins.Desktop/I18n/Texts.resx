@@ -6,12 +6,6 @@
   <resheader name="version">
     <value>2.0</value>
   </resheader>
-  <data name="ArgumentTest" xml:space="preserve">
-    <value>The first argument is '{0}'.</value>
-  </data>
-  <data name="ForwardTest" xml:space="preserve">
-    <value>%ProgramName%</value>
-  </data>
   <data name="GameSystem.Throws100" xml:space="preserve">
     <value>100 throws</value>
   </data>
@@ -42,9 +36,6 @@
   <data name="LaneSurface.Asphalt" xml:space="preserve">
     <value>Asphalt</value>
   </data>
-  <data name="LaneSurface.Other" xml:space="preserve">
-    <value>Other</value>
-  </data>
   <data name="LaneSurface.Plastic" xml:space="preserve">
     <value>Plastic</value>
   </data>
@@ -73,7 +64,7 @@
     <value>Youth (male)</value>
   </data>
   <data name="ProgramName" xml:space="preserve">
-    <value>NinePins (English)</value>
+    <value>NinePins</value>
   </data>
   <data name="ValidationError.AbbreviationTooLong" xml:space="preserve">
     <value>The abbreviation must not be longer than {0} characters.</value>
@@ -156,8 +147,8 @@
   <data name="ValidationError.VenueAlreadyExists" xml:space="preserve">
     <value>A venue has already been entered. Only one venue is possible per installation; please edit the existing one.</value>
   </data>
-  <data name="ValidationError.TeamAlreadyRegisteredInSeason" xml:space="preserve">
-    <value>The team is already registered for this season.</value>
+  <data name="ValidationError.TeamAlreadyRegisteredInLeague" xml:space="preserve">
+    <value>The team is already registered in this league.</value>
   </data>
   <data name="ValidationError.TownRequired" xml:space="preserve">
     <value>Please enter a town.</value>
@@ -240,9 +231,6 @@
   <data name="ValidationError.CaptainNameRequired" xml:space="preserve">
     <value>Please enter the names of both team captains.</value>
   </data>
-  <data name="ValidationError.LeagueGameSystemMismatch" xml:space="preserve">
-    <value>The league is played with a different game system or number of players per team than this match report.</value>
-  </data>
   <data name="MatchKind.LeagueMatch" xml:space="preserve">
     <value>League match</value>
   </data>
@@ -317,5 +305,839 @@
   </data>
   <data name="WarningCode.MatchEndsNextDay" xml:space="preserve">
     <value>The end of the match is before its start: did the match end on the next day?</value>
+  </data>
+  <data name="Common.Back" xml:space="preserve">
+    <value>Back</value>
+  </data>
+  <data name="MainWindow.Language" xml:space="preserve">
+    <value>Language</value>
+  </data>
+  <data name="StartView.MasterData" xml:space="preserve">
+    <value>Master data</value>
+  </data>
+  <data name="StartView.MasterData.Description" xml:space="preserve">
+    <value>Players, teams, clubs, leagues</value>
+  </data>
+  <data name="StartView.Settings" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="StartView.Settings.Description" xml:space="preserve">
+    <value>Language and bowling alley</value>
+  </data>
+  <data name="StartView.LaneCount" xml:space="preserve">
+    <value>{0} lanes</value>
+  </data>
+  <data name="StartView.LaneCertificationValidUntil" xml:space="preserve">
+    <value>Lane certification valid until {0:d}</value>
+  </data>
+  <data name="MasterDataView.Title" xml:space="preserve">
+    <value>Master data</value>
+  </data>
+  <data name="MasterDataCategory.Players" xml:space="preserve">
+    <value>Players</value>
+  </data>
+  <data name="MasterDataCategory.Teams" xml:space="preserve">
+    <value>Teams</value>
+  </data>
+  <data name="MasterDataCategory.Clubs" xml:space="preserve">
+    <value>Clubs</value>
+  </data>
+  <data name="MasterDataCategory.Leagues" xml:space="preserve">
+    <value>Leagues</value>
+  </data>
+  <data name="MasterDataCategory.Seasons" xml:space="preserve">
+    <value>Seasons</value>
+  </data>
+  <data name="MasterDataCategory.Associations" xml:space="preserve">
+    <value>Associations</value>
+  </data>
+  <data name="MasterDataCategory.AgeGroups" xml:space="preserve">
+    <value>Age groups</value>
+  </data>
+  <data name="MasterDataGroup.PeopleAndTeams" xml:space="preserve">
+    <value>People and teams</value>
+  </data>
+  <data name="MasterDataGroup.Competition" xml:space="preserve">
+    <value>Competition</value>
+  </data>
+  <data name="MasterDataGroup.Rules" xml:space="preserve">
+    <value>Rules</value>
+  </data>
+  <data name="SettingsView.Title" xml:space="preserve">
+    <value>Settings</value>
+  </data>
+  <data name="SettingsView.Language" xml:space="preserve">
+    <value>User interface language</value>
+  </data>
+  <data name="Common.Ok" xml:space="preserve">
+    <value>OK</value>
+  </data>
+  <data name="MessageBoxView.Details" xml:space="preserve">
+    <value>Technical details</value>
+  </data>
+  <data name="MessageBoxView.CopyDetails" xml:space="preserve">
+    <value>Copy details</value>
+  </data>
+  <data name="MessageBoxView.DetailsCopied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="ErrorMessageBox.Title" xml:space="preserve">
+    <value>Unexpected error</value>
+  </data>
+  <data name="ErrorMessageBox.Text" xml:space="preserve">
+    <value>The action could not be completed. The error has been written to the log file. If it happens again, please send the details to the person looking after NinePins.</value>
+  </data>
+  <data name="AboutView.Title" xml:space="preserve">
+    <value>About NinePins</value>
+  </data>
+  <data name="AboutView.Description" xml:space="preserve">
+    <value>Match reports for nine-pin bowling, team competitions</value>
+  </data>
+  <data name="AboutView.Program" xml:space="preserve">
+    <value>Program</value>
+  </data>
+  <data name="AboutView.Version" xml:space="preserve">
+    <value>Version</value>
+  </data>
+  <data name="AboutView.Build" xml:space="preserve">
+    <value>(build {0}, {1:d})</value>
+  </data>
+  <data name="AboutView.BuildCommit" xml:space="preserve">
+    <value>(build {0})</value>
+  </data>
+  <data name="AboutView.BuiltOn" xml:space="preserve">
+    <value>(built on {0:d})</value>
+  </data>
+  <data name="AboutView.Author" xml:space="preserve">
+    <value>Author</value>
+  </data>
+  <data name="AboutView.License" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="AboutView.ShowLicenseText" xml:space="preserve">
+    <value>Show license text</value>
+  </data>
+  <data name="AboutView.Copyright" xml:space="preserve">
+    <value>Copyright</value>
+  </data>
+  <data name="AboutView.SupportInfo" xml:space="preserve">
+    <value>Support information</value>
+  </data>
+  <data name="AboutView.SupportInfoHint" xml:space="preserve">
+    <value>Please send this along with error reports and requests.</value>
+  </data>
+  <data name="AboutView.Copy" xml:space="preserve">
+    <value>Copy</value>
+  </data>
+  <data name="AboutView.Copied" xml:space="preserve">
+    <value>Copied</value>
+  </data>
+  <data name="AboutView.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
+  <data name="AboutView.OperatingSystem" xml:space="preserve">
+    <value>Operating system</value>
+  </data>
+  <data name="AboutView.Languages" xml:space="preserve">
+    <value>Language / region</value>
+  </data>
+  <data name="AboutView.SchemaVersion" xml:space="preserve">
+    <value>Database schema</value>
+  </data>
+  <data name="AboutView.DataDirectory" xml:space="preserve">
+    <value>Data folder</value>
+  </data>
+  <data name="AboutView.LogDirectory" xml:space="preserve">
+    <value>Log files</value>
+  </data>
+  <data name="AboutView.Open" xml:space="preserve">
+    <value>open</value>
+  </data>
+  <data name="AboutView.Components" xml:space="preserve">
+    <value>Software and fonts used</value>
+  </data>
+  <data name="AboutView.ComponentsHint" xml:space="preserve">
+    <value>NinePins uses these free components. Click a license to show its text.</value>
+  </data>
+  <data name="AboutView.ComponentName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AboutView.ComponentKind" xml:space="preserve">
+    <value>Kind</value>
+  </data>
+  <data name="AboutView.ProjectPage" xml:space="preserve">
+    <value>Project page</value>
+  </data>
+  <data name="ThirdPartyComponentKind.Library" xml:space="preserve">
+    <value>Library</value>
+  </data>
+  <data name="ThirdPartyComponentKind.Font" xml:space="preserve">
+    <value>Font</value>
+  </data>
+  <data name="LicenseView.Title" xml:space="preserve">
+    <value>License</value>
+  </data>
+  <data name="SettingsView.OpenAbout" xml:space="preserve">
+    <value>Program info, licenses and support information</value>
+  </data>
+  <data name="Common.NotSpecified" xml:space="preserve">
+    <value>not specified</value>
+  </data>
+  <data name="SettingsView.Venue" xml:space="preserve">
+    <value>This bowling alley</value>
+  </data>
+  <data name="SettingsView.VenueHint" xml:space="preserve">
+    <value>These details are copied into every new match report and can be changed there. Changes are saved when you leave this page.</value>
+  </data>
+  <data name="VenueForm.Name" xml:space="preserve">
+    <value>Name of the venue</value>
+  </data>
+  <data name="VenueForm.Town" xml:space="preserve">
+    <value>Town</value>
+  </data>
+  <data name="VenueForm.LaneCount" xml:space="preserve">
+    <value>Number of lanes</value>
+  </data>
+  <data name="VenueForm.LaneCountHint" xml:space="preserve">
+    <value>used to estimate the duration of a match</value>
+  </data>
+  <data name="VenueForm.LaneSurface" xml:space="preserve">
+    <value>Lane surface</value>
+  </data>
+  <data name="VenueForm.LaneClassification" xml:space="preserve">
+    <value>Lane classification</value>
+  </data>
+  <data name="VenueForm.LaneCertificationValidUntil" xml:space="preserve">
+    <value>Lane certification valid until</value>
+  </data>
+  <data name="VenueForm.PinMaterial" xml:space="preserve">
+    <value>Pin material</value>
+  </data>
+  <data name="UnsavedChangesMessageBox.Title" xml:space="preserve">
+    <value>Changes cannot be saved</value>
+  </data>
+  <data name="UnsavedChangesMessageBox.Text" xml:space="preserve">
+    <value>Please correct these entries or discard the changes:</value>
+  </data>
+  <data name="UnsavedChangesMessageBox.Discard" xml:space="preserve">
+    <value>Discard changes</value>
+  </data>
+  <data name="UnsavedChangesMessageBox.Correct" xml:space="preserve">
+    <value>Correct</value>
+  </data>
+  <data name="SetupView.Title" xml:space="preserve">
+    <value>First-time setup</value>
+  </data>
+  <data name="SetupView.StepVenue" xml:space="preserve">
+    <value>1 · Bowling alley</value>
+  </data>
+  <data name="SetupView.StepAssociation" xml:space="preserve">
+    <value>2 · Association</value>
+  </data>
+  <data name="SetupView.VenueHeading" xml:space="preserve">
+    <value>Welcome to NinePins</value>
+  </data>
+  <data name="SetupView.VenueLead" xml:space="preserve">
+    <value>First a few details about this bowling alley. They appear on every match report and can be changed later in the settings.</value>
+  </data>
+  <data name="SetupView.AssociationHeading" xml:space="preserve">
+    <value>Which association do the teams belong to?</value>
+  </data>
+  <data name="SetupView.AssociationLead" xml:space="preserve">
+    <value>The association determines the checklist on the match report. Further associations, clubs and players are added afterwards in the master data.</value>
+  </data>
+  <data name="SetupView.AssociationName" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SetupView.AssociationAbbreviation" xml:space="preserve">
+    <value>Abbreviation</value>
+  </data>
+  <data name="SetupView.Checklist" xml:space="preserve">
+    <value>Checklist (default of the Excel match report)</value>
+  </data>
+  <data name="SetupView.ChecklistHint" xml:space="preserve">
+    <value>Can be changed later at the association.</value>
+  </data>
+  <data name="SetupView.Next" xml:space="preserve">
+    <value>Next</value>
+  </data>
+  <data name="SetupView.Finish" xml:space="preserve">
+    <value>Finish setup</value>
+  </data>
+  <data name="SetupView.CannotFinish" xml:space="preserve">
+    <value>The setup cannot be finished</value>
+  </data>
+  <data name="SetupView.AssociationNamePlaceholder" xml:space="preserve">
+    <value>e.g. Thüringer Keglerverband e.V.</value>
+  </data>
+  <data name="SetupView.AssociationAbbreviationPlaceholder" xml:space="preserve">
+    <value>e.g. TKV</value>
+  </data>
+  <data name="ValidationError.StillInUse" xml:space="preserve">
+    <value>The entry is still in use and therefore cannot be deleted.</value>
+  </data>
+  <data name="Common.Cancel" xml:space="preserve">
+    <value>Cancel</value>
+  </data>
+  <data name="MasterDataView.New" xml:space="preserve">
+    <value>New</value>
+  </data>
+  <data name="MasterDataView.ItemCount.Other" xml:space="preserve">
+    <value>{0} entries</value>
+  </data>
+  <data name="MasterDataView.NoMatches" xml:space="preserve">
+    <value>No entries match the search.</value>
+  </data>
+  <data name="MasterDataView.AllArchived" xml:space="preserve">
+    <value>All entries are archived. Turn on "Show archived" to see them.</value>
+  </data>
+  <data name="MasterDataView.NoEntries" xml:space="preserve">
+    <value>There are no entries yet. Use "New" to add the first one.</value>
+  </data>
+  <data name="MasterDataView.NewEntryHint" xml:space="preserve">
+    <value>New – save it with "Create"</value>
+  </data>
+  <data name="MasterDataView.Delete" xml:space="preserve">
+    <value>Delete</value>
+  </data>
+  <data name="MasterDataView.Discard" xml:space="preserve">
+    <value>Discard</value>
+  </data>
+  <data name="MasterDataView.DeleteTitle" xml:space="preserve">
+    <value>Delete entry</value>
+  </data>
+  <data name="MasterDataView.CannotDelete" xml:space="preserve">
+    <value>Cannot be deleted</value>
+  </data>
+  <data name="AssociationForm.Search" xml:space="preserve">
+    <value>Search associations…</value>
+  </data>
+  <data name="AssociationForm.New" xml:space="preserve">
+    <value>New association</value>
+  </data>
+  <data name="AssociationForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AssociationForm.Abbreviation" xml:space="preserve">
+    <value>Abbreviation</value>
+  </data>
+  <data name="AssociationForm.Checklist" xml:space="preserve">
+    <value>Checklist of the match report</value>
+  </data>
+  <data name="AssociationForm.ChecklistHint" xml:space="preserve">
+    <value>Yes/no questions on every new match report of this association, in this order.</value>
+  </data>
+  <data name="AssociationForm.ChecklistItem" xml:space="preserve">
+    <value>Checklist item</value>
+  </data>
+  <data name="AssociationForm.AddItem" xml:space="preserve">
+    <value>Add item</value>
+  </data>
+  <data name="AssociationForm.MoveUp" xml:space="preserve">
+    <value>Move up</value>
+  </data>
+  <data name="AssociationForm.MoveDown" xml:space="preserve">
+    <value>Move down</value>
+  </data>
+  <data name="AssociationForm.RemoveItem" xml:space="preserve">
+    <value>Remove item</value>
+  </data>
+  <data name="AssociationForm.UsedByLeagues.One" xml:space="preserve">
+    <value>{0} league belongs to this association.</value>
+  </data>
+  <data name="AssociationForm.UsedByLeagues.Other" xml:space="preserve">
+    <value>{0} leagues belong to this association.</value>
+  </data>
+  <data name="AssociationForm.UsedByReports.One" xml:space="preserve">
+    <value>{0} match report uses the checklist of this association.</value>
+  </data>
+  <data name="AssociationForm.UsedByReports.Other" xml:space="preserve">
+    <value>{0} match reports use the checklist of this association.</value>
+  </data>
+  <data name="AssociationForm.CannotDeleteHint" xml:space="preserve">
+    <value>It can only be deleted when no league and no match report belongs to it any more.</value>
+  </data>
+  <data name="AssociationForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the association "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="MasterDataView.ItemCount.One" xml:space="preserve">
+    <value>{0} entry</value>
+  </data>
+  <data name="ValidationError.ImageTooLarge" xml:space="preserve">
+    <value>The picture is too large. Please choose a file of at most {0} MB and {1} megapixels.</value>
+  </data>
+  <data name="ValidationError.ImageUnreadable" xml:space="preserve">
+    <value>The file is not a readable picture. Please choose e.g. a PNG or JPEG file.</value>
+  </data>
+  <data name="ValidationError.SeasonStartRequired" xml:space="preserve">
+    <value>Please choose the first day of the season.</value>
+  </data>
+  <data name="ValidationError.SeasonEndRequired" xml:space="preserve">
+    <value>Please choose the last day of the season.</value>
+  </data>
+  <data name="ValidationError.LeagueSeasonRequired" xml:space="preserve">
+    <value>Please choose a season. If there is none yet, add it under "Seasons" first.</value>
+  </data>
+  <data name="ValidationError.LeagueAssociationRequired" xml:space="preserve">
+    <value>Please choose an association. If there is none yet, add it under "Associations" first.</value>
+  </data>
+  <data name="ValidationError.PlayerGenderRequired" xml:space="preserve">
+    <value>Please choose the gender.</value>
+  </data>
+  <data name="ValidationError.PlayerBirthDateRequired" xml:space="preserve">
+    <value>Please enter the birth date.</value>
+  </data>
+  <data name="ValidationError.PlayerClubRequired" xml:space="preserve">
+    <value>Please choose a club. If there is none yet, add it under "Clubs" first.</value>
+  </data>
+  <data name="ValidationError.TeamClubRequired" xml:space="preserve">
+    <value>Please choose a club. If there is none yet, add it under "Clubs" first.</value>
+  </data>
+  <data name="ValidationError.AgeGroupGenderRequired" xml:space="preserve">
+    <value>Please choose the gender.</value>
+  </data>
+  <data name="FilePicker.Images" xml:space="preserve">
+    <value>Images</value>
+  </data>
+  <data name="FilePicker.AllFiles" xml:space="preserve">
+    <value>All files</value>
+  </data>
+  <data name="ClubForm.Search" xml:space="preserve">
+    <value>Search clubs…</value>
+  </data>
+  <data name="ClubForm.New" xml:space="preserve">
+    <value>New club</value>
+  </data>
+  <data name="ClubForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="ClubForm.NamePlaceholder" xml:space="preserve">
+    <value>e.g. SV Musterstadt e.V.</value>
+  </data>
+  <data name="ClubForm.Logo" xml:space="preserve">
+    <value>Logo</value>
+  </data>
+  <data name="ClubForm.Logo.Hint" xml:space="preserve">
+    <value>An image file, e.g. PNG or JPEG. Large pictures are reduced to {0} pixels.</value>
+  </data>
+  <data name="ClubForm.Logo.None" xml:space="preserve">
+    <value>No logo</value>
+  </data>
+  <data name="ClubForm.Logo.Choose" xml:space="preserve">
+    <value>Choose logo…</value>
+  </data>
+  <data name="ClubForm.Logo.ChooseTitle" xml:space="preserve">
+    <value>Choose the logo of the club</value>
+  </data>
+  <data name="ClubForm.Logo.Remove" xml:space="preserve">
+    <value>Remove logo</value>
+  </data>
+  <data name="ClubForm.UsedByTeams.One" xml:space="preserve">
+    <value>{0} team belongs to this club.</value>
+  </data>
+  <data name="ClubForm.UsedByTeams.Other" xml:space="preserve">
+    <value>{0} teams belong to this club.</value>
+  </data>
+  <data name="ClubForm.UsedByPlayers.One" xml:space="preserve">
+    <value>{0} player belongs to this club.</value>
+  </data>
+  <data name="ClubForm.UsedByPlayers.Other" xml:space="preserve">
+    <value>{0} players belong to this club.</value>
+  </data>
+  <data name="ClubForm.CannotDeleteHint" xml:space="preserve">
+    <value>It can only be deleted when no team and no player belongs to it any more.</value>
+  </data>
+  <data name="ClubForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the club "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="SeasonForm.Search" xml:space="preserve">
+    <value>Search seasons…</value>
+  </data>
+  <data name="SeasonForm.New" xml:space="preserve">
+    <value>New season</value>
+  </data>
+  <data name="SeasonForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="SeasonForm.NamePlaceholder" xml:space="preserve">
+    <value>e.g. 2026/2027</value>
+  </data>
+  <data name="SeasonForm.StartDate" xml:space="preserve">
+    <value>Start</value>
+  </data>
+  <data name="SeasonForm.EndDate" xml:space="preserve">
+    <value>End</value>
+  </data>
+  <data name="SeasonForm.EndDateHint" xml:space="preserve">
+    <value>Reference date of the age groups: the age a player reaches by this day.</value>
+  </data>
+  <data name="SeasonForm.UsedByLeagues.One" xml:space="preserve">
+    <value>{0} league belongs to this season. It can only be deleted when no league belongs to it any more.</value>
+  </data>
+  <data name="SeasonForm.UsedByLeagues.Other" xml:space="preserve">
+    <value>{0} leagues belong to this season. It can only be deleted when no league belongs to it any more.</value>
+  </data>
+  <data name="SeasonForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the season "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="LeagueForm.Search" xml:space="preserve">
+    <value>Search leagues…</value>
+  </data>
+  <data name="LeagueForm.New" xml:space="preserve">
+    <value>New league</value>
+  </data>
+  <data name="LeagueForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="LeagueForm.NamePlaceholder" xml:space="preserve">
+    <value>e.g. 2. Landesklasse Men Division II, TKV Cup</value>
+  </data>
+  <data name="LeagueForm.Season" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="LeagueForm.SeasonFixedHint" xml:space="preserve">
+    <value>The season of a league cannot be changed any more.</value>
+  </data>
+  <data name="LeagueForm.Association" xml:space="preserve">
+    <value>Association</value>
+  </data>
+  <data name="LeagueForm.AssociationHint" xml:space="preserve">
+    <value>Decides the header and the checklist of the match reports.</value>
+  </data>
+  <data name="LeagueForm.Category" xml:space="preserve">
+    <value>Category</value>
+  </data>
+  <data name="LeagueForm.GameSystem" xml:space="preserve">
+    <value>Game system</value>
+  </data>
+  <data name="LeagueForm.PlayersPerTeam" xml:space="preserve">
+    <value>Players per team</value>
+  </data>
+  <data name="LeagueForm.PlayersPerTeamCount.One" xml:space="preserve">
+    <value>{0} player</value>
+  </data>
+  <data name="LeagueForm.PlayersPerTeamCount.Other" xml:space="preserve">
+    <value>{0} players</value>
+  </data>
+  <data name="LeagueForm.Eligibility" xml:space="preserve">
+    <value>Playing rights</value>
+  </data>
+  <data name="LeagueForm.AllClubPlayersEligible" xml:space="preserve">
+    <value>All players of the club are eligible</value>
+  </data>
+  <data name="LeagueForm.AllClubPlayersEligibleHint" xml:space="preserve">
+    <value>For cups and friendly matches: the playing rights of the registration are not checked.</value>
+  </data>
+  <data name="LeagueForm.UsedByTeams.One" xml:space="preserve">
+    <value>{0} team is registered in this league.</value>
+  </data>
+  <data name="LeagueForm.UsedByTeams.Other" xml:space="preserve">
+    <value>{0} teams are registered in this league.</value>
+  </data>
+  <data name="LeagueForm.UsedByReports.One" xml:space="preserve">
+    <value>{0} match report belongs to this league.</value>
+  </data>
+  <data name="LeagueForm.UsedByReports.Other" xml:space="preserve">
+    <value>{0} match reports belong to this league.</value>
+  </data>
+  <data name="LeagueForm.CannotDeleteHint" xml:space="preserve">
+    <value>It can only be deleted when no team is registered and no match report belongs to it any more.</value>
+  </data>
+  <data name="LeagueForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the league "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="PlayerForm.Search" xml:space="preserve">
+    <value>Search players…</value>
+  </data>
+  <data name="PlayerForm.New" xml:space="preserve">
+    <value>New player</value>
+  </data>
+  <data name="PlayerForm.FirstName" xml:space="preserve">
+    <value>First name</value>
+  </data>
+  <data name="PlayerForm.LastName" xml:space="preserve">
+    <value>Last name</value>
+  </data>
+  <data name="PlayerForm.Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="PlayerForm.GenderPlaceholder" xml:space="preserve">
+    <value>Please choose</value>
+  </data>
+  <data name="PlayerForm.BirthDate" xml:space="preserve">
+    <value>Birth date</value>
+  </data>
+  <data name="PlayerForm.AgeGroup" xml:space="preserve">
+    <value>Age group in the season {0}: {1}</value>
+  </data>
+  <data name="PlayerForm.NoAgeGroup" xml:space="preserve">
+    <value>No age group matches for the season {0}.</value>
+  </data>
+  <data name="PlayerForm.PassNumber" xml:space="preserve">
+    <value>Pass number</value>
+  </data>
+  <data name="PlayerForm.PassNumberHint" xml:space="preserve">
+    <value>Optional, but unique.</value>
+  </data>
+  <data name="PlayerForm.Club" xml:space="preserve">
+    <value>Club</value>
+  </data>
+  <data name="PlayerForm.Photo" xml:space="preserve">
+    <value>Photo</value>
+  </data>
+  <data name="PlayerForm.Photo.Hint" xml:space="preserve">
+    <value>A passport photo, e.g. as a JPEG file. Large pictures are reduced to {0} pixels.</value>
+  </data>
+  <data name="PlayerForm.Photo.None" xml:space="preserve">
+    <value>No photo</value>
+  </data>
+  <data name="PlayerForm.Photo.Choose" xml:space="preserve">
+    <value>Choose photo…</value>
+  </data>
+  <data name="PlayerForm.Photo.ChooseTitle" xml:space="preserve">
+    <value>Choose the photo of the player</value>
+  </data>
+  <data name="PlayerForm.Photo.Remove" xml:space="preserve">
+    <value>Remove photo</value>
+  </data>
+  <data name="PlayerForm.UsedByRegistrations.One" xml:space="preserve">
+    <value>The player is eligible in {0} team registration.</value>
+  </data>
+  <data name="PlayerForm.UsedByRegistrations.Other" xml:space="preserve">
+    <value>The player is eligible in {0} team registrations.</value>
+  </data>
+  <data name="PlayerForm.UsedByReports.One" xml:space="preserve">
+    <value>The player is in {0} match report.</value>
+  </data>
+  <data name="PlayerForm.UsedByReports.Other" xml:space="preserve">
+    <value>The player is in {0} match reports.</value>
+  </data>
+  <data name="PlayerForm.CannotDeleteHint" xml:space="preserve">
+    <value>Deleting is only possible when no playing right and no match report belongs to the player any more.</value>
+  </data>
+  <data name="PlayerForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the player "{0}"? This cannot be undone.</value>
+  </data>
+  <data name="TeamForm.Search" xml:space="preserve">
+    <value>Search teams…</value>
+  </data>
+  <data name="TeamForm.New" xml:space="preserve">
+    <value>New team</value>
+  </data>
+  <data name="TeamForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="TeamForm.NamePlaceholder" xml:space="preserve">
+    <value>e.g. KSV Musterstadt I</value>
+  </data>
+  <data name="TeamForm.Club" xml:space="preserve">
+    <value>Club</value>
+  </data>
+  <data name="TeamForm.Registrations" xml:space="preserve">
+    <value>Registrations</value>
+  </data>
+  <data name="TeamForm.Season" xml:space="preserve">
+    <value>Season</value>
+  </data>
+  <data name="TeamForm.NotRegistered" xml:space="preserve">
+    <value>In the season {0} the team is not registered in any league yet.</value>
+  </data>
+  <data name="TeamForm.NotRegisteredShort" xml:space="preserve">
+    <value>not registered in {0}</value>
+  </data>
+  <data name="TeamForm.League" xml:space="preserve">
+    <value>League</value>
+  </data>
+  <data name="TeamForm.Register" xml:space="preserve">
+    <value>Register in league</value>
+  </data>
+  <data name="TeamForm.NoLeagueHint" xml:space="preserve">
+    <value>No further league in this season. Leagues are added under "Leagues".</value>
+  </data>
+  <data name="TeamForm.RemoveRegistration" xml:space="preserve">
+    <value>Remove registration</value>
+  </data>
+  <data name="TeamForm.RemoveRegistrationTitle" xml:space="preserve">
+    <value>Remove registration</value>
+  </data>
+  <data name="TeamForm.RemoveRegistrationQuestion.One" xml:space="preserve">
+    <value>Remove the registration in "{1}" with {0} eligible player?</value>
+  </data>
+  <data name="TeamForm.RemoveRegistrationQuestion.Other" xml:space="preserve">
+    <value>Remove the registration in "{1}" with {0} eligible players?</value>
+  </data>
+  <data name="TeamForm.AllClubPlayersEligibleHint" xml:space="preserve">
+    <value>All players of the club are eligible in this league; only add guest players here.</value>
+  </data>
+  <data name="TeamForm.PlayingRights" xml:space="preserve">
+    <value>Eligible players</value>
+  </data>
+  <data name="TeamForm.NoPlayingRights" xml:space="preserve">
+    <value>No players yet.</value>
+  </data>
+  <data name="TeamForm.Guest" xml:space="preserve">
+    <value>Guest · {0}</value>
+  </data>
+  <data name="TeamForm.RemovePlayer" xml:space="preserve">
+    <value>Remove playing right</value>
+  </data>
+  <data name="TeamForm.ChoosePlayer" xml:space="preserve">
+    <value>Choose player</value>
+  </data>
+  <data name="TeamForm.AddPlayer" xml:space="preserve">
+    <value>Add</value>
+  </data>
+  <data name="TeamForm.GuestPlayersHint" xml:space="preserve">
+    <value>Players of other clubs are marked as guest players automatically.</value>
+  </data>
+  <data name="TeamForm.UsedByReports.One" xml:space="preserve">
+    <value>{0} match report belongs to this team. It can only be deleted when no match report belongs to it any more.</value>
+  </data>
+  <data name="TeamForm.UsedByReports.Other" xml:space="preserve">
+    <value>{0} match reports belong to this team. It can only be deleted when no match report belongs to it any more.</value>
+  </data>
+  <data name="TeamForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the team "{0}" with all its registrations? This cannot be undone.</value>
+  </data>
+  <data name="TeamForm.TakeOver" xml:space="preserve">
+    <value>Take over into {0}…</value>
+  </data>
+  <data name="TeamForm.TakeOverLeague" xml:space="preserve">
+    <value>Into which league of the season {0}?</value>
+  </data>
+  <data name="TeamForm.TakeOverNoLeague" xml:space="preserve">
+    <value>In the season {0} there is no league the team is not registered in yet. Leagues are added under "Leagues".</value>
+  </data>
+  <data name="TeamForm.TakeOverConfirm.One" xml:space="preserve">
+    <value>Take over {0} player</value>
+  </data>
+  <data name="TeamForm.TakeOverConfirm.Other" xml:space="preserve">
+    <value>Take over {0} players</value>
+  </data>
+  <data name="AgeGroupForm.Search" xml:space="preserve">
+    <value>Search age groups…</value>
+  </data>
+  <data name="AgeGroupForm.New" xml:space="preserve">
+    <value>New age group</value>
+  </data>
+  <data name="AgeGroupForm.Name" xml:space="preserve">
+    <value>Name</value>
+  </data>
+  <data name="AgeGroupForm.NamePlaceholder" xml:space="preserve">
+    <value>e.g. Senioren A, U18 female</value>
+  </data>
+  <data name="AgeGroupForm.Gender" xml:space="preserve">
+    <value>Gender</value>
+  </data>
+  <data name="AgeGroupForm.MinimumAge" xml:space="preserve">
+    <value>Minimum age</value>
+  </data>
+  <data name="AgeGroupForm.MaximumAge" xml:space="preserve">
+    <value>Maximum age</value>
+  </data>
+  <data name="AgeGroupForm.NoLimitHint" xml:space="preserve">
+    <value>Empty = no limit.</value>
+  </data>
+  <data name="AgeGroupForm.AgeHint" xml:space="preserve">
+    <value>The age on the last day of the season (reference date) counts. The limits are included: 50 to 59 covers 50 and 59.</value>
+  </data>
+  <data name="AgeGroupForm.Validity" xml:space="preserve">
+    <value>Validity</value>
+  </data>
+  <data name="AgeGroupForm.ValidityHint" xml:space="preserve">
+    <value>If the rules change, enter an end of validity here and add a new age group. Earlier seasons keep their age groups that way.</value>
+  </data>
+  <data name="AgeGroupForm.ValidFrom" xml:space="preserve">
+    <value>Valid from</value>
+  </data>
+  <data name="AgeGroupForm.ValidUntil" xml:space="preserve">
+    <value>Valid until</value>
+  </data>
+  <data name="AgeGroupForm.AgeRange.Between" xml:space="preserve">
+    <value>{0}–{1} years</value>
+  </data>
+  <data name="AgeGroupForm.AgeRange.From" xml:space="preserve">
+    <value>from {0} years</value>
+  </data>
+  <data name="AgeGroupForm.AgeRange.UpTo" xml:space="preserve">
+    <value>up to {0} years</value>
+  </data>
+  <data name="AgeGroupForm.AgeRange.Any" xml:space="preserve">
+    <value>any age</value>
+  </data>
+  <data name="AgeGroupForm.Validity.Between" xml:space="preserve">
+    <value>valid {0:d} – {1:d}</value>
+  </data>
+  <data name="AgeGroupForm.Validity.From" xml:space="preserve">
+    <value>valid from {0:d}</value>
+  </data>
+  <data name="AgeGroupForm.Validity.Until" xml:space="preserve">
+    <value>valid until {0:d}</value>
+  </data>
+  <data name="AgeGroupForm.DeleteQuestion" xml:space="preserve">
+    <value>Delete the age group "{0}"? Match reports keep the name. If only the rules change, better enter an end of validity.</value>
+  </data>
+  <data name="MasterDataView.ShowArchived" xml:space="preserve">
+    <value>Show archived</value>
+  </data>
+  <data name="MasterDataView.Archived" xml:space="preserve">
+    <value>archived</value>
+  </data>
+  <data name="MasterDataView.Archive" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="MasterDataView.Restore" xml:space="preserve">
+    <value>Restore</value>
+  </data>
+  <data name="MasterDataView.ArchiveTitle" xml:space="preserve">
+    <value>Archive</value>
+  </data>
+  <data name="MasterDataView.ArchiveQuestion" xml:space="preserve">
+    <value>Archive "{0}"? The entry is then no longer offered in selection lists. Existing registrations and match reports stay unchanged. It can be restored any time via "Show archived".</value>
+  </data>
+  <data name="MasterDataView.ArchiveInsteadHint" xml:space="preserve">
+    <value>The entry can be archived instead: it is then no longer offered in selection lists.</value>
+  </data>
+  <data name="LeagueForm.RegisteredTeams" xml:space="preserve">
+    <value>Registered teams</value>
+  </data>
+  <data name="LeagueForm.NoRegisteredTeams" xml:space="preserve">
+    <value>No team registered yet.</value>
+  </data>
+  <data name="LeagueForm.PlayingRightCount.One" xml:space="preserve">
+    <value>{0} eligible player</value>
+  </data>
+  <data name="LeagueForm.PlayingRightCount.Other" xml:space="preserve">
+    <value>{0} eligible players</value>
+  </data>
+  <data name="LeagueForm.ChooseTeam" xml:space="preserve">
+    <value>Choose team</value>
+  </data>
+  <data name="LeagueForm.RegisterTeam" xml:space="preserve">
+    <value>Register</value>
+  </data>
+  <data name="LeagueForm.NoTeamHint" xml:space="preserve">
+    <value>No further team. Teams are added under "Teams".</value>
+  </data>
+  <data name="LeagueForm.PlayingRightsAtTeamHint" xml:space="preserve">
+    <value>The playing rights are entered at the team.</value>
+  </data>
+  <data name="LeagueForm.RemoveTeamQuestion.One" xml:space="preserve">
+    <value>Remove the registration of "{1}" with {0} eligible player?</value>
+  </data>
+  <data name="LeagueForm.RemoveTeamQuestion.Other" xml:space="preserve">
+    <value>Remove the registration of "{1}" with {0} eligible players?</value>
+  </data>
+  <data name="MasterDataView.Create" xml:space="preserve">
+    <value>Create</value>
+  </data>
+  <data name="MasterDataView.NewChip" xml:space="preserve">
+    <value>new</value>
+  </data>
+  <data name="MasterDataView.CannotCreate" xml:space="preserve">
+    <value>Entry not created</value>
+  </data>
+  <data name="MasterDataView.CannotCreateText" xml:space="preserve">
+    <value>Please correct this input first:</value>
   </data>
 </root>

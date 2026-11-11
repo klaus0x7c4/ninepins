@@ -41,20 +41,17 @@ public class Resx : IMultiValueConverter
     [Content]
     public List<ResxArg> Args { get; }
 
-    public Resx() : this((string?)null) { }
+    public Resx() : this(null) { }
 
+    /// <summary>
+    /// static key: Text="{i18n:Resx Key}"; a dynamic key is set by name, Text="{i18n:Resx KeyBinding={Binding DynamicKey}}",
+    /// there is deliberately no constructor taking only a binding (the IDE XAML language service reports
+    /// one-argument constructor overloads as ambiguous, MC3009)
+    /// </summary>
     public Resx(string? key)
     {
         Key = key;
         Args = [];
-    }
-
-    /// <summary>
-    /// dynamic key: Text="{i18n:Resx {Binding DynamicKey}}"
-    /// </summary>
-    public Resx(BindingBase keyBinding) : this((string?)null)
-    {
-        KeyBinding = keyBinding;
     }
 
     /// <summary>
@@ -74,9 +71,11 @@ public class Resx : IMultiValueConverter
     }
 
     /// <summary>
-    /// the typed return value lets the XAML compiler treat the result as binding
+    /// returns a binding; typed as object because the IDE XAML language service rejects a BindingBase return
+    /// value for non-object properties such as TextBlock.Text (MC3104), the XAML compiler applies the binding
+    /// at runtime
     /// </summary>
-    public BindingBase ProvideValue()
+    public object ProvideValue()
     {
         BindingBase resultBinding;
         if (!string.IsNullOrEmpty(Key))

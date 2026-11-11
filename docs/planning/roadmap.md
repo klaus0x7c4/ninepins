@@ -59,32 +59,66 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ SP, MP per duel incl. tie rules, additional team MP, final score, table points, placement
 - ☑ Thorough unit tests, using the sample reports as test cases
 
-## M4 – Master data UI (concept: ADR-0016, Q72–Q78)
-- ☐ Application shell: start page with large tiles, navigation inside the main window
-  (`NavigationService`, page stack, *Back* + breadcrumb)
-- ☐ Own MVVM message box as an overlay in the main window (`IDialogService`)
-- ☐ Global error handler: localized error message box with an expander for the exception details
+## M4 – Master data UI (concept: ADR-0016, Q72–Q78) ☑ (completed 2026-11-11)
+- ☑ Application shell: start page with large tiles, navigation inside the main window
+  (`NavigationService`, page stack, *Back* + page title)
+- ☑ Visual design as in the mockup `docs/design/m4-mockup.html`: embedded fonts (Atkinson
+  Hyperlegible, Barlow Semi Condensed), petrol accent, light/dark theme resources, own line icons
+  as path geometries in `Icons.axaml` (ADR-0016); app icon `Assets/ninepins.ico`: the pin deck
+  of the header logo on a petrol tile, 16 and 20 px drawn pixel-exact
+- ☑ Own MVVM message box as an overlay in the main window (`IDialogService`, one at a time, page
+  disabled behind it; Enter/Escape via default/cancel button)
+- ☑ Global error handler: localized error message box with an expander for the exception details
   (Q75)
-- ☐ First-time setup when no venue exists: venue, first association
-- ☐ Settings page: UI language, venue; in-memory `AppSettings` (settings file later, Q78)
-- ☐ Master-detail views (navigation rail, list with search and *Show archived*, form) for each
-  master data entity; automatic save when leaving a form, invalid input cancels the navigation
-- ☐ Team registrations at the team (per season, playing rights, guest players) and at the league
-  (registered teams); *Take over from previous season* (Q73, Q74)
-- ☐ Form validation in view models using the entity limits; show `ValidationError` texts (ADR-0011)
-- ☐ Image import for club logos and player photos with SkiaSharp: EXIF orientation, longer edge
-  ≤ 1024 px, logos PNG, photos JPEG (ADR-0017)
-- ☐ Unit tests of the view models (fake `IDialogService` / navigation)
-- ☐ Delete protection for referenced data: archive players, teams and clubs instead of deleting
-  (nullable timestamp `ArchivedAt`), delete only unreferenced entries,
-  `StillInUse` for a foreign key violation (ADR-0015)
-- ☐ Fill a new association with the default checklist items of the Excel tool (German texts,
-  Q60, Q76); edit, reorder and remove items
-- ☐ Venue: number of lanes (Q66)
-- ☐ Save in a short session per operation (a session is unusable after an exception); flush
-  between freeing and reusing a pass number or replacing the venue; show the
-  errors detected when saving (`PassNumberInUse`, `VenueAlreadyExists`); call
-  `AgeGroup.CheckNoOverlap` with the stored age groups before saving an age group (ADR-0014)
+- ☑ Version number in `Directory.Build.props` (`VersionPrefix` 0.4.0, `VersionSuffix` dev; Q79)
+- ☑ Version in a footer bar at the bottom left of every page (opens the about page) and in every
+  error message and its copied details (ADR-0018)
+- ☑ About page (from the settings and the footer): program, version with commit and build date,
+  author, license, support information with *Copy* and *Open* for the data and log folder,
+  third-party components from the embedded `ThirdPartyComponents.json`, license texts on a page of
+  their own; tests that the list matches the shipped packages (ADR-0018); the project page follows
+  once it exists
+- ☑ First-time setup when no venue exists: step 1 venue, step 2 first association with the default
+  checklist (Q81); stored together with the current season and the league "Freundschaftsspiel"
+  (Q82) when finished, an interrupted setup starts again
+- ☑ Association at the league instead of the club, every report has a league (cups and friendly
+  matches are leagues), *all club players eligible*, registration per league (Q82)
+- ☑ Settings page: UI language, way to the about page, venue (form with validation, saved when the
+  page or the window is left, *Correct* / *Discard changes* for invalid input); in-memory
+  `AppSettings`, the settings file follows later (Q78)
+- ☑ Master-detail views (navigation rail, list with search and *Show archived*, form) for each
+  master data entity; automatic save when leaving a form, invalid input cancels the navigation;
+  a new entry stands on top of the list until it is stored with *Create* (or Enter; ADR-0016);
+  done: the shared frame (`MasterDataCategoryViewModel`: list, search, *New*, delete, save when
+  leaving the entry, the category, the page or the window), the associations, the players (age
+  group of the current season, unique pass number at the field, photo), the teams (club fixed after
+  creation, registrations per league with playing rights and guest players, shown per season), the
+  clubs (name, logo), the seasons (newest first, a new season suggested as the next sports year),
+  the leagues (season fixed after creation, association, game system with players per team, all
+  club players eligible) and the age groups (gender, age range, validity, overlap checked when
+  saving); *Show archived* for players, teams and clubs
+- ☑ Team registrations at the team (per league, playing rights, guest players) and at the league
+  (registered teams with the number of eligible players, register and remove; the playing rights are
+  entered at the team); *Take over from previous season* (Q73, Q74) per registration into a league
+  of the next season (chosen inline, no dialog)
+- ☑ Form validation in view models using the entity rules; show `ValidationError` texts at the
+  fields and in the message box (ADR-0011): the venue and every master data form
+- ☑ Image import for club logos and player photos with SkiaSharp: EXIF orientation, longer edge
+  ≤ 1024 px, logos PNG, photos JPEG (ADR-0017): `ImageImporter`, file picker, shared image field
+  (`ImageFieldViewModel`) for the club logo and the player photo
+- ☑ Unit tests of the view models (fake `IDialogService` / navigation / `TimeProvider`)
+- ☑ Delete protection for referenced data: archive players, teams and clubs instead of deleting
+  (nullable timestamp `ArchivedAt`, migration AddArchivedAt), delete only unreferenced entries (the
+  message offers archiving), `StillInUse` for a foreign key violation (ADR-0015); archived clubs and
+  players are not offered in the selection lists of the forms, existing assignments stay
+- ☑ Fill a new association with the default checklist items of the Excel tool (German texts,
+  Q60, Q76, Q81); edit, reorder and remove items
+- ☑ Venue: number of lanes (Q66)
+- ☑ Save in a short session per operation (a session is unusable after an exception); show the
+  errors detected when saving (`PassNumberInUse` at the field, `VenueAlreadyExists`); call
+  `AgeGroup.CheckNoOverlap` with the stored age groups before saving an age group (ADR-0014); a
+  flush between freeing and reusing a pass number is not needed, every save stores one player
+  in its own transaction
 
 ## M5 – Match report workflow
 - ☐ "Start new match report" with minimal input (smart defaults from league/teams)
@@ -96,6 +130,10 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☐ Header data, checklist, remarks, names
 - ☐ Continue unfinished reports; finish a report; delete a report in progress (Q69)
 - ☐ Start screen with recent / unfinished reports
+- ☐ The first dialog that is no message box (e.g. choosing a player or a report): generalize the
+  overlay of `DialogService` to dialog view models with a result (`DialogViewModel<TResult>`, shown
+  by the `ViewLocator`, `MessageBoxViewModel` becomes one of them) instead of a dialog per view type;
+  moved from M4, where *Take over* needed no dialog
 
 ## M5b – Live score window (may also move to a later version)
 - ☐ Second window for a projector / second large monitor showing the live score
@@ -115,13 +153,13 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
   the settings file, not in M4 (Q78)
 - ☐ Make log levels and log file limits configurable (ADR-0005; currently constants in
   `SerilogSetup`, together with the application settings file)
-- ◐ Show unexpected UI exceptions to the user as a localized message: done for database errors on
-  startup (`StartupErrorWindow`); the global handler for later exceptions follows in M4 (Q75)
+- ☑ Show unexpected UI exceptions to the user as a localized message: done for database errors on
+  startup (`StartupErrorWindow`); the global handler (`UnexpectedErrorHandler`) for later exceptions (Q75)
 - ☐ Application settings file (user preferences, not domain data) in
   `<LocalApplicationData>/NinePins/`, readable before the database is opened; missing or invalid
   file → defaults. Format/library to be decided (ADR).
 - ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
-  for NHibernate, Apache-2.0 notices; ADR-0010); keep NHibernate a separate, replaceable DLL
+  for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL
 - ☐ Persist the selected UI language in the settings file and restore it on start (fallback:
   system language mapped to a supported culture)
 

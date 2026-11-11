@@ -42,8 +42,8 @@ public enum ValidationError
     /// <summary>the game system is not played with this number of players per team;
     /// arguments: number of players, supported numbers (e.g. "4, 6")</summary>
     PlayersPerTeamNotSupported = 16,
-    /// <summary>the team is already registered for the season of the league</summary>
-    TeamAlreadyRegisteredInSeason = 17,
+    /// <summary>the team is already registered in the league</summary>
+    TeamAlreadyRegisteredInLeague = 17,
     /// <summary>the player already has a playing right in this team registration</summary>
     PlayerAlreadyRegistered = 18,
     /// <summary>an image without content</summary>
@@ -112,7 +112,30 @@ public enum ValidationError
     EndTimeRequired = 49,
     /// <summary>finishing: the name of a team captain is missing</summary>
     CaptainNameRequired = 50,
-    /// <summary>the league is played with another game system or number of players per team than the
-    /// match report, which are fixed when the report is created</summary>
-    LeagueGameSystemMismatch = 51,
+    /// <summary>an entry cannot be deleted, it is still referenced (foreign key violation, ADR-0015); SQLite
+    /// does not report which reference, so the code is generic</summary>
+    StillInUse = 52,
+    /// <summary>image import: the file or the picture is too large (ADR-0017); arguments: maximum file size in
+    /// MB, maximum number of megapixels</summary>
+    ImageTooLarge = 53,
+    /// <summary>image import: the file is no image in a supported format or is damaged (ADR-0017)</summary>
+    ImageUnreadable = 54,
+    /// <summary>season form: no start date entered</summary>
+    SeasonStartRequired = 55,
+    /// <summary>season form: no end date entered</summary>
+    SeasonEndRequired = 56,
+    /// <summary>league form: no season chosen (none exists yet)</summary>
+    LeagueSeasonRequired = 57,
+    /// <summary>league form: no association chosen (none exists yet)</summary>
+    LeagueAssociationRequired = 58,
+    /// <summary>player form: no gender chosen</summary>
+    PlayerGenderRequired = 59,
+    /// <summary>player form: no birth date entered</summary>
+    PlayerBirthDateRequired = 60,
+    /// <summary>player form: no club chosen (none exists yet)</summary>
+    PlayerClubRequired = 61,
+    /// <summary>team form: no club chosen (none exists yet)</summary>
+    TeamClubRequired = 62,
+    /// <summary>age group form: no gender chosen</summary>
+    AgeGroupGenderRequired = 63,
 }

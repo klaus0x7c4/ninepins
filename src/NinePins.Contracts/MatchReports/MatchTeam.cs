@@ -42,9 +42,7 @@ public class MatchTeam : Entity
     public virtual MatchSide Side { get; protected set; }
 
     /// <summary>
-    /// the team; setting it copies its name. If the host team is replaced by a team of another
-    /// association, the association name and the checklist of that association are copied (answers of the
-    /// old checklist are lost).
+    /// the team; setting it copies its name
     /// </summary>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
     /// <see cref="ValidationError.HostAndGuestTeamSame"/></exception>
@@ -59,13 +57,8 @@ public class MatchTeam : Entity
             {
                 throw new DomainValidationException(ValidationError.HostAndGuestTeamSame);
             }
-            var associationChanged = !_team.Club.Association.Equals(value.Club.Association);
             _team = value;
             TeamName = value.Name;
-            if (Side == MatchSide.Host && associationChanged)
-            {
-                Report.CopyAssociation(value.Club.Association);
-            }
         }
     }
 

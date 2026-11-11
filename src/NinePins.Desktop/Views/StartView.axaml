@@ -1,0 +1,45 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.StartView"
+             x:DataType="vm:StartViewModel">
+
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="22">
+            <!-- the bowling alley of this installation -->
+            <StackPanel Spacing="2" IsVisible="{Binding VenueName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Classes="heading" Text="{Binding VenueName}" />
+                <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding VenueDetails}}" />
+            </StackPanel>
+
+            <!-- four columns: the tiles of the match report (M5) take the free places -->
+            <UniformGrid Columns="4" Margin="0,0,-14,0">
+                <Button Classes="tile" Margin="0,0,14,14" Command="{Binding OpenMasterDataCommand}"
+                        AutomationProperties.Name="{i18n:Resx StartView.MasterData}">
+                    <DockPanel>
+                        <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.MasterData}" />
+                        <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                            <TextBlock Classes="tileTitle" Text="{i18n:Resx StartView.MasterData}" />
+                            <TextBlock Classes="muted" Text="{i18n:Resx StartView.MasterData.Description}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Classes="tile" Margin="0,0,14,14" Command="{Binding OpenSettingsCommand}"
+                        AutomationProperties.Name="{i18n:Resx StartView.Settings}">
+                    <DockPanel>
+                        <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.Settings}" />
+                        <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                            <TextBlock Classes="tileTitle" Text="{i18n:Resx StartView.Settings}" />
+                            <TextBlock Classes="muted" Text="{i18n:Resx StartView.Settings.Description}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+            </UniformGrid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

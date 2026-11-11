@@ -1,0 +1,449 @@
+<!--
+  Shared styles of the app (ADR-0016, docs/design/m4-mockup.html); colors only from Colors.axaml.
+-->
+<Styles xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:themes="using:NinePins.Desktop.Themes">
+
+  <!-- selected text: light accent background with the normal text color; the Fluent default (dark
+       accent, text color unchanged) is hard to read -->
+  <Style Selector="SelectableTextBlock">
+    <Setter Property="SelectionBrush" Value="{DynamicResource NpTextSelectionBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+  <Style Selector="TextBox">
+    <Setter Property="SelectionBrush" Value="{DynamicResource NpTextSelectionBrush}" />
+    <Setter Property="SelectionForegroundBrush" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+
+  <!-- text -->
+  <Style Selector="TextBlock.pageTitle">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="24" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.heading">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- small uppercase label above a group -->
+  <Style Selector="TextBlock.groupLabel">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="LetterSpacing" Value="0.8" />
+  </Style>
+
+  <!-- header bar: back button and language selection -->
+  <Style Selector="Button.back">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Padding" Value="10,7,14,7" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.back:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+
+  <!-- start page tiles -->
+  <Style Selector="Button.tile">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="20" />
+    <Setter Property="MinHeight" Value="200" />
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="VerticalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="VerticalContentAlignment" Value="Stretch" />
+  </Style>
+  <Style Selector="Button.tile:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="Button.tile:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Button.tile themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Width" Value="44" />
+    <Setter Property="Height" Value="44" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Button.tile TextBlock.tileTitle">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="26" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+
+  <!-- navigation rail of the master data -->
+  <Style Selector="ListBox.rail">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="8" />
+  </Style>
+  <!-- the item container stays plain, the highlight is on the inner Border.railItem, so the group
+       label above the first item of a group is not highlighted -->
+  <Style Selector="ListBox.rail ListBoxItem">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="Margin" Value="0,1" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.railItem">
+    <Setter Property="Padding" Value="10,9" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:pointerover Border.railItem">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:selected Border.railItem">
+    <Setter Property="Background" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem Border.railItem TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+  <Style Selector="ListBox.rail ListBoxItem:selected Border.railItem TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpPageBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- message box (Views/MessageBoxView) -->
+  <Style Selector="Border.messageBox">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="22" />
+    <Setter Property="MinWidth" Value="420" />
+    <Setter Property="MaxWidth" Value="640" />
+    <Setter Property="BoxShadow" Value="0 18 50 -20 #59000000" />
+  </Style>
+  <Style Selector="Border.messageIcon">
+    <Setter Property="Width" Value="40" />
+    <Setter Property="Height" Value="40" />
+    <Setter Property="CornerRadius" Value="20" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+  </Style>
+  <Style Selector="Border.messageIcon themes|LineIcon">
+    <Setter Property="Width" Value="24" />
+    <Setter Property="Height" Value="24" />
+    <Setter Property="StrokeThickness" Value="2.2" />
+  </Style>
+  <Style Selector="Border.messageIcon.information, Border.messageIcon.question">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.messageIcon.information themes|LineIcon, Border.messageIcon.question themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="Border.messageIcon.warning">
+    <Setter Property="Background" Value="{DynamicResource NpWarningSoftBrush}" />
+  </Style>
+  <Style Selector="Border.messageIcon.warning themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpWarningBrush}" />
+  </Style>
+  <Style Selector="Border.messageIcon.error">
+    <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
+  </Style>
+  <Style Selector="Border.messageIcon.error themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+  <Style Selector="TextBlock.messageTitle">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.footnote">
+    <Setter Property="FontFamily" Value="{DynamicResource NpMonoFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="SelectableTextBlock.details">
+    <Setter Property="FontFamily" Value="{DynamicResource NpMonoFont}" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="Margin" Value="0,4" />
+  </Style>
+  <!-- primary action (default button): own accent colors in every state, the Fluent hover color is too
+       light for white text; text on the accent about 6.5:1 light and 6.8:1 dark -->
+  <Style Selector="Button.accent /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Button.accent:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.accent:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+
+  <!-- dangerous action: danger text on the soft danger background (about 5.3:1 light, 6.3:1 dark);
+       on the grey Fluent button background the red text had only about 4.1:1 -->
+  <Style Selector="Button.destructive">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
+  </Style>
+  <Style Selector="Button.destructive:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.destructive:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+
+  <!-- footer bar with the version (ADR-0018) -->
+  <Style Selector="Button.version">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderThickness" Value="0" />
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="Button.version:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <!-- while a message box is open the page is disabled; no grey button box around the version -->
+  <Style Selector="Button.version:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+
+  <!-- title of a section in a form -->
+  <Style Selector="TextBlock.sectionTitle">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="20" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+  </Style>
+
+  <!-- sections of a page, separated by a line (settings, about page) -->
+  <Style Selector="Border.section">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,1,0,0" />
+    <Setter Property="Padding" Value="0,16,0,0" />
+  </Style>
+
+  <!-- preview of a club logo or player photo: fixed box, the picture keeps its aspect ratio -->
+  <Style Selector="Border.imagePreview">
+    <Setter Property="Width" Value="160" />
+    <Setter Property="Height" Value="160" />
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+
+  <!-- a box inside a form section, e.g. a registration of a team -->
+  <Style Selector="Border.card">
+    <Setter Property="Padding" Value="16" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+
+  <!-- a line of a list inside a card, e.g. an eligible player; separated by a thin line -->
+  <Style Selector="Border.listRow">
+    <Setter Property="Padding" Value="0,3" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+  </Style>
+  <Style Selector="Border.listRow Button.icon">
+    <Setter Property="Padding" Value="5" />
+  </Style>
+
+  <!-- small label next to a name, e.g. "Guest" -->
+  <Style Selector="Border.chip">
+    <Setter Property="Padding" Value="7,1" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.chip > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <!-- "archived": neutral, it is a state, not an accent -->
+  <Style Selector="Border.chip.archived">
+    <Setter Property="Background" Value="{DynamicResource NpLineBrush}" />
+  </Style>
+  <Style Selector="Border.chip.archived > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+
+  <!-- label/value pairs, e.g. "Version  0.4.0-dev" -->
+  <Style Selector="Grid.keyValue">
+    <Setter Property="ColumnSpacing" Value="20" />
+    <Setter Property="RowSpacing" Value="7" />
+  </Style>
+  <Style Selector="Grid.keyValue > TextBlock.key">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.value, SelectableTextBlock.value">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="TextBlock.mono, SelectableTextBlock.mono">
+    <Setter Property="FontFamily" Value="{DynamicResource NpMonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="HyperlinkButton">
+    <Setter Property="Padding" Value="0" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+
+  <!-- table of the third-party components on the about page -->
+  <Style Selector="Grid.componentRow > TextBlock, Grid.componentRow > HyperlinkButton">
+    <Setter Property="Margin" Value="0,3,24,3" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.componentRow.header > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- form fields: label above the input, hint and error below (ADR-0016) -->
+  <Style Selector="Grid.form">
+    <Setter Property="ColumnSpacing" Value="20" />
+    <Setter Property="RowSpacing" Value="14" />
+  </Style>
+  <Style Selector="StackPanel.field">
+    <Setter Property="Spacing" Value="5" />
+  </Style>
+  <Style Selector="TextBlock.fieldLabel">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <!-- marks a required field; the danger color has at least 4.5:1 on the page in both themes -->
+  <Style Selector="TextBlock.required">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Margin" Value="4,0,0,0" />
+  </Style>
+  <Style Selector="TextBlock.fieldHint">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <Style Selector="TextBlock.fieldError">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- invalid input: danger border, also while hovered or focused (the Fluent template sets its own) -->
+  <Style Selector=":is(TemplatedControl).invalid">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+  <Style Selector="TextBox.invalid:pointerover /template/ Border#PART_BorderElement, TextBox.invalid:focus /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+
+  <!-- first-time setup: card in the middle, step indicator (active step: text on the accent, about 6.5:1) -->
+  <Style Selector="Border.setupCard">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Padding" Value="32,28" />
+    <Setter Property="Margin" Value="24" />
+    <Setter Property="MaxWidth" Value="780" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.step">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="999" />
+    <Setter Property="Padding" Value="12,4" />
+  </Style>
+  <Style Selector="Border.step > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="Border.step.active">
+    <Setter Property="Background" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="Border.step.active > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+
+  <!-- master data: list of the entries next to the form -->
+  <Style Selector="Border.masterList">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,1,0" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+  <Style Selector="TextBox.search">
+    <Setter Property="Padding" Value="6,8" />
+  </Style>
+  <Style Selector="ListBox.masterItems">
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="6,0,6,8" />
+  </Style>
+  <Style Selector="ListBox.masterItems ListBoxItem">
+    <Setter Property="Padding" Value="10,8" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Margin" Value="0,1" />
+  </Style>
+  <!-- selected entry: ink on the soft accent (about 13:1 light) with an accent bar, also while hovered -->
+  <Style Selector="ListBox.masterItems ListBoxItem:selected /template/ ContentPresenter#PART_ContentPresenter, ListBox.masterItems ListBoxItem:selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, ListBox.masterItems ListBoxItem:selected:focus /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+  <Style Selector="TextBlock.itemTitle">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.itemSubtitle">
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <!-- small button with a line icon only (move, remove) -->
+  <Style Selector="Button.icon">
+    <Setter Property="Padding" Value="8" />
+    <Setter Property="Margin" Value="6,0,0,0" />
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.icon themes|LineIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="StrokeThickness" Value="2" />
+  </Style>
+  <Style Selector="Button.icon.destructive">
+    <Setter Property="Background" Value="Transparent" />
+  </Style>
+  <Style Selector="Button.icon.destructive themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+
+  <!-- full license text -->
+  <Style Selector="SelectableTextBlock.licenseText">
+    <Setter Property="FontFamily" Value="{DynamicResource NpMonoFont}" />
+    <Setter Property="FontSize" Value="13" />
+  </Style>
+</Styles>

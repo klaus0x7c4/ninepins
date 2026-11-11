@@ -1,7 +1,7 @@
 using Serilog;
 using Serilog.Events;
 
-namespace NinePins.Desktop.Logging;
+namespace NinePins.Desktop.Infrastructure;
 
 /// <summary>
 /// configures Serilog: size-based rolling log files in the application data folder (ADR-0005)

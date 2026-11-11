@@ -4,6 +4,7 @@ using NinePins.Contracts;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 using NinePins.Desktop.I18n;
+using NinePins.Desktop.ViewModels;
 
 namespace NinePins.Tests.I18n;
 
@@ -30,6 +31,8 @@ public class DomainTextsTests
             typeof(LineUpRole),
             typeof(StandInMarker),
             typeof(WarningCode),
+            typeof(MasterDataCategory),
+            typeof(MasterDataGroup),
         ];
         var data = new TheoryData<string, string>();
         foreach (var culture in new[] { "", "de" })

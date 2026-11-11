@@ -1,0 +1,150 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.AboutView"
+             x:DataType="vm:AboutViewModel">
+
+    <!-- program, support information, third-party components (ADR-0018, docs/design/m4-mockup.html) -->
+    <ScrollViewer>
+        <!-- the label columns of the sections are equally wide -->
+        <StackPanel Margin="26,22" Spacing="18" MaxWidth="980" HorizontalAlignment="Left" Grid.IsSharedSizeScope="True">
+            <StackPanel Orientation="Horizontal" Spacing="18">
+                <themes:LineIcon Data="{StaticResource Icon.Logo}" GridSize="18" IsFilled="True"
+                                 Width="64" Height="64"
+                                 Foreground="{DynamicResource NpAccentBrush}" />
+                <StackPanel VerticalAlignment="Center" Spacing="4">
+                    <TextBlock Classes="heading" FontSize="34" Text="{i18n:Resx ProgramName}" />
+                    <TextBlock Classes="muted" Text="{i18n:Resx AboutView.Description}" />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- program -->
+            <Border Classes="section">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Resx AboutView.Program}" />
+                    <Grid Classes="keyValue" RowDefinitions="Auto,Auto,Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Key" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Classes="key" Text="{i18n:Resx AboutView.Version}" />
+                        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <SelectableTextBlock Classes="value" Text="{Binding Version}" />
+                            <TextBlock Classes="mono" Text="{i18n:Resx KeyBinding={Binding Build}}" VerticalAlignment="Center" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="1" Classes="key" Text="{i18n:Resx AboutView.Author}" />
+                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.Author}" />
+
+                        <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx AboutView.License}" />
+                        <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <TextBlock Classes="value" Text="{x:Static vm:AboutViewModel.License}" />
+                            <TextBlock Classes="muted" Text="·" />
+                            <HyperlinkButton Content="{i18n:Resx AboutView.ShowLicenseText}" Command="{Binding ShowAppLicenseCommand}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx AboutView.Copyright}" />
+                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.Copyright}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- support information -->
+            <Border Classes="section">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right"
+                                Content="{i18n:Resx KeyBinding={Binding CopySupportInfoButtonText}}"
+                                Command="{Binding CopySupportInfoCommand}" />
+                        <TextBlock Classes="sectionTitle" Text="{i18n:Resx AboutView.SupportInfo}" VerticalAlignment="Center" />
+                    </DockPanel>
+                    <TextBlock Classes="muted" Text="{i18n:Resx AboutView.SupportInfoHint}" />
+                    <Grid Classes="keyValue" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" SharedSizeGroup="Key" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Classes="key" Text="{i18n:Resx AboutView.Runtime}" />
+                        <SelectableTextBlock Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.Runtime}" />
+
+                        <TextBlock Grid.Row="1" Classes="key" Text="{i18n:Resx AboutView.OperatingSystem}" />
+                        <SelectableTextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.OperatingSystem}" />
+
+                        <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx AboutView.Languages}" />
+                        <SelectableTextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.Languages}" />
+
+                        <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx AboutView.SchemaVersion}" />
+                        <SelectableTextBlock Grid.Row="3" Grid.Column="1" Classes="mono" Text="{x:Static vm:AboutViewModel.SchemaVersion}" />
+
+                        <TextBlock Grid.Row="4" Classes="key" Text="{i18n:Resx AboutView.DataDirectory}" />
+                        <StackPanel Grid.Row="4" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <SelectableTextBlock Classes="mono" Text="{Binding DataDirectory}" />
+                            <TextBlock Classes="muted" Text="·" />
+                            <HyperlinkButton Content="{i18n:Resx AboutView.Open}" Command="{Binding OpenDataDirectoryCommand}" />
+                        </StackPanel>
+
+                        <TextBlock Grid.Row="5" Classes="key" Text="{i18n:Resx AboutView.LogDirectory}" />
+                        <StackPanel Grid.Row="5" Grid.Column="1" Orientation="Horizontal" Spacing="8">
+                            <SelectableTextBlock Classes="mono" Text="{Binding LogDirectory}" />
+                            <TextBlock Classes="muted" Text="·" />
+                            <HyperlinkButton Content="{i18n:Resx AboutView.Open}" Command="{Binding OpenLogDirectoryCommand}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- third-party components; the columns are shared between the header and the rows -->
+            <Border Classes="section">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Resx AboutView.Components}" />
+                    <TextBlock Classes="muted" Text="{i18n:Resx AboutView.ComponentsHint}" />
+                    <Grid Classes="componentRow header">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition SharedSizeGroup="Name" />
+                            <ColumnDefinition SharedSizeGroup="Kind" />
+                            <ColumnDefinition SharedSizeGroup="Version" />
+                            <ColumnDefinition SharedSizeGroup="License" />
+                            <ColumnDefinition />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{i18n:Resx AboutView.ComponentName}" />
+                        <TextBlock Grid.Column="1" Text="{i18n:Resx AboutView.ComponentKind}" />
+                        <TextBlock Grid.Column="2" Text="{i18n:Resx AboutView.Version}" />
+                        <TextBlock Grid.Column="3" Text="{i18n:Resx AboutView.License}" />
+                        <TextBlock Grid.Column="4" Text="{i18n:Resx AboutView.ProjectPage}" />
+                    </Grid>
+                    <ItemsControl ItemsSource="{Binding Components}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ThirdPartyComponentItem">
+                                <Grid Classes="componentRow">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition SharedSizeGroup="Name" />
+                                        <ColumnDefinition SharedSizeGroup="Kind" />
+                                        <ColumnDefinition SharedSizeGroup="Version" />
+                                        <ColumnDefinition SharedSizeGroup="License" />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontWeight="Bold" TextWrapping="Wrap" MaxWidth="300" />
+                                    <TextBlock Grid.Column="1" Text="{i18n:Resx KeyBinding={Binding Kind}}" />
+                                    <TextBlock Grid.Column="2" Text="{Binding Version}" />
+                                    <HyperlinkButton Grid.Column="3"
+                                                     Content="{Binding License}"
+                                                     Command="{Binding $parent[ItemsControl].((vm:AboutViewModel)DataContext).ShowLicenseCommand, FallbackValue={x:Null}}"
+                                                     CommandParameter="{Binding}" />
+                                    <HyperlinkButton Grid.Column="4"
+                                                     Content="{Binding UrlText}"
+                                                     NavigateUri="{Binding Url}"
+                                                     ToolTip.Tip="{Binding Url}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

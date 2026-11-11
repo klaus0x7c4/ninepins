@@ -1,0 +1,38 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.ClubFormView"
+             x:DataType="vm:ClubFormViewModel">
+
+    <!-- club: name and logo (Q45, Q82) -->
+    <StackPanel Spacing="18">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding SubHeading}}"
+                       IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid Classes="form" ColumnDefinitions="2*,*">
+            <StackPanel Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx ClubForm.Name}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <TextBox Text="{Binding Name}"
+                         MaxLength="{x:Static vm:ClubFormViewModel.MaxNameLength}"
+                         PlaceholderText="{i18n:Resx ClubForm.NamePlaceholder}"
+                         Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx ClubForm.Name}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Grid>
+
+        <!-- logo: preview, choose, remove (ImageFieldView) -->
+        <ContentControl Content="{Binding Logo}" />
+    </StackPanel>
+</UserControl>

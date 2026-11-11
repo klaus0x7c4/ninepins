@@ -10,10 +10,23 @@
     </Application.DataTemplates>
 
     <Application.Styles>
-        <FluentTheme />
+        <FluentTheme>
+            <!-- the controls of the Fluent theme use the petrol accent of the app (Themes/Colors.axaml) -->
+            <FluentTheme.Palettes>
+                <ColorPaletteResources x:Key="Light" Accent="#0B6873" />
+                <ColorPaletteResources x:Key="Dark" Accent="#2F97A3" />
+            </FluentTheme.Palettes>
+        </FluentTheme>
+        <StyleInclude Source="/Themes/Styles.axaml" />
     </Application.Styles>
 
     <Application.Resources>
-        <local:DebugConverter x:Key="DebugConverter" />
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceInclude Source="/Themes/Colors.axaml" />
+                <ResourceInclude Source="/Themes/Icons.axaml" />
+            </ResourceDictionary.MergedDictionaries>
+            <local:DebugConverter x:Key="DebugConverter" />
+        </ResourceDictionary>
     </Application.Resources>
 </Application>

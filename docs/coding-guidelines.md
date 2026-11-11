@@ -62,6 +62,9 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
 - Use the CommunityToolkit source generators (`[ObservableProperty]`, `[RelayCommand]`) instead
   of hand-written properties and commands.
 - UI texts only through the localization infrastructure (ADR-0009, `I18n/Resx.Readme.md`).
+- Colors only through the theme brushes in `Themes/Colors.axaml`. A new color pair or control
+  state is checked for contrast in the light and the dark theme (at least 4.5:1 for text, 3:1 for
+  large text, icons and borders; ADR-0016), including selection, hover, focus and disabled.
 
 ## Dependency injection
 
@@ -75,7 +78,9 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
 
 ## Async
 
-- No `async void` except for event handlers.
+- No `async void` except for event handlers. A task that is not awaited, e.g. started from a property
+  change, is started with `ReportErrors()` (`Infrastructure/TaskExtensions`), so its exception reaches the
+  global error handler; never discard it with `_ = …`.
 - No blocking on tasks (`.Result`, `.Wait()`).
 
 ## Nullable reference types

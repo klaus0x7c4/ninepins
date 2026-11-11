@@ -1,0 +1,73 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             x:Class="NinePins.Desktop.Views.MessageBoxView"
+             x:DataType="vm:MessageBoxViewModel">
+
+    <!-- card in the middle of the dimmed main window (ADR-0016) -->
+    <Border Classes="messageBox">
+        <StackPanel Spacing="14">
+            <Grid ColumnDefinitions="Auto,*">
+                <Border Classes="messageIcon"
+                        Classes.information="{Binding IsInformation}"
+                        Classes.question="{Binding IsQuestion}"
+                        Classes.warning="{Binding IsWarning}"
+                        Classes.error="{Binding IsError}">
+                    <Panel>
+                        <themes:LineIcon Data="{StaticResource Icon.Information}" IsVisible="{Binding IsInformation}" />
+                        <themes:LineIcon Data="{StaticResource Icon.Question}" IsVisible="{Binding IsQuestion}" />
+                        <themes:LineIcon Data="{StaticResource Icon.Warning}" IsVisible="{Binding IsWarning}" />
+                        <themes:LineIcon Data="{StaticResource Icon.Error}" IsVisible="{Binding IsError}" />
+                    </Panel>
+                </Border>
+                <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="4">
+                    <TextBlock Classes="messageTitle" Text="{i18n:Resx KeyBinding={Binding Title}}" />
+                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Message}}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Grid>
+
+            <TextBlock Classes="footnote"
+                       Text="{Binding Footnote}"
+                       IsVisible="{Binding Footnote, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+            <Expander Header="{i18n:Resx MessageBoxView.Details}"
+                      HorizontalAlignment="Stretch"
+                      IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <ScrollViewer MaxHeight="240" HorizontalScrollBarVisibility="Auto">
+                    <SelectableTextBlock Classes="details" Text="{Binding Details}" />
+                </ScrollViewer>
+            </Expander>
+
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left"
+                        Content="{i18n:Resx KeyBinding={Binding CopyDetailsButtonText}}"
+                        Command="{Binding CopyDetailsCommand}"
+                        IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <ItemsControl DockPanel.Dock="Right" ItemsSource="{Binding Buttons}">
+                    <!-- one row, every button as wide as the widest one -->
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <UniformGrid Rows="1" ColumnSpacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MessageBoxButton">
+                            <Button Content="{i18n:Resx KeyBinding={Binding Text}}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MessageBoxViewModel)DataContext).ChooseCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding}"
+                                    IsDefault="{Binding IsDefault}"
+                                    IsCancel="{Binding IsCancel}"
+                                    Classes.accent="{Binding IsDefault}"
+                                    Classes.destructive="{Binding IsDestructive}"
+                                    HorizontalAlignment="Stretch"
+                                    HorizontalContentAlignment="Center"
+                                    MinWidth="96" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

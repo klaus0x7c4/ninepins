@@ -1,10 +1,10 @@
-namespace NinePins.Desktop;
+namespace NinePins.Desktop.Infrastructure;
 
 /// <summary>
 /// folders and files of the application in &lt;LocalApplicationData&gt;/NinePins
 /// (Windows: %LOCALAPPDATA%\NinePins, Linux: ~/.local/share/NinePins; ADR-0004, ADR-0005)
 /// </summary>
-internal sealed class AppPaths
+public sealed class AppPaths
 {
     private const string AppFolderName = "NinePins";
 

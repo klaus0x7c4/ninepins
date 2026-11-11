@@ -40,6 +40,12 @@ src/        production projects
   NinePins.Contracts/   domain model (entities, value objects, enums) – no persistence/UI dependencies
   NinePins.NHib/        persistence: NHibernate + FluentNHibernate mappings/conventions, DB migrations
   NinePins.Desktop/     Avalonia UI desktop app (Windows/Linux), MVVM
+    Assets/             fonts, icon, third-party license texts (shipped with the app)
+    I18n/               localization (resx texts, Resx markup extension)
+    Infrastructure/     services without UI: navigation, dialogs, clipboard/launcher, logging,
+                        paths, version, support information, embedded licenses
+    Themes/             colors, icons, styles
+    ViewModels/, Views/ pages, windows and message box (view model first, found by ViewLocator)
 test/       test projects (xUnit)
   NinePins.Tests/
 docs/       requirements, planning, ADRs

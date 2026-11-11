@@ -174,6 +174,18 @@ public sealed class DatabaseTests : IDisposable
         Assert.Equal(0, tables);
     }
 
+    [Fact]
+    public void LatestSchemaVersion_MigratedDatabase_VersionOfTheNewestAppliedMigration()
+    {
+        using var database = Database.CreateInMemory(NullLoggerFactory.Instance);
+        database.Migrate();
+        using var session = database.OpenSession();
+
+        var applied = session.CreateSQLQuery("select max(Version) from VersionInfo").UniqueResult<long>();
+
+        Assert.Equal(applied, Database.LatestSchemaVersion);
+    }
+
     [Theory]
     [InlineData("")]
     [InlineData(" ")]

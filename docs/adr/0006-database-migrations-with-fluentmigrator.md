@@ -32,3 +32,8 @@ migrations against SQLite in-memory and validate the mapping against the resulti
 - Each schema change = one new migration class plus the entity/mapping change.
 - Additional dependency (FluentMigrator.Runner, FluentMigrator.Runner.SQLite).
 - Migrations are testable in CI with SQLite in-memory.
+- Changes SQLite cannot do with `ALTER TABLE` (add a NOT NULL column with a foreign key, drop a
+  column with a foreign key, change NOT NULL) rebuild the table: `TableRebuild` copies the rows into
+  a table created from the changed `CREATE TABLE` text and restores indexes and triggers. Such a
+  migration runs with `TransactionBehavior.None`, switches foreign keys off, uses its own transaction
+  and checks `PRAGMA foreign_key_check` before committing (first used by `MoveAssociationToLeague`).

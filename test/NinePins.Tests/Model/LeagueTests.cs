@@ -13,7 +13,7 @@ public class LeagueTests
     [InlineData(GameSystem.Throws200, 6)]
     public void Constructor_SupportedPlayersPerTeam_Accepted(GameSystem gameSystem, int playersPerTeam)
     {
-        var league = new League("Kreisliga", TestData.Season(), LeagueCategory.Mixed, gameSystem, playersPerTeam);
+        var league = new League("Kreisliga", TestData.Season(), TestData.Association(), LeagueCategory.Mixed, gameSystem, playersPerTeam);
 
         Assert.Equal(gameSystem, league.GameSystem);
         Assert.Equal(playersPerTeam, league.PlayersPerTeam);
@@ -26,7 +26,7 @@ public class LeagueTests
     public void Constructor_UnsupportedPlayersPerTeam_ThrowsPlayersPerTeamNotSupported(GameSystem gameSystem, int playersPerTeam)
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => new League("Kreisliga", TestData.Season(), LeagueCategory.Men, gameSystem, playersPerTeam));
+            () => new League("Kreisliga", TestData.Season(), TestData.Association(), LeagueCategory.Men, gameSystem, playersPerTeam));
 
         Assert.Equal(ValidationError.PlayersPerTeamNotSupported, exception.Error);
         Assert.Equal(playersPerTeam, exception.Arguments[0]);
@@ -35,7 +35,7 @@ public class LeagueTests
     [Fact]
     public void SetGameSystem_UnsupportedCombination_KeepsPreviousGameSystem()
     {
-        var league = new League("Kreisliga", TestData.Season(), LeagueCategory.Men, GameSystem.Throws120, 4);
+        var league = new League("Kreisliga", TestData.Season(), TestData.Association(), LeagueCategory.Men, GameSystem.Throws120, 4);
 
         Assert.Throws<DomainValidationException>(() => league.SetGameSystem(GameSystem.Throws200, 4));
 
@@ -63,7 +63,7 @@ public class LeagueTests
     public void Constructor_NameTooLong_ThrowsNameTooLong()
     {
         var exception = Assert.Throws<DomainValidationException>(() => new League(
-            new string('L', League.MaxNameLength + 1), TestData.Season(), LeagueCategory.Men, GameSystem.Throws120, 6));
+            new string('L', League.MaxNameLength + 1), TestData.Season(), TestData.Association(), LeagueCategory.Men, GameSystem.Throws120, 6));
 
         Assert.Equal(ValidationError.NameTooLong, exception.Error);
     }
@@ -71,7 +71,19 @@ public class LeagueTests
     [Fact]
     public void Constructor_NoSeason_ThrowsArgumentNull()
     {
-        Assert.Throws<ArgumentNullException>(() => new League("Kreisliga", null!, LeagueCategory.Men, GameSystem.Throws120, 6));
+        Assert.Throws<ArgumentNullException>(() => new League("Kreisliga", null!, TestData.Association(), LeagueCategory.Men, GameSystem.Throws120, 6));
+    }
+
+    [Fact]
+    public void Constructor_NoAssociation_ThrowsArgumentNull()
+    {
+        Assert.Throws<ArgumentNullException>(() => new League("Kreisliga", TestData.Season(), null!, LeagueCategory.Men, GameSystem.Throws120, 6));
+    }
+
+    [Fact]
+    public void Constructor_New_PlayingRightsRequired()
+    {
+        Assert.False(TestData.League().AllClubPlayersEligible);
     }
 
 }

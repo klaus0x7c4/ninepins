@@ -1,0 +1,96 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="720"
+             x:Class="NinePins.Desktop.Views.VenueFormView"
+             x:DataType="vm:VenueFormViewModel">
+
+    <!-- fields of the venue (settings, first-time setup); errors below the field after a failed save -->
+    <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+        <StackPanel Classes="field">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.Name}" />
+                <TextBlock Classes="required" Text="*" />
+            </StackPanel>
+            <TextBox Text="{Binding Name}"
+                     MaxLength="{x:Static vm:VenueFormViewModel.MaxNameLength}"
+                     Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     AutomationProperties.Name="{i18n:Resx VenueForm.Name}" />
+            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                       IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <StackPanel Grid.Column="1" Classes="field">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.Town}" />
+                <TextBlock Classes="required" Text="*" />
+            </StackPanel>
+            <TextBox Text="{Binding Town}"
+                     MaxLength="{x:Static vm:VenueFormViewModel.MaxTownLength}"
+                     Classes.invalid="{Binding TownError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     AutomationProperties.Name="{i18n:Resx VenueForm.Town}" />
+            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding TownError}}"
+                       IsVisible="{Binding TownError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Classes="field">
+            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneCount}" />
+            <NumericUpDown Value="{Binding LaneCount}"
+                           Minimum="1" Maximum="99" Increment="2" FormatString="0"
+                           HorizontalAlignment="Left" MinWidth="220"
+                           Classes.invalid="{Binding LaneCountError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                           AutomationProperties.Name="{i18n:Resx VenueForm.LaneCount}" />
+            <TextBlock Classes="fieldHint" Text="{i18n:Resx VenueForm.LaneCountHint}" />
+            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding LaneCountError}}"
+                       IsVisible="{Binding LaneCountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneSurface}" />
+            <ComboBox ItemsSource="{x:Static vm:VenueFormViewModel.LaneSurfaces}"
+                      MinWidth="220"
+                      SelectedItem="{Binding LaneSurface}"
+                      AutomationProperties.Name="{i18n:Resx VenueForm.LaneSurface}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IChoice">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Classes="field">
+            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneClassification}" />
+            <ComboBox ItemsSource="{x:Static vm:VenueFormViewModel.LaneClassifications}"
+                      MinWidth="220"
+                      SelectedItem="{Binding LaneClassification}"
+                      AutomationProperties.Name="{i18n:Resx VenueForm.LaneClassification}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:IChoice">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+        </StackPanel>
+
+        <StackPanel Grid.Row="2" Grid.Column="1" Classes="field">
+            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneCertificationValidUntil}" />
+            <CalendarDatePicker MinWidth="220"
+                                SelectedDate="{Binding LaneCertificationValidUntil}"
+                                AutomationProperties.Name="{i18n:Resx VenueForm.LaneCertificationValidUntil}" />
+        </StackPanel>
+
+        <StackPanel Grid.Row="3" Classes="field">
+            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.PinMaterial}" />
+            <TextBox Text="{Binding PinMaterial}"
+                     MaxLength="{x:Static vm:VenueFormViewModel.MaxPinMaterialLength}"
+                     Classes.invalid="{Binding PinMaterialError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                     AutomationProperties.Name="{i18n:Resx VenueForm.PinMaterial}" />
+            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding PinMaterialError}}"
+                       IsVisible="{Binding PinMaterialError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+    </Grid>
+</UserControl>

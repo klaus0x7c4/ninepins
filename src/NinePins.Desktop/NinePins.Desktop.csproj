@@ -2,19 +2,20 @@
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <!-- exe icon in Explorer and the taskbar; the windows set the same file (pin deck on the accent tile) -->
+    <ApplicationIcon>Assets\ninepins.ico</ApplicationIcon>
     <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
   <ItemGroup>
-    <Folder Include="Models\" />
-    <AvaloniaResource Include="Assets\**" />
+    <!-- the license texts are embedded resources (below), not Avalonia resources -->
+    <AvaloniaResource Include="Assets\**" Exclude="Assets\ThirdPartyLicenses\**" />
   </ItemGroup>
 
   <ItemGroup>
     <PackageReference Include="Avalonia" />
     <PackageReference Include="Avalonia.Desktop" />
     <PackageReference Include="Avalonia.Themes.Fluent" />
-    <PackageReference Include="Avalonia.Fonts.Inter" />
     <PackageReference Include="Avalonia.Wayland" />
     <PackageReference Include="AvaloniaUI.DiagnosticsSupport">
       <IncludeAssets Condition="'$(Configuration)' != 'Debug'">None</IncludeAssets>
@@ -27,11 +28,20 @@
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.Debug" />
     <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="SkiaSharp" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\NinePins.Contracts\NinePins.Contracts.csproj" />
     <ProjectReference Include="..\NinePins.NHib\NinePins.NHib.csproj" />
+  </ItemGroup>
+
+  <!-- about page (ADR-0018): build date, list of the third-party components, license texts -->
+  <ItemGroup>
+    <AssemblyMetadata Include="BuildDate" Value="$([System.DateTime]::UtcNow.ToString('yyyy-MM-dd'))" />
+    <EmbeddedResource Include="Assets\ThirdPartyLicenses\ThirdPartyComponents.json" LogicalName="NinePins.Desktop.ThirdPartyComponents.json" />
+    <EmbeddedResource Include="Assets\ThirdPartyLicenses\*.txt" LogicalName="NinePins.Desktop.ThirdPartyLicenses.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="..\..\LICENSE.txt" LogicalName="NinePins.Desktop.LICENSE.txt" Link="LICENSE.txt" />
   </ItemGroup>
 
   <ItemGroup>

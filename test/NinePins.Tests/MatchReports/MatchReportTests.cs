@@ -71,15 +71,18 @@ public class MatchReportTests
     }
 
     [Fact]
-    public void Constructor_WithoutLeague_NoLeagueData()
+    public void Constructor_GameSystemOtherThanLeague_LeagueDataCopiedGameSystemKept()
     {
-        var report = new MatchReport(GameSystem.Throws100, 6, _data.HostTeam, _data.GuestTeam, MatchReportTestData.MatchDate, "en-GB")
+        // e.g. a friendly match with another number of players than the default of the league (Q82)
+        var report = new MatchReport(_data.League, GameSystem.Throws100, 6, _data.HostTeam, _data.GuestTeam, MatchReportTestData.MatchDate, "en-GB")
         {
             MatchType = MatchKind.ClubMatch,
         };
 
-        Assert.Null(report.League);
-        Assert.Null(report.LeagueName);
+        Assert.Same(_data.League, report.League);
+        Assert.Equal("Landesklasse Männer", report.LeagueName);
+        Assert.Equal("TKX", report.AssociationName);
+        Assert.Equal(GameSystem.Throws100, report.GameSystem);
         Assert.Null(report.VenueName);
         Assert.Equal("en-GB", report.CultureName);
         Assert.Equal(6, report.HostTeam.Positions.Count);
@@ -89,7 +92,7 @@ public class MatchReportTests
     public void Constructor_UnsupportedPlayersPerTeam_ThrowsPlayersPerTeamNotSupported()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => new MatchReport(GameSystem.Throws200, 4, _data.HostTeam, _data.GuestTeam, MatchReportTestData.MatchDate));
+            () => new MatchReport(_data.League, GameSystem.Throws200, 4, _data.HostTeam, _data.GuestTeam, MatchReportTestData.MatchDate));
 
         Assert.Equal(ValidationError.PlayersPerTeamNotSupported, exception.Error);
     }
@@ -98,7 +101,7 @@ public class MatchReportTests
     public void Constructor_SameTeam_ThrowsHostAndGuestTeamSame()
     {
         var exception = Assert.Throws<DomainValidationException>(
-            () => new MatchReport(GameSystem.Throws120, 4, _data.HostTeam, _data.HostTeam, MatchReportTestData.MatchDate));
+            () => new MatchReport(_data.League, GameSystem.Throws120, 4, _data.HostTeam, _data.HostTeam, MatchReportTestData.MatchDate));
 
         Assert.Equal(ValidationError.HostAndGuestTeamSame, exception.Error);
     }
@@ -125,23 +128,22 @@ public class MatchReportTests
     }
 
     [Fact]
-    public void League_SetToNull_LeagueDataCleared()
+    public void League_SetToNull_ThrowsArgumentNull()
     {
         var report = _data.CreateReport();
 
-        report.League = null;
-
-        Assert.Null(report.LeagueName);
-        Assert.Null(report.LeagueCategory);
+        Assert.Throws<ArgumentNullException>(() => report.League = null!);
+        Assert.Same(_data.League, report.League);
     }
 
     [Fact]
-    public void LeagueName_WithoutLeague_CanBeEntered()
+    public void LeagueName_Changed_KeptForReport()
     {
         var report = _data.CreateReport();
-        report.League = null;
 
         report.LeagueName = "Kreispokal";
+
+        Assert.Same(_data.League, report.League);
 
         Assert.Equal("Kreispokal", report.LeagueName);
     }
@@ -254,31 +256,62 @@ public class MatchReportTests
     }
 
     [Fact]
-    public void SetPlayer_ReportWithoutLeague_AgeGroupOfTheSportsYearOfTheMatch()
+    public void SetPlayer_MatchDateBeforeLeagueSeason_AgeGroupOfTheLeagueSeason()
     {
-        // born 1977-03-15: 49 at the end of the sports year 2025/26, 50 at the end of 2026/27
+        // born 1977-03-15: 49 at the end of the sports year 2025/26, 50 at the end of 2026/27 (league season)
         var player = new Player("Alt", "Heim", new DateOnly(1977, 3, 15), Gender.Male, _data.HostClub);
-        var report = new MatchReport(GameSystem.Throws120, 4, _data.HostTeam, _data.GuestTeam, new DateOnly(2026, 6, 30));
+        var report = new MatchReport(_data.League, GameSystem.Throws120, 4, _data.HostTeam, _data.GuestTeam, new DateOnly(2026, 6, 30));
 
         var entry = report.HostTeam.GetPosition(1).SetPlayer(player, _data.AgeGroups);
 
-        Assert.Equal("Männer", entry.AgeGroupName);
+        Assert.Equal("Senioren A", entry.AgeGroupName);
     }
 
     [Fact]
-    public void RefreshMasterData_ChangedPlayerAndDate_CopiesAgain()
+    public void RefreshMasterData_ChangedPlayerAndLeague_CopiesAgain()
     {
         var player = new Player("Alt", "Heim", new DateOnly(1977, 3, 15), Gender.Male, _data.HostClub);
-        var report = new MatchReport(GameSystem.Throws120, 4, _data.HostTeam, _data.GuestTeam, new DateOnly(2026, 6, 30));
+        var previousSeason = new League("Landesklasse Männer", Season.CreateSportsYear(2025), _data.Association, LeagueCategory.Men, GameSystem.Throws120, 4);
+        var report = new MatchReport(previousSeason, GameSystem.Throws120, 4, _data.HostTeam, _data.GuestTeam, new DateOnly(2026, 6, 30));
         var entry = report.HostTeam.GetPosition(1).SetPlayer(player, _data.AgeGroups);
+        Assert.Equal("Männer", entry.AgeGroupName);
         player.LastName = "Korrigiert";
         _data.HostTeam.Name = "KSV Musterstadt 1";
-        report.Date = new DateOnly(2026, 9, 26);
+        report.League = _data.League;
 
         report.RefreshMasterData(_data.AgeGroups);
 
         Assert.Equal(("Korrigiert", "Senioren A"), (entry.LastName, entry.AgeGroupName));
         Assert.Equal("KSV Musterstadt 1", report.HostTeam.TeamName);
+    }
+
+    [Fact]
+    public void RefreshMasterData_AssociationOfLeagueChanged_AssociationAndChecklistCopied()
+    {
+        var report = _data.CreateReport();
+        report.ChecklistItems[0].Answer = true;
+        var association = new Association("Deutscher Testverband", "DTV");
+        association.AddChecklistItem("Nur eine Frage");
+        _data.League.Association = association;
+
+        report.RefreshMasterData(_data.AgeGroups);
+
+        Assert.Same(association, report.Association);
+        Assert.Equal("DTV", report.AssociationName);
+        Assert.Equal([("Nur eine Frage", (bool?)null)], report.ChecklistItems.Select(i => (i.Text, i.Answer)));
+    }
+
+    [Fact]
+    public void RefreshMasterData_AssociationRenamed_NameCopiedChecklistKept()
+    {
+        var report = _data.CreateReport();
+        report.ChecklistItems[0].Answer = true;
+        _data.Association.Abbreviation = "TKV neu";
+
+        report.RefreshMasterData(_data.AgeGroups);
+
+        Assert.Equal("TKV neu", report.AssociationName);
+        Assert.True(report.ChecklistItems[0].Answer);
     }
 
     [Fact]
@@ -293,53 +326,53 @@ public class MatchReportTests
     }
 
     [Fact]
-    public void League_OtherGameSystem_ThrowsLeagueGameSystemMismatch()
+    public void League_OtherGameSystem_LeagueDataCopiedGameSystemKept()
     {
         var report = _data.CreateReport();
-        var league = new League("Pokal", _data.Season, LeagueCategory.Men, GameSystem.Throws120, 6);
+        var league = new League("Pokal", _data.Season, _data.Association, LeagueCategory.Mixed, GameSystem.Throws120, 6);
 
-        var exception = Assert.Throws<DomainValidationException>(() => report.League = league);
+        report.League = league;
 
-        Assert.Equal(ValidationError.LeagueGameSystemMismatch, exception.Error);
-        Assert.Equal(_data.League, report.League);
+        Assert.Equal(("Pokal", (LeagueCategory?)LeagueCategory.Mixed), (report.LeagueName, report.LeagueCategory));
+        Assert.Equal(4, report.PlayersPerTeam);
     }
 
     [Fact]
-    public void Team_HostTeamOfOtherAssociation_AssociationAndChecklistCopied()
+    public void League_OtherAssociation_AssociationAndChecklistCopied()
     {
         var report = _data.CreateReport();
         report.ChecklistItems[0].Answer = true;
-        var association = new Association("Anderer Verband", "AV");
+        var association = new Association("Deutscher Testverband", "DTV");
         association.AddChecklistItem("Nur eine Frage");
-        var team = new Team("Fremd I", new Club("Fremder Verein", association));
 
-        report.HostTeam.Team = team;
+        report.League = new League("2. Bundesliga", _data.Season, association, LeagueCategory.Men, GameSystem.Throws120, 4);
 
-        Assert.Equal("AV", report.AssociationName);
+        Assert.Equal("DTV", report.AssociationName);
         Assert.Equal([("Nur eine Frage", (bool?)null)], report.ChecklistItems.Select(i => (i.Text, i.Answer)));
     }
 
     [Fact]
-    public void Team_HostTeamOfSameAssociation_ChecklistKept()
+    public void League_SameAssociation_ChecklistKept()
     {
         var report = _data.CreateReport();
         report.ChecklistItems[0].Answer = true;
 
-        report.HostTeam.Team = new Team("KSV Musterstadt II", _data.HostClub);
+        report.League = new League("Kreisliga", _data.Season, _data.Association, LeagueCategory.Men, GameSystem.Throws120, 4);
 
         Assert.True(report.ChecklistItems[0].Answer);
     }
 
     [Fact]
-    public void Team_GuestTeamOfOtherAssociation_ChecklistKept()
+    public void Team_HostTeamOfOtherClub_AssociationAndChecklistKept()
     {
+        // the association belongs to the league, not to the club (Q82)
         var report = _data.CreateReport();
-        var team = new Team("Fremd I", new Club("Fremder Verein", new Association("Anderer Verband", "AV")));
+        report.ChecklistItems[0].Answer = true;
 
-        report.GuestTeam.Team = team;
+        report.HostTeam.Team = new Team("Fremd I", new Club("Fremder Verein"));
 
         Assert.Equal("TKX", report.AssociationName);
-        Assert.Equal(2, report.ChecklistItems.Count);
+        Assert.True(report.ChecklistItems[0].Answer);
     }
 
     [Fact]
@@ -697,7 +730,7 @@ public class MatchReportTests
         [
             () => report.Remarks = "Tippfehler",
             () => report.MatchDay = 3,
-            () => report.League = null,
+            () => report.League = _data.League,
             () => report.CopyVenue(_data.Venue),
             () => report.HostTeam.CaptainName = "Anders",
             () => report.HostTeam.RefereeOk = true,

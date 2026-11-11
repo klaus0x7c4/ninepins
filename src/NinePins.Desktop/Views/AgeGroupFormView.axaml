@@ -1,0 +1,107 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="820"
+             x:Class="NinePins.Desktop.Views.AgeGroupFormView"
+             x:DataType="vm:AgeGroupFormViewModel">
+
+    <!-- age group: name, gender, age range on the reference date of the season, validity (Q29, Q30, Q48) -->
+    <StackPanel Spacing="18">
+        <StackPanel Spacing="2">
+            <TextBlock Classes="heading" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding SubHeading}}"
+                       IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
+        </StackPanel>
+
+        <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto">
+            <StackPanel Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.Name}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <TextBox Text="{Binding Name}"
+                         MaxLength="{x:Static vm:AgeGroupFormViewModel.MaxNameLength}"
+                         PlaceholderText="{i18n:Resx AgeGroupForm.NamePlaceholder}"
+                         Classes.invalid="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                         AutomationProperties.Name="{i18n:Resx AgeGroupForm.Name}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding NameError}}"
+                           IsVisible="{Binding NameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Column="1" Classes="field">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.Gender}" />
+                    <TextBlock Classes="required" Text="*" />
+                </StackPanel>
+                <ComboBox ItemsSource="{x:Static vm:AgeGroupFormViewModel.Genders}"
+                          SelectedItem="{Binding Gender}"
+                          PlaceholderText="{i18n:Resx PlayerForm.GenderPlaceholder}"
+                          HorizontalAlignment="Stretch"
+                          Classes.invalid="{Binding GenderError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          AutomationProperties.Name="{i18n:Resx AgeGroupForm.Gender}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding GenderError}}"
+                           IsVisible="{Binding GenderError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.MinimumAge}" />
+                <NumericUpDown Value="{Binding MinimumAge}"
+                               Minimum="0" Maximum="{x:Static vm:AgeGroupFormViewModel.MaxAgeValue}"
+                               Increment="1" FormatString="0" ParsingNumberStyle="Integer"
+                               HorizontalAlignment="Stretch"
+                               Classes.invalid="{Binding AgeRangeError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               AutomationProperties.Name="{i18n:Resx AgeGroupForm.MinimumAge}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx AgeGroupForm.NoLimitHint}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.MaximumAge}" />
+                <NumericUpDown Value="{Binding MaximumAge}"
+                               Minimum="0" Maximum="{x:Static vm:AgeGroupFormViewModel.MaxAgeValue}"
+                               Increment="1" FormatString="0" ParsingNumberStyle="Integer"
+                               HorizontalAlignment="Stretch"
+                               Classes.invalid="{Binding AgeRangeError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                               AutomationProperties.Name="{i18n:Resx AgeGroupForm.MaximumAge}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx AgeGroupForm.NoLimitHint}" />
+            </StackPanel>
+        </Grid>
+        <TextBlock Classes="fieldHint" Text="{i18n:Resx AgeGroupForm.AgeHint}" TextWrapping="Wrap" />
+        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding AgeRangeError}}" TextWrapping="Wrap"
+                   IsVisible="{Binding AgeRangeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
+        <!-- validity: changed rules become a new age group, the old one ends (Q48) -->
+        <Border Classes="section">
+            <StackPanel Spacing="10">
+                <TextBlock Classes="sectionTitle" Text="{i18n:Resx AgeGroupForm.Validity}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx AgeGroupForm.ValidityHint}" TextWrapping="Wrap" />
+                <Grid Classes="form" ColumnDefinitions="*,*">
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.ValidFrom}" />
+                        <CalendarDatePicker SelectedDate="{Binding ValidFrom}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes.invalid="{Binding ValidityError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            AutomationProperties.Name="{i18n:Resx AgeGroupForm.ValidFrom}" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx AgeGroupForm.ValidUntil}" />
+                        <CalendarDatePicker SelectedDate="{Binding ValidUntil}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes.invalid="{Binding ValidityError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            AutomationProperties.Name="{i18n:Resx AgeGroupForm.ValidUntil}" />
+                    </StackPanel>
+                </Grid>
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding ValidityError}}" TextWrapping="Wrap"
+                           IsVisible="{Binding ValidityError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+        </Border>
+    </StackPanel>
+</UserControl>

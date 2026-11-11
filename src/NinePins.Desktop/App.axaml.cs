@@ -3,9 +3,11 @@ using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
+using Avalonia.Threading;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NinePins.Desktop.I18n;
+using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using NinePins.Desktop.Views;
 using NinePins.NHib;
@@ -41,13 +43,35 @@ public partial class App : Application
                     DataContext = new StartupErrorViewModel(
                         errorMessageKey, _services.GetRequiredService<AppPaths>().LogDirectory, () => desktop.Shutdown(1)),
                 }
-                : new MainWindow
-                {
-                    DataContext = _services.GetRequiredService<MainViewModel>(),
-                };
+                : CreateMainWindow(_services);
         }
 
         base.OnFrameworkInitializationCompleted();
+    }
+
+    private static MainWindow CreateMainWindow(IServiceProvider services)
+    {
+        ShowUnexpectedErrors(services.GetRequiredService<UnexpectedErrorHandler>());
+
+        var viewModel = services.GetRequiredService<MainViewModel>();
+        viewModel.ShowFirstPage();
+        return new MainWindow { DataContext = viewModel };
+    }
+
+    /// <summary>
+    /// exceptions nobody handled are shown as an error message instead of ending the app (Q75)
+    /// </summary>
+    private static void ShowUnexpectedErrors(UnexpectedErrorHandler handler)
+    {
+        Dispatcher.UIThread.UnhandledException += (_, e) =>
+        {
+            e.Handled = true;
+            _ = handler.HandleAsync(e.Exception);
+        };
+
+        // raised on the finalizer thread and already logged by Program; the message needs the UI thread
+        TaskScheduler.UnobservedTaskException += (_, e) =>
+            Dispatcher.UIThread.Post(() => _ = handler.ShowAsync(e.Exception));
     }
 
     /// <summary>

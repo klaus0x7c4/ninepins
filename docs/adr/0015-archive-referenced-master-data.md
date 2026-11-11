@@ -33,7 +33,8 @@ Options considered:
 - **Players, teams and clubs can be archived**, changeable in both directions. The state is a
   nullable timestamp **`ArchivedAt`** instead of a flag, so it can be traced later when an entry
   was archived: null = active, set = archived (UTC, from `TimeProvider`; stored as ISO 8601 text
-  like the dates of ADR-0014). Restoring an entry sets it back to null.
+  like the dates of ADR-0014, read back as UTC by the mapping type `UtcDateTimeTextType`).
+  Restoring an entry sets it back to null.
   Archived entries are hidden in selection lists (e.g. the line-up) and in the master data lists
   unless the user shows them with a filter; existing references and reports are unchanged.
 - **Leagues, seasons and associations are not archived:** leagues are selected per season, so old

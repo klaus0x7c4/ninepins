@@ -30,6 +30,8 @@ Texts live in `Texts.resx` (neutral = English) and `Texts.de.resx` (German). In 
 - Domain terms are translated once under `Term.*`; views use them directly or forward to them
   (`MatchReportView.TotalPinsHeader` = `%Term.TotalPins%`).
 - Keys with format placeholders (`{0}`) get no special suffix.
+- Texts depending on a count get one key per plural category: `<Key>.One` and `<Key>.Other`
+  (e.g. `MasterDataView.ItemCount.One` = `{0} entry`), see 9.
 
 ## Setup
 
@@ -50,10 +52,11 @@ Until then `Resx` uses a `NoopLocalizer`, which shows the keys (e.g. in the desi
 
 ### 2. Dynamic key
 ```xml
-<TextBlock Text="{i18n:Resx {Binding DynamicKey}}"/>
-<!-- or -->
 <TextBlock Text="{i18n:Resx KeyBinding={Binding DynamicKey}}"/>
 ```
+Always name `KeyBinding`: there is deliberately no positional constructor taking a binding, because
+the IDE XAML language service cannot tell it apart from the `string` key constructor (MC3009
+"multiple constructors that take '1' arguments").
 The bound value may be a string key, an enum value or an `ILocalizable` (see 8.).
 
 ### 3. Key with prefix
@@ -86,7 +89,7 @@ More arguments or fixed values need the element syntax:
 An argument to be localized is a nested `Resx` (static or dynamic key); it follows a language
 change as well.
 ```xml
-<TextBlock Text="{i18n:Resx YourStaticKey, {i18n:Resx OtherKey1}, {i18n:Resx {Binding OtherKey2}}}"/>
+<TextBlock Text="{i18n:Resx YourStaticKey, {i18n:Resx OtherKey1}, {i18n:Resx KeyBinding={Binding OtherKey2}}}"/>
 <!-- element syntax -->
 <i18n:ResxArg Binding="{i18n:Resx OtherKey1}"/>
 ```
@@ -134,3 +137,13 @@ lines.Add(new Localized("MissingPlayer", position));
 Arguments of `Localized` which are `ILocalizable` are localized as well.
 
 To get a text directly, use the `ILocalizer` (`localizer["Key"]`, `localizer.Get(value)`).
+
+### 9. Texts depending on a count (plural)
+Never choose between singular and plural in code (`count == 1 ? … : …`); use `LocalizedPlural`:
+```csharp
+ItemCountText = new LocalizedPlural("MasterDataView.ItemCount", count); // {0} = count, further args follow
+```
+It selects `<Key>.One` or `<Key>.Other` by the Unicode CLDR plural rule of the UI language. German
+and English only have these two categories (0 is "other"). A language with more categories (e.g.
+Polish) needs its rule and categories in `LocalizedPlural` – or a switch to ICU MessageFormat; the
+callers stay unchanged. A test checks that every `<Key>.One` has all categories in all languages.

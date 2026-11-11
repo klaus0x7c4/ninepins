@@ -8,4 +8,17 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
   </PropertyGroup>
+  <!-- Semantic Versioning (Q79): 0.<milestone>.<patch> before 1.0; "dev" for local builds, a release
+       build overrides it (-p:VersionSuffix=beta.1, or -p:VersionSuffix= for a final version).
+       The SDK appends the git commit to the informational version (+<hash>, ADR-0018). -->
+  <PropertyGroup>
+    <VersionPrefix>0.4.0</VersionPrefix>
+    <VersionSuffix>dev</VersionSuffix>
+  </PropertyGroup>
+  <!-- shown on the about page (ADR-0018); the same as in LICENSE.txt -->
+  <PropertyGroup>
+    <Authors>klaus0x7c4</Authors>
+    <Company>$(Authors)</Company>
+    <Copyright>Copyright (c) 2026 klaus0x7c4</Copyright>
+  </PropertyGroup>
 </Project>

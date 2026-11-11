@@ -34,9 +34,9 @@ public static class MatchReportWarnings
         {
             warnings.Add(MatchReportWarning.ForReport(WarningCode.MatchDateInFuture));
         }
-        if (report.League is { } league && !league.Season.Contains(report.Date))
+        if (!report.League.Season.Contains(report.Date))
         {
-            warnings.Add(MatchReportWarning.ForReport(WarningCode.MatchDateOutsideSeason, league.Season.StartDate, league.Season.EndDate));
+            warnings.Add(MatchReportWarning.ForReport(WarningCode.MatchDateOutsideSeason, report.League.Season.StartDate, report.League.Season.EndDate));
         }
         if (report.Date > report.LaneCertificationValidUntil)
         {
@@ -68,17 +68,21 @@ public static class MatchReportWarnings
             warnings.Add(new(WarningCode.TooManySubstitutions, team.Side, null, null, null, [maxSubstitutions]));
         }
 
-        var registration = report.League is { } league ? team.Team.GetRegistration(league.Season) : null;
+        // in a cup or friendly match every player of the team's club is eligible (Q82); players of other clubs
+        // still need a playing right of the registration
+        var allClubPlayersEligible = report.League.AllClubPlayersEligible;
+        var registration = team.Team.GetRegistration(report.League);
         foreach (var position in team.Positions)
         {
-            if (report.League is not null)
+            foreach (var player in position.Players.Where(p => p.StandIn is null))
             {
-                foreach (var player in position.Players.Where(p => p.StandIn is null))
+                if (allClubPlayersEligible && player.Player.Club.Equals(team.Team.Club))
                 {
-                    if (registration is null || !registration.HasPlayingRight(player.Player))
-                    {
-                        warnings.Add(new(WarningCode.PlayingRightMissing, team.Side, position.Number, player.Role, null, [player.FullName]));
-                    }
+                    continue;
+                }
+                if (registration is null || !registration.HasPlayingRight(player.Player))
+                {
+                    warnings.Add(new(WarningCode.PlayingRightMissing, team.Side, position.Number, player.Role, null, [player.FullName]));
                 }
             }
             foreach (var lane in position.Lanes)

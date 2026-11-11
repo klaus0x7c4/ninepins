@@ -29,6 +29,7 @@ internal sealed class DomainAutomappingConfiguration : DefaultAutomappingConfigu
 
     public override bool AbstractClassIsLayerSupertype(Type type)
     {
-        return type == typeof(Entity);
+        // their members are columns of the derived entities, they have no table of their own
+        return type == typeof(Entity) || type == typeof(ArchivableEntity);
     }
 }

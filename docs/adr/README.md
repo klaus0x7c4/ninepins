@@ -26,3 +26,4 @@ We record significant architecture and technology decisions as ADRs
 | [0015](0015-archive-referenced-master-data.md) | Archive instead of delete for referenced master data | Accepted |
 | [0016](0016-ui-concept-and-navigation.md) | UI concept: start tiles, in-window navigation and master-detail views | Accepted |
 | [0017](0017-image-import-with-skiasharp.md) | Image import with SkiaSharp | Accepted |
+| [0018](0018-about-page-and-version-display.md) | About page, third-party list and version display | Accepted |

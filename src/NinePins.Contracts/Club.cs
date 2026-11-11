@@ -3,21 +3,19 @@ using NinePins.Contracts.Validation;
 namespace NinePins.Contracts;
 
 /// <summary>
-/// club; teams and players belong to a club (Q43, Q45)
+/// club; teams and players belong to a club (Q43, Q45); the association depends on the league a team
+/// plays in, not on the club (Q82)
 /// </summary>
-public class Club : Entity
+public class Club : ArchivableEntity
 {
     public const int MaxNameLength = 80;
 
     private string _name = string.Empty;
-    // always set by the public constructor; the protected one is only used by NHibernate, which sets it
-    private Association _association = null!;
 
     /// <exception cref="DomainValidationException">see <see cref="Name"/></exception>
-    public Club(string name, Association association)
+    public Club(string name)
     {
         Name = name;
-        Association = association;
     }
 
     protected Club()
@@ -30,16 +28,6 @@ public class Club : Entity
     {
         get => _name;
         set => _name = Guard.RequiredText(value, MaxNameLength, ValidationError.NameRequired, ValidationError.NameTooLong);
-    }
-
-    public virtual Association Association
-    {
-        get => _association;
-        set
-        {
-            ArgumentNullException.ThrowIfNull(value);
-            _association = value;
-        }
     }
 
     public virtual Image? Logo { get; set; }

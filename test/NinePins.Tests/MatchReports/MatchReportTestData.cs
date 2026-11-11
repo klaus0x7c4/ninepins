@@ -15,10 +15,10 @@ internal sealed class MatchReportTestData
         Association = new Association("Testkegelverband", "TKX");
         Association.AddChecklistItem("Bahn/Kugelmaterial in Ordnung");
         Association.AddChecklistItem("Protest");
-        HostClub = new Club("KSV Musterstadt", Association);
-        GuestClub = new Club("SV Beispielhausen", Association);
+        HostClub = new Club("KSV Musterstadt");
+        GuestClub = new Club("SV Beispielhausen");
         Season = Season.CreateSportsYear(2026);
-        League = new League("Landesklasse Männer", Season, LeagueCategory.Men, gameSystem, playersPerTeam);
+        League = new League("Landesklasse Männer", Season, Association, LeagueCategory.Men, gameSystem, playersPerTeam);
         HostTeam = new Team("KSV Musterstadt I", HostClub);
         GuestTeam = new Team("SV Beispielhausen II", GuestClub);
         HostPlayers = CreatePlayers(HostClub, "Heim", playersPerTeam + 1);

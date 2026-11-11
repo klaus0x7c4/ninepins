@@ -7,7 +7,7 @@
         mc:Ignorable="d"
         x:Class="NinePins.Desktop.Views.StartupErrorWindow"
         x:DataType="vm:StartupErrorViewModel"
-        Icon="/Assets/avalonia-logo.ico"
+        Icon="/Assets/ninepins.ico"
         Title="{i18n:Resx StartupErrorWindow.Title}"
         Width="520"
         SizeToContent="Height"
@@ -23,7 +23,7 @@
                    FontSize="20"
                    FontWeight="SemiBold"
                    TextWrapping="Wrap" />
-        <TextBlock Text="{i18n:Resx {Binding MessageKey}}"
+        <TextBlock Text="{i18n:Resx KeyBinding={Binding MessageKey}}"
                    TextWrapping="Wrap" />
         <SelectableTextBlock Text="{i18n:Resx StartupErrorWindow.LogHint, {Binding LogDirectory}}"
                              TextWrapping="Wrap" />

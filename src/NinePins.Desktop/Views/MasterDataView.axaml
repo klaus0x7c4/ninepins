@@ -1,0 +1,155 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.MasterDataView"
+             x:DataType="vm:MasterDataViewModel">
+
+    <!-- navigation rail | list | form (ADR-0016) -->
+    <Grid ColumnDefinitions="210,*">
+        <Border BorderBrush="{DynamicResource NpLineBrush}" BorderThickness="0,0,1,0">
+            <ListBox Classes="rail"
+                     ItemsSource="{Binding Categories}"
+                     SelectedItem="{Binding SelectedCategory}"
+                     SelectionMode="Single,AlwaysSelected"
+                     AutomationProperties.Name="{i18n:Resx MasterDataView.Title}">
+                <ListBox.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MasterDataCategoryItem">
+                        <StackPanel>
+                            <TextBlock Classes="groupLabel"
+                                       Text="{i18n:Resx KeyBinding={Binding Group}}"
+                                       IsVisible="{Binding StartsGroup}"
+                                       Margin="10,10,10,4" />
+                            <Border Classes="railItem">
+                                <TextBlock Text="{i18n:Resx KeyBinding={Binding Category}}" />
+                            </Border>
+                        </StackPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </Border>
+
+        <!-- list with search and "New" | form of the selected entry -->
+        <Grid Grid.Column="1" ColumnDefinitions="320,*">
+            <Border Classes="masterList" DataContext="{Binding CurrentCategory}">
+                <DockPanel x:DataType="vm:MasterDataCategoryViewModel">
+                    <StackPanel DockPanel.Dock="Top" Spacing="10" Margin="14,14,14,8">
+                        <TextBox Classes="search"
+                                 Text="{Binding SearchText}"
+                                 PlaceholderText="{i18n:Resx KeyBinding={Binding SearchPlaceholder}}"
+                                 AutomationProperties.Name="{i18n:Resx KeyBinding={Binding SearchPlaceholder}}">
+                            <TextBox.InnerLeftContent>
+                                <themes:LineIcon Data="{StaticResource Icon.Search}" Width="18" Height="18"
+                                                 Margin="10,0,0,0" Foreground="{DynamicResource NpMutedBrush}" />
+                            </TextBox.InnerLeftContent>
+                        </TextBox>
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="accent"
+                                    Command="{Binding NewCommand}"
+                                    Click="OnNewClick"
+                                    AutomationProperties.Name="{i18n:Resx MasterDataView.New}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <themes:LineIcon Data="{StaticResource Icon.Add}" Width="16" Height="16" StrokeThickness="2"
+                                                     Foreground="{DynamicResource NpAccentInkBrush}" />
+                                    <TextBlock Text="{i18n:Resx MasterDataView.New}" />
+                                </StackPanel>
+                            </Button>
+                            <TextBlock Classes="muted" VerticalAlignment="Center"
+                                       Text="{i18n:Resx KeyBinding={Binding ItemCountText}}" />
+                        </DockPanel>
+                        <!-- players, teams and clubs: archived entries are hidden unless shown (ADR-0015) -->
+                        <CheckBox IsChecked="{Binding ShowArchived}" IsVisible="{Binding CanArchive}">
+                            <TextBlock Text="{i18n:Resx MasterDataView.ShowArchived}" />
+                        </CheckBox>
+                    </StackPanel>
+                    <TextBlock DockPanel.Dock="Top" Classes="muted" Margin="16,8"
+                               Text="{i18n:Resx KeyBinding={Binding EmptyListHint}}"
+                               IsVisible="{Binding EmptyListHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <ListBox Classes="masterItems"
+                             ItemsSource="{Binding Items}"
+                             SelectedItem="{Binding SelectedItem}"
+                             AutomationProperties.Name="{i18n:Resx KeyBinding={Binding SearchPlaceholder}}">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate x:DataType="vm:MasterDataListItem">
+                                <StackPanel Spacing="2">
+                                    <StackPanel Orientation="Horizontal" Spacing="8">
+                                        <TextBlock Classes="itemTitle" Text="{Binding Title}" IsVisible="{Binding !IsNew}" />
+                                        <!-- the new entry in the form: titled live with the heading of the form -->
+                                        <TextBlock Classes="itemTitle" IsVisible="{Binding IsNew}"
+                                                   Text="{i18n:Resx KeyBinding={Binding $parent[ListBox].((vm:MasterDataCategoryViewModel)DataContext).NewEntryTitle, FallbackValue={x:Null}}}" />
+                                        <Border Classes="chip" IsVisible="{Binding IsNew}">
+                                            <TextBlock Text="{i18n:Resx MasterDataView.NewChip}" />
+                                        </Border>
+                                        <Border Classes="chip archived" IsVisible="{Binding IsArchived}">
+                                            <TextBlock Text="{i18n:Resx MasterDataView.Archived}" />
+                                        </Border>
+                                    </StackPanel>
+                                    <TextBlock Classes="itemSubtitle" Text="{Binding Subtitle}"
+                                               IsVisible="{Binding Subtitle, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <ScrollViewer Grid.Column="1">
+                <!-- Enter creates a new entry (fields that use Enter themselves keep it) -->
+                <ScrollViewer.KeyBindings>
+                    <KeyBinding Gesture="Enter" Command="{Binding CurrentCategory?.CreateCommand, TargetNullValue={x:Null}}" />
+                </ScrollViewer.KeyBindings>
+                <StackPanel Margin="26,22" MaxWidth="820" HorizontalAlignment="Left">
+                    <ContentControl x:Name="FormHost"
+                                    Content="{Binding CurrentCategory?.Form, TargetNullValue={x:Null}}"
+                                    IsVisible="{Binding CurrentCategory?.HasEntry, TargetNullValue=False}" />
+                    <TextBlock Classes="muted"
+                               Text="{i18n:Resx MasterDataView.NoEntries}"
+                               IsVisible="{Binding CurrentCategory?.IsEmpty, TargetNullValue=False}" />
+
+                    <!-- a new entry: create or discard; a stored one: archive or restore (players, teams, clubs), delete -->
+                    <Border Classes="section" Margin="0,24,0,0"
+                            IsVisible="{Binding CurrentCategory?.HasEntry, TargetNullValue=False}">
+                        <StackPanel Orientation="Horizontal" Spacing="10">
+                            <Button Classes="accent"
+                                    Command="{Binding CurrentCategory?.CreateCommand, TargetNullValue={x:Null}}"
+                                    IsVisible="{Binding CurrentCategory?.IsNew, TargetNullValue=False}">
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <themes:LineIcon Data="{StaticResource Icon.Add}" Width="16" Height="16" StrokeThickness="2"
+                                                     Foreground="{DynamicResource NpAccentInkBrush}" />
+                                    <TextBlock Text="{i18n:Resx MasterDataView.Create}" />
+                                </StackPanel>
+                            </Button>
+                            <Button Command="{Binding CurrentCategory?.ArchiveCommand, TargetNullValue={x:Null}}">
+                                <Button.IsVisible>
+                                    <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                        <Binding Path="CurrentCategory?.CanArchive" TargetNullValue="False" />
+                                        <Binding Path="!CurrentCategory?.IsNew" TargetNullValue="False" />
+                                    </MultiBinding>
+                                </Button.IsVisible>
+                                <Panel>
+                                    <TextBlock Text="{i18n:Resx MasterDataView.Archive}"
+                                               IsVisible="{Binding !CurrentCategory?.IsEditingArchived, TargetNullValue=True}" />
+                                    <TextBlock Text="{i18n:Resx MasterDataView.Restore}"
+                                               IsVisible="{Binding CurrentCategory?.IsEditingArchived, TargetNullValue=False}" />
+                                </Panel>
+                            </Button>
+                            <Button Classes="destructive" HorizontalAlignment="Left"
+                                    Command="{Binding CurrentCategory?.DeleteCommand, TargetNullValue={x:Null}}">
+                                <Panel>
+                                    <TextBlock Text="{i18n:Resx MasterDataView.Delete}"
+                                               IsVisible="{Binding !CurrentCategory?.IsNew, TargetNullValue=True}" />
+                                    <TextBlock Text="{i18n:Resx MasterDataView.Discard}"
+                                               IsVisible="{Binding CurrentCategory?.IsNew, TargetNullValue=False}" />
+                                </Panel>
+                            </Button>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,72 @@
+<!--
+  Colors of the app (ADR-0016, docs/design/m4-mockup.html): cool neutral greys with a petrol accent.
+  Views use only these brushes (DynamicResource), so light and dark theme switch together.
+-->
+<ResourceDictionary xmlns="https://github.com/avaloniaui"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+  <ResourceDictionary.ThemeDictionaries>
+    <ResourceDictionary x:Key="Light">
+      <!-- window background -->
+      <SolidColorBrush x:Key="NpPageBrush" Color="#F5F7F9" />
+      <!-- lists, forms, tiles -->
+      <SolidColorBrush x:Key="NpSurfaceBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpInkBrush" Color="#16212A" />
+      <SolidColorBrush x:Key="NpMutedBrush" Color="#5A6873" />
+      <SolidColorBrush x:Key="NpLineBrush" Color="#D3DBE2" />
+      <SolidColorBrush x:Key="NpAccentBrush" Color="#0B6873" />
+      <!-- text on the accent color -->
+      <SolidColorBrush x:Key="NpAccentInkBrush" Color="#FFFFFF" />
+      <!-- accent button while hovered or pressed; NpAccentInkBrush on it about 9:1 (the Fluent default
+           lightens the accent, white text then has only about 2.9:1) -->
+      <SolidColorBrush x:Key="NpAccentHoverBrush" Color="#07505A" />
+      <!-- selection, focus ring, icon background -->
+      <SolidColorBrush x:Key="NpAccentSoftBrush" Color="#DCEDEF" />
+      <!-- background of selected text; the text keeps NpInkBrush (contrast about 11:1) -->
+      <SolidColorBrush x:Key="NpTextSelectionBrush" Color="#B8DDE2" />
+      <SolidColorBrush x:Key="NpWarningBrush" Color="#9A5B00" />
+      <SolidColorBrush x:Key="NpWarningSoftBrush" Color="#FCEFD9" />
+      <SolidColorBrush x:Key="NpDangerBrush" Color="#B3261E" />
+      <SolidColorBrush x:Key="NpDangerSoftBrush" Color="#FBE3E1" />
+      <SolidColorBrush x:Key="NpOkBrush" Color="#25724A" />
+      <!-- dims the page behind a message box -->
+      <SolidColorBrush x:Key="NpScrimBrush" Color="#7310161C" />
+      <!-- Fluent: examples in empty text fields ("e.g. TKV"); its light grey has only about 2.7:1, the
+           muted color 5.7:1 -->
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5A6873" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5A6873" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5A6873" />
+    </ResourceDictionary>
+    <ResourceDictionary x:Key="Dark">
+      <SolidColorBrush x:Key="NpPageBrush" Color="#131A1F" />
+      <SolidColorBrush x:Key="NpSurfaceBrush" Color="#1A242B" />
+      <SolidColorBrush x:Key="NpInkBrush" Color="#E5ECF1" />
+      <SolidColorBrush x:Key="NpMutedBrush" Color="#98A7B2" />
+      <SolidColorBrush x:Key="NpLineBrush" Color="#2B3842" />
+      <SolidColorBrush x:Key="NpAccentBrush" Color="#55B9C3" />
+      <SolidColorBrush x:Key="NpAccentInkBrush" Color="#06282C" />
+      <!-- NpAccentInkBrush on it about 9:1 -->
+      <SolidColorBrush x:Key="NpAccentHoverBrush" Color="#7FD0D8" />
+      <SolidColorBrush x:Key="NpAccentSoftBrush" Color="#16363B" />
+      <!-- contrast to NpInkBrush about 6.5:1 -->
+      <SolidColorBrush x:Key="NpTextSelectionBrush" Color="#245A61" />
+      <SolidColorBrush x:Key="NpWarningBrush" Color="#E7AE55" />
+      <SolidColorBrush x:Key="NpWarningSoftBrush" Color="#3A2C14" />
+      <SolidColorBrush x:Key="NpDangerBrush" Color="#F08A80" />
+      <SolidColorBrush x:Key="NpDangerSoftBrush" Color="#3C1E1C" />
+      <SolidColorBrush x:Key="NpOkBrush" Color="#6CC795" />
+      <SolidColorBrush x:Key="NpScrimBrush" Color="#99000000" />
+      <!-- contrast about 6.4:1 on the surface -->
+      <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#98A7B2" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#98A7B2" />
+      <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#98A7B2" />
+    </ResourceDictionary>
+  </ResourceDictionary.ThemeDictionaries>
+
+  <!-- Fluent draws placeholders ("e.g. TKV") with half opacity, which halves the contrast of
+       TextControlPlaceholderForeground above; full opacity keeps the measured ratios -->
+  <x:Double x:Key="TextControlPlaceholderOpacity">1</x:Double>
+
+  <FontFamily x:Key="NpDisplayFont">fonts:NinePins#Barlow Semi Condensed</FontFamily>
+  <!-- technical texts (error details); a monospace font of the operating system -->
+  <FontFamily x:Key="NpMonoFont">Cascadia Mono, Consolas, DejaVu Sans Mono, monospace</FontFamily>
+</ResourceDictionary>

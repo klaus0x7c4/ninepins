@@ -1,6 +1,7 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using NinePins.Desktop.I18n;
+using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using NinePins.NHib;
 using Serilog;
@@ -26,8 +27,51 @@ internal static class ServiceCollectionExtensions
 
         services.AddNinePinsPersistence(paths.DatabaseFile);
 
-        services.AddTransient<MainViewModel>();
+        services.AddSingleton(AppVersion.FromAssembly(typeof(App).Assembly));
+        services.AddSingleton<SupportInfo>();
 
+        services.AddSingleton<IClipboardService, AvaloniaClipboardService>();
+        services.AddSingleton<ILauncherService, AvaloniaLauncherService>();
+        services.AddSingleton<ImageImporter>();
+        services.AddSingleton<DialogService>();
+        services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
+        services.AddSingleton<UnexpectedErrorHandler>();
+
+        services.AddSingleton<NavigationService>();
+        services.AddTransient<MainViewModel>();
+        services.AddPage<StartViewModel>();
+        services.AddPage<MasterDataViewModel>();
+        services.AddPage<SettingsViewModel>();
+        services.AddPage<AboutViewModel>();
+        services.AddPage<SetupViewModel>();
+
+        // categories of the master data page, created anew when the category is selected
+        services.AddTransient<AssociationsViewModel>();
+        services.AddSingleton<Func<AssociationsViewModel>>(sp => sp.GetRequiredService<AssociationsViewModel>);
+        services.AddTransient<AgeGroupsViewModel>();
+        services.AddSingleton<Func<AgeGroupsViewModel>>(sp => sp.GetRequiredService<AgeGroupsViewModel>);
+        services.AddTransient<PlayersViewModel>();
+        services.AddSingleton<Func<PlayersViewModel>>(sp => sp.GetRequiredService<PlayersViewModel>);
+        services.AddTransient<TeamsViewModel>();
+        services.AddSingleton<Func<TeamsViewModel>>(sp => sp.GetRequiredService<TeamsViewModel>);
+        services.AddTransient<ClubsViewModel>();
+        services.AddSingleton<Func<ClubsViewModel>>(sp => sp.GetRequiredService<ClubsViewModel>);
+        services.AddTransient<LeaguesViewModel>();
+        services.AddSingleton<Func<LeaguesViewModel>>(sp => sp.GetRequiredService<LeaguesViewModel>);
+        services.AddTransient<SeasonsViewModel>();
+        services.AddSingleton<Func<SeasonsViewModel>>(sp => sp.GetRequiredService<SeasonsViewModel>);
+
+        return services;
+    }
+
+    /// <summary>
+    /// registers a page and a factory for it, so other pages can create it when they navigate to it
+    /// </summary>
+    private static IServiceCollection AddPage<TPage>(this IServiceCollection services)
+        where TPage : PageViewModel
+    {
+        services.AddTransient<TPage>();
+        services.AddSingleton<Func<TPage>>(sp => sp.GetRequiredService<TPage>);
         return services;
     }
 }

@@ -20,38 +20,44 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 
 ### Club
 - Clubs are master data (Q43): the central PC at the alley is shared by teams of several clubs.
-- Name, **association** (e.g. TKV), optional **logo** (Q45). Storage: see "Images" below.
+- Name, optional **logo** (Q45). Storage: see "Images" below.
+- No association: a club's teams play in leagues of different associations (e.g. first team in the
+  2. Bundesliga of the DKBC, second team in a Landesklasse of the TKV, third team in a Kreisliga of a
+  district association), so the association belongs to the league (Q82).
 - No club number for now: it does not appear on the match report and it is unclear whether it is
   uniform across associations (Q45).
 - Used to group/filter teams and players by club and to offer stand-in players from other teams
   of the same club.
 
 ### Association
-- State association a club belongs to, e.g. TKV (Thüringer Kegelverband).
+- Association running leagues and cups, e.g. DKBC, TKV (Thüringer Kegelverband) or a district
+  association (*Kreisverband*). Associations form a hierarchy in reality (district → state → DKBC); the
+  app treats them as independent for now (Q82).
 - Name (e.g. "Thüringer Kegelverband") and optional abbreviation for the report header (e.g. "TKV").
 - **Checklist template** for the match reports (ordered yes/no items, Q60); a new report copies the
-  template of the host club's association. The UI fills a new association with the default items
+  template of the league's association. The UI fills a new association with the default items
   (M4).
 
 ### Images (club logo, player photo)
 - Stored **in the database** (backed up together with all other data, Q46).
 - Large images are **downscaled on import** to a reasonable size – only moderately, so they still
-  look sharp on large displays (projector, lane result display). The exact maximum size is set
-  during implementation (import, M4).
+  look sharp on large displays (projector, lane result display). Longer edge at most 1024 px, logos as PNG,
+  photos as JPEG (ADR-0017).
 - An image is an entity of its own (PNG or JPEG), so lists of clubs/players load without the image
   content; a changed image is replaced by a new one.
 
 ### Team
 - Name
 - Belongs to a **club**.
-- **Registration per season:** a team is registered for a season (in a league); the registration
-  holds the players with their **playing rights** for that season.
+- **Registration per league:** a team is registered in a league of a season; the registration
+  holds the players with their **playing rights** for that league. A team may be registered in
+  several leagues of a season, e.g. a cup team in the TKV cup and the DKBC cup (Q82).
 - Exception: **guest playing permit** (*Gastspielgenehmigung*) – a player of club A may play in a
   higher-class team of club B (often youth players). Such a player appears in the registration of
   the team in club B, flagged as guest player.
 - Stand-in players from other teams of the same club are *not* part of the registration; they are
   selected per match (`[E]`/`[OE]`, see [game-systems.md](game-systems.md#substitutions-and-stand-in-players)).
-- A team does not change its club. One registration per team and season (`Team.Register`); a
+- A team does not change its club. One registration per team and league (`Team.Register`); a
   player may have playing rights in several teams of a season (e.g. own youth team + guest player).
 - The guest flag is determined when the playing right is granted (player's club ≠ team's club) and
   stays unchanged if the player changes clubs later.
@@ -64,7 +70,16 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 
 ### League
 - Name, assigned to a season (e.g. "3. Landesklasse Männer – 120 Wurf, Staffel II")
-- Game system and number of players per team (4/6) – both preset per league in the Excel tool
+- **Cups and friendly matches are leagues as well** (e.g. "TKV-Pokal", "DKBC-Pokal",
+  "Freundschaftsspiel"), so every match report has a league (Q82).
+- **Association** running the league (required, Q82): its name is printed in the report header, its
+  checklist template is copied into the report.
+- **All club players eligible** (Q82): set for cups and friendly matches, where every player of the
+  team's club may play without a playing right; players of other clubs still need one.
+- The first-time setup creates the current season and the league "Freundschaftsspiel" (mixed,
+  120 throws, 6 players, all club players eligible) of the first association (Q82).
+- Game system and number of players per team (4/6) – both preset per league in the Excel tool; they
+  are the defaults of the league's reports, a report may differ (e.g. a friendly with 4 players)
 - **Category** as in the Excel tool (Q47): senior women, senior men, women, men, youth female,
   youth male, mixed. Not an age group, because age groups are gender-specific and mixed leagues exist.
 - Allowed players per team: 120 throws 4 or 6, 100 throws 4 or 6, 200 throws 6.
@@ -146,9 +161,10 @@ former U18).
 ## Transactional data
 
 ### Match (match report)
-- League (optional: cup, club or international matches may have none, Q54), match number, match
+- League (required; cups and friendly matches are leagues as well, Q82), match number, match
   day, match type (league/cup/international/club match)
-- Game system and players per team: stored on the report, defaulted from the league (Q54); fixed
+- Game system and players per team: stored on the report, defaulted from the league, may differ
+  from it (Q54, Q82); fixed
   when the report is created, as line-up and lane results depend on them
 - Host team, guest team (tournaments with more teams: later)
 - Date, start time, end time, town, venue
@@ -158,15 +174,17 @@ former U18).
   for the substitution rules (Q58).
   - A player appears only **once per match** (line-up and substitutes) – hard error (Q59).
   - A **playing right is not required**; a missing one is only a warning (may be submitted later,
-    or the league manager decides, Q59).
+    or the league manager decides, Q59). The playing rights of the team's registration in the
+    report's league count; if the league makes all club players eligible, only players of other
+    clubs than the team's are checked (Q82).
 - Master data are referenced; the printed values (name, pass number, birth month/year, age group,
   team name, league name, association) are **copied into the report**, so later master data changes do
   not alter it (Q53). The age group is determined by the app from the age groups valid in the season
-  of the league (without league: the sports year of the match date). While the report is in
+  of the league. While the report is in
   progress, the copies can be refreshed (`RefreshMasterData`), e.g. after correcting a typo in a
-  player's name or after changing the date or league. A league must have the report's game system
-  and players per team. Replacing the host team by a team of another association copies that
-  association's name and checklist.
+  player's name or after changing the league. Replacing the league by a league of another association copies that
+  association's name and checklist (Q82); so does refreshing after the league itself was moved to another
+  association in the master data (the report references the association of its checklist).
 - Venue data (defaults from the installation's venue, overridable)
 - Results per position and lane: full pins, total pins, misses (clearing pins calculated)
   - A lane result may be missing while the report is in progress; once entered, all three values

@@ -1,6 +1,8 @@
 using System.Data.SQLite;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
+using FluentMigrator;
 using FluentMigrator.Runner;
 using FluentNHibernate.Cfg;
 using Microsoft.Extensions.DependencyInjection;
@@ -62,6 +64,15 @@ public sealed class Database : IDisposable
     /// disposed
     /// </summary>
     public static Database CreateInMemory(ILoggerFactory loggerFactory) => new(InMemoryDataSource, loggerFactory);
+
+    /// <summary>
+    /// version of the newest migration of this app, i.e. the schema version of a database after
+    /// <see cref="Migrate"/> (shown in the support information, ADR-0018)
+    /// </summary>
+    public static long LatestSchemaVersion { get; } = typeof(CreateMasterData).Assembly.GetTypes()
+        .Select(type => type.GetCustomAttribute<MigrationAttribute>())
+        .OfType<MigrationAttribute>()
+        .Max(migration => migration.Version);
 
     public string DataSource { get; }
 

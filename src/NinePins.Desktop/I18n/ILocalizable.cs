@@ -64,6 +64,29 @@ public class NotLocalized : ILocalizable
 }
 
 /// <summary>
+/// several localized texts in one line, separated by <c>separator</c> (e.g. " · ")
+/// </summary>
+public class LocalizedJoin : ILocalizable
+{
+    private readonly string _separator;
+    private readonly IReadOnlyList<ILocalizable> _parts;
+
+    public LocalizedJoin(string separator, IEnumerable<ILocalizable> parts)
+    {
+        ArgumentNullException.ThrowIfNull(separator);
+        ArgumentNullException.ThrowIfNull(parts);
+
+        _separator = separator;
+        _parts = [.. parts];
+    }
+
+    public string? Get(ILocalizer loc)
+    {
+        return string.Join(_separator, _parts.Select(part => part.Get(loc)));
+    }
+}
+
+/// <summary>
 /// several localized texts, one per line, each optionally starting with <c>linePrefix</c> (e.g. a bullet)
 /// </summary>
 public class LocalizedLines : ILocalizable

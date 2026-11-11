@@ -17,20 +17,36 @@ public class TeamRegistrationTests
         Assert.Same(league, registration.League);
         Assert.Same(league.Season, registration.Season);
         Assert.Equal([registration], team.Registrations);
-        Assert.Same(registration, team.GetRegistration(league.Season));
+        Assert.Same(registration, team.GetRegistration(league));
     }
 
     [Fact]
-    public void Register_SecondLeagueInSameSeason_ThrowsTeamAlreadyRegisteredInSeason()
+    public void Register_SameLeagueAgain_ThrowsTeamAlreadyRegisteredInLeague()
     {
         var team = TestData.Team();
-        var season = TestData.Season();
-        team.Register(TestData.League(season));
+        var league = TestData.League();
+        team.Register(league);
 
-        var exception = Assert.Throws<DomainValidationException>(() => team.Register(TestData.League(season)));
+        var exception = Assert.Throws<DomainValidationException>(() => team.Register(league));
 
-        Assert.Equal(ValidationError.TeamAlreadyRegisteredInSeason, exception.Error);
+        Assert.Equal(ValidationError.TeamAlreadyRegisteredInLeague, exception.Error);
         Assert.Single(team.Registrations);
+    }
+
+    [Fact]
+    public void Register_SecondLeagueInSameSeason_RegisteredInBoth()
+    {
+        // e.g. a cup team in the cups of two associations (Q82)
+        var team = TestData.Team();
+        var season = TestData.Season();
+        var first = TestData.League(season);
+        var second = TestData.League(season);
+
+        team.Register(first);
+        team.Register(second);
+
+        Assert.Equal([first, second], team.Registrations.Select(r => r.League));
+        Assert.Same(second, team.GetRegistration(second)!.League);
     }
 
     [Fact]
@@ -49,11 +65,11 @@ public class TeamRegistrationTests
     {
         var team = TestData.Team();
 
-        Assert.Null(team.GetRegistration(TestData.Season()));
+        Assert.Null(team.GetRegistration(TestData.League()));
     }
 
     [Fact]
-    public void RemoveRegistration_Registered_RemovedAndSeasonFreeAgain()
+    public void RemoveRegistration_Registered_RemovedAndLeagueFreeAgain()
     {
         var team = TestData.Team();
         var league = TestData.League();

@@ -73,12 +73,6 @@ public class MasterDataValidationTests
     }
 
     [Fact]
-    public void ClubConstructor_NoAssociation_ThrowsArgumentNull()
-    {
-        Assert.Throws<ArgumentNullException>(() => new Club("KSV Musterstadt", null!));
-    }
-
-    [Fact]
     public void ClubLogo_SetImage_Stored()
     {
         var club = TestData.Club();
