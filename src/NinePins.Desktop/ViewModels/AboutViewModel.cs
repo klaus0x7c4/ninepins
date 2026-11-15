@@ -47,6 +47,7 @@ public sealed partial class AboutViewModel : PageViewModel
         _navigation = navigation;
         _log = log;
 
+        DataDirectorySource = paths.Source;
         DataDirectory = paths.DataDirectory;
         LogDirectory = paths.LogDirectory;
         Components = [.. EmbeddedLicenses.Components.Select(component => new ThirdPartyComponentItem(component))];
@@ -85,6 +86,11 @@ public sealed partial class AboutViewModel : PageViewModel
     public static string Languages => SupportInfo.Languages;
 
     public static string SchemaVersion => SupportInfo.SchemaVersion.ToString(CultureInfo.InvariantCulture);
+
+    /// <summary>
+    /// standard or portable mode with its reason (ADR-0019)
+    /// </summary>
+    public DataDirectorySource DataDirectorySource { get; }
 
     /// <summary>
     /// folder of the database and the backups

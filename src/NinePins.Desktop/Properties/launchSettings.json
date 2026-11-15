@@ -1,0 +1,11 @@
+{
+  "$schema": "https://json.schemastore.org/launchsettings.json",
+  "profiles": {
+    "NinePins.Desktop": {
+      "commandName": "Project",
+      "environmentVariables": {
+        "NINEPINS_DATA_DIR": "../../../data"
+      }
+    }
+  }
+}

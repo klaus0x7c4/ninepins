@@ -29,7 +29,7 @@ public partial class App : Application
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
         {
             _services = new ServiceCollection()
-                .AddNinePinsDesktop(AppPaths.Default)
+                .AddNinePinsDesktop(AppPaths.Current)
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             desktop.Exit += (_, _) => _services.Dispose();
 
@@ -37,11 +37,11 @@ public partial class App : Application
             InitializeLocalization(_services.GetRequiredService<ILocalizer>());
 
             NHibernateLogging.UseLoggerFactory(_services.GetRequiredService<ILoggerFactory>());
-            desktop.MainWindow = TryMigrateDatabase(_services) is { } errorMessageKey
+            desktop.MainWindow = (TryCreateDirectories(_services) ?? TryMigrateDatabase(_services)) is { } errorMessageKey
                 ? new StartupErrorWindow
                 {
                     DataContext = new StartupErrorViewModel(
-                        errorMessageKey, _services.GetRequiredService<AppPaths>().LogDirectory, () => desktop.Shutdown(1)),
+                        errorMessageKey, _services.GetRequiredService<AppPaths>(), () => desktop.Shutdown(1)),
                 }
                 : CreateMainWindow(_services);
         }
@@ -72,6 +72,27 @@ public partial class App : Application
         // raised on the finalizer thread and already logged by Program; the message needs the UI thread
         TaskScheduler.UnobservedTaskException += (_, e) =>
             Dispatcher.UIThread.Post(() => _ = handler.ShowAsync(e.Exception));
+    }
+
+    /// <summary>
+    /// creates the folders of the database and the log files; without them the app does not start (ADR-0019)
+    /// </summary>
+    /// <returns>null if the folders can be used, otherwise the resource key of the error message</returns>
+    private static string? TryCreateDirectories(IServiceProvider services)
+    {
+        var paths = services.GetRequiredService<AppPaths>();
+        try
+        {
+            paths.CreateDirectories();
+            return null;
+        }
+        catch (Exception ex)
+        {
+            // usually there is no log file either; the message names the folder
+            services.GetRequiredService<ILogger<App>>().LogCritical(
+                ex, "Cannot create or write to the data directory {DataDirectory}", paths.DataDirectory);
+            return StartupErrorViewModel.DataDirectoryFailedKey;
+        }
     }
 
     /// <summary>

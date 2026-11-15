@@ -171,6 +171,15 @@
   <data name="StartupErrorWindow.UnknownSchemaVersion" xml:space="preserve">
     <value>The database has already been updated by a newer version of NinePins. Please install the newest version of NinePins again.</value>
   </data>
+  <data name="StartupErrorWindow.DataDirectoryFailed" xml:space="preserve">
+    <value>The data folder {0} could not be created or is write-protected. NinePins stores its database and log files there. Please contact the person who looks after this PC.</value>
+  </data>
+  <data name="StartupErrorWindow.PortableHint.PortableFile" xml:space="preserve">
+    <value>NinePins uses this folder because the file portable.txt is next to the program (portable mode).</value>
+  </data>
+  <data name="StartupErrorWindow.PortableHint.EnvironmentVariable" xml:space="preserve">
+    <value>NinePins uses this folder because the environment variable NINEPINS_DATA_DIR is set (portable mode).</value>
+  </data>
   <data name="StartupErrorWindow.LogHint" xml:space="preserve">
     <value>Details can be found in the log files in {0}.</value>
   </data>
@@ -443,6 +452,18 @@
   </data>
   <data name="AboutView.SchemaVersion" xml:space="preserve">
     <value>Database schema</value>
+  </data>
+  <data name="AboutView.DataStorage" xml:space="preserve">
+    <value>Data storage</value>
+  </data>
+  <data name="DataDirectorySource.Default" xml:space="preserve">
+    <value>Standard (user profile)</value>
+  </data>
+  <data name="DataDirectorySource.PortableFile" xml:space="preserve">
+    <value>Portable (portable.txt next to the program)</value>
+  </data>
+  <data name="DataDirectorySource.EnvironmentVariable" xml:space="preserve">
+    <value>Portable (environment variable NINEPINS_DATA_DIR)</value>
   </data>
   <data name="AboutView.DataDirectory" xml:space="preserve">
     <value>Data folder</value>

@@ -65,6 +65,7 @@ public class AboutViewModelTests
     {
         var page = TestPages.CreateAbout(_navigation);
 
+        Assert.Equal(TestPages.Paths.Source, page.DataDirectorySource);
         Assert.Equal(TestPages.Paths.DataDirectory, page.DataDirectory);
         Assert.Equal(TestPages.Paths.LogDirectory, page.LogDirectory);
     }
@@ -86,7 +87,7 @@ public class AboutViewModelTests
 
         await page.CopySupportInfoCommand.ExecuteAsync(null);
 
-        Assert.Equal(new SupportInfo(TestPages.Version).GetText(), clipboard.Text);
+        Assert.Equal(new SupportInfo(TestPages.Version, TestPages.Paths).GetText(), clipboard.Text);
         Assert.True(page.SupportInfoCopied);
         Assert.Equal("AboutView.Copied", page.CopySupportInfoButtonText.Get(_localizer));
     }

@@ -23,9 +23,13 @@
                    FontSize="20"
                    FontWeight="SemiBold"
                    TextWrapping="Wrap" />
-        <TextBlock Text="{i18n:Resx KeyBinding={Binding MessageKey}}"
+        <SelectableTextBlock Text="{i18n:Resx KeyBinding={Binding Message}}"
+                             TextWrapping="Wrap" />
+        <TextBlock Text="{i18n:Resx KeyBinding={Binding PortableHint}}"
+                   IsVisible="{Binding PortableHint, Converter={x:Static ObjectConverters.IsNotNull}}"
                    TextWrapping="Wrap" />
         <SelectableTextBlock Text="{i18n:Resx StartupErrorWindow.LogHint, {Binding LogDirectory}}"
+                             IsVisible="{Binding HasLogFiles}"
                              TextWrapping="Wrap" />
         <Button Content="{i18n:Resx Common.Close}"
                 Command="{Binding CloseCommand}"

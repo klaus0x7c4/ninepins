@@ -15,7 +15,7 @@ public class UnexpectedErrorHandlerTests
     public UnexpectedErrorHandlerTests()
     {
         var time = new FixedTimeProvider(new DateTimeOffset(2026, 11, 5, 14, 32, 10, TimeSpan.FromHours(1)));
-        _handler = new UnexpectedErrorHandler(_dialogs, Version, new SupportInfo(Version), time, NullLogger<UnexpectedErrorHandler>.Instance);
+        _handler = new UnexpectedErrorHandler(_dialogs, Version, new SupportInfo(Version, TestPages.Paths), time, NullLogger<UnexpectedErrorHandler>.Instance);
     }
 
     [Fact]

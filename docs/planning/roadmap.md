@@ -155,8 +155,12 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
   `SerilogSetup`, together with the application settings file)
 - ☑ Show unexpected UI exceptions to the user as a localized message: done for database errors on
   startup (`StartupErrorWindow`); the global handler (`UnexpectedErrorHandler`) for later exceptions (Q75)
-- ☐ Application settings file (user preferences, not domain data) in
-  `<LocalApplicationData>/NinePins/`, readable before the database is opened; missing or invalid
+- ☑ Portable mode (ADR-0019, requested on the side, Q83): data folder next to the executable if a
+  `portable.txt` is there, or the folder of the environment variable `NINEPINS_DATA_DIR`; reason
+  logged at start and shown on the about page; no start if the data folder cannot be created;
+  development uses `build/data/` via `launchSettings.json`
+- ☐ Application settings file (user preferences, not domain data) in the data folder
+  (`<LocalApplicationData>/NinePins/` or the portable folder, ADR-0019), readable before the database is opened; missing or invalid
   file → defaults. Format/library to be decided (ADR).
 - ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
   for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL

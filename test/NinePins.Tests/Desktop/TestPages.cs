@@ -58,7 +58,7 @@ internal static class TestPages
         AppVersion? version = null)
     {
         return new AboutViewModel(
-            new SupportInfo(version ?? Version),
+            new SupportInfo(version ?? Version, Paths),
             Paths,
             clipboard ?? new FakeClipboard(),
             launcher ?? new FakeLauncher(),

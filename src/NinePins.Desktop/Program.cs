@@ -13,7 +13,8 @@ internal sealed class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        Log.Logger = SerilogSetup.CreateLogger(AppPaths.Default.LogDirectory);
+        var paths = AppPaths.Current;
+        Log.Logger = SerilogSetup.CreateLogger(paths.LogDirectory);
         AppDomain.CurrentDomain.UnhandledException += (_, e) =>
             Log.Fatal(e.ExceptionObject as Exception, "Unhandled exception (terminating: {IsTerminating})", e.IsTerminating);
         TaskScheduler.UnobservedTaskException += (_, e) =>
@@ -25,6 +26,7 @@ internal sealed class Program
         try
         {
             Log.Information("NinePins {Version} starting", typeof(Program).Assembly.GetName().Version);
+            LogDataDirectory(paths);
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
         catch (Exception ex)
@@ -36,6 +38,31 @@ internal sealed class Program
         {
             Log.Information("NinePins stopped");
             Log.CloseAndFlush();
+        }
+    }
+
+    /// <summary>
+    /// where the data is stored and why (portable mode, ADR-0019)
+    /// </summary>
+    private static void LogDataDirectory(AppPaths paths)
+    {
+        switch (paths.Source)
+        {
+            case DataDirectorySource.EnvironmentVariable:
+                Log.Information(
+                    "Portable mode is on, because the environment variable {Variable} is set; data directory: {DataDirectory}",
+                    AppPaths.DataDirectoryVariable,
+                    paths.DataDirectory);
+                break;
+            case DataDirectorySource.PortableFile:
+                Log.Information(
+                    "Portable mode is on, because the file {PortableFile} is next to the executable; data directory: {DataDirectory}",
+                    AppPaths.PortableFileName,
+                    paths.DataDirectory);
+                break;
+            default:
+                Log.Information("Portable mode is off; data directory: {DataDirectory}", paths.DataDirectory);
+                break;
         }
     }
 

@@ -60,6 +60,9 @@ dotnet test NinePins.slnx
 dotnet run --project src/NinePins.Desktop
 ```
 
+- `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`
+  (`Properties/launchSettings.json` sets `NINEPINS_DATA_DIR`), so development does not touch the
+  real database in `<LocalApplicationData>/NinePins/`.
 - Target framework: `net10.0`, `Nullable` and `ImplicitUsings` enabled (root `Directory.Build.props`).
 - **Central package management:** package versions live only in `Directory.Packages.props`;
   `<PackageReference>` elements in `.csproj` files must not carry a `Version`.
@@ -70,7 +73,8 @@ dotnet run --project src/NinePins.Desktop
 - .NET 10, C#
 - UI: Avalonia UI 12 (Fluent theme), MVVM with CommunityToolkit.Mvvm
 - Persistence: NHibernate 5 + FluentNHibernate auto mapping with conventions, SQLite only
-  (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004); the NHibernate
+  (single PC), database in `<LocalApplicationData>/NinePins/` (ADR-0004), in portable mode in
+  another data folder (see below); the NHibernate
   `ISession` is the repository – no additional repository abstraction (ADR-0013)
 - Migrations: FluentMigrator in `NinePins.NHib/Migrations`, run on app start (ADR-0006); every
   schema change is a new migration numbered with its creation time `yyyyMMddHHmm`, released
@@ -81,6 +85,10 @@ dotnet run --project src/NinePins.Desktop
 - Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)
 - Logging: Serilog behind `Microsoft.Extensions.Logging`, size-based rolling files in
   `<LocalApplicationData>/NinePins/logs/` (ADR-0005)
+- Data folder / portable mode (ADR-0019): `AppPaths` is the only place that knows the folders.
+  `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` next to
+  the executable (data in `NinePinsData` next to it), which wins over the per-user folder; the app
+  does not start if the data folder cannot be created (no fallback)
 - Tests: xUnit
 
 ## Domain essentials

@@ -129,6 +129,9 @@ public class DesktopTextsTests
     [InlineData("LicenseView.Title")]
     [InlineData("ThirdPartyComponentKind.Library")]
     [InlineData("ThirdPartyComponentKind.Font")]
+    [InlineData("DataDirectorySource.Default")]
+    [InlineData("DataDirectorySource.PortableFile")]
+    [InlineData("DataDirectorySource.EnvironmentVariable")]
     public void ResourceSet_KeyUsedInCode_HasTextInAllLanguages(string key)
     {
         foreach (var culture in new[] { "", "de" })

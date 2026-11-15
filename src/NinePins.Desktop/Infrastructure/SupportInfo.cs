@@ -7,18 +7,25 @@ namespace NinePins.Desktop.Infrastructure;
 
 /// <summary>
 /// technical information that helps with error reports (ADR-0018): version, runtime, operating system,
-/// languages, database schema; written in English, because it is read by the developer, and without
+/// languages, database schema, data storage mode; written in English, because it is read by the developer, and without
 /// personal data (hence without the folders, which contain the user name)
 /// </summary>
 public sealed class SupportInfo
 {
-    public SupportInfo(AppVersion version)
+    public SupportInfo(AppVersion version, AppPaths paths)
     {
         ArgumentNullException.ThrowIfNull(version);
+        ArgumentNullException.ThrowIfNull(paths);
         Version = version;
+        DataDirectorySource = paths.Source;
     }
 
     public AppVersion Version { get; }
+
+    /// <summary>
+    /// standard or portable mode with its reason (ADR-0019); the folder itself is not part of the text
+    /// </summary>
+    public DataDirectorySource DataDirectorySource { get; }
 
     /// <summary>
     /// e.g. ".NET 10.0.3"
@@ -55,7 +62,15 @@ public sealed class SupportInfo
             .AppendLine(CultureInfo.InvariantCulture, $"Runtime: {Runtime}")
             .AppendLine(CultureInfo.InvariantCulture, $"Operating system: {OperatingSystem}")
             .AppendLine(CultureInfo.InvariantCulture, $"UI language / regional format: {Languages}")
-            .Append(CultureInfo.InvariantCulture, $"Database schema: {SchemaVersion}")
+            .AppendLine(CultureInfo.InvariantCulture, $"Database schema: {SchemaVersion}")
+            .Append(CultureInfo.InvariantCulture, $"Data storage: {DataStorage}")
             .ToString();
     }
+
+    private string DataStorage => DataDirectorySource switch
+    {
+        DataDirectorySource.PortableFile => $"portable ({AppPaths.PortableFileName})",
+        DataDirectorySource.EnvironmentVariable => $"portable ({AppPaths.DataDirectoryVariable})",
+        _ => "default",
+    };
 }

@@ -171,6 +171,15 @@
   <data name="StartupErrorWindow.UnknownSchemaVersion" xml:space="preserve">
     <value>Die Datenbank wurde bereits von einer neueren Version von NinePins aktualisiert. Bitte die neueste Version von NinePins wieder installieren.</value>
   </data>
+  <data name="StartupErrorWindow.DataDirectoryFailed" xml:space="preserve">
+    <value>Der Datenordner {0} konnte nicht angelegt werden oder ist schreibgeschützt. NinePins speichert dort die Datenbank und die Protokolldateien. Bitte an die Person wenden, die diesen PC betreut.</value>
+  </data>
+  <data name="StartupErrorWindow.PortableHint.PortableFile" xml:space="preserve">
+    <value>NinePins verwendet diesen Ordner, weil die Datei portable.txt neben dem Programm liegt (portabler Modus).</value>
+  </data>
+  <data name="StartupErrorWindow.PortableHint.EnvironmentVariable" xml:space="preserve">
+    <value>NinePins verwendet diesen Ordner, weil die Umgebungsvariable NINEPINS_DATA_DIR gesetzt ist (portabler Modus).</value>
+  </data>
   <data name="StartupErrorWindow.LogHint" xml:space="preserve">
     <value>Details stehen in den Protokolldateien in {0}.</value>
   </data>
@@ -443,6 +452,18 @@
   </data>
   <data name="AboutView.SchemaVersion" xml:space="preserve">
     <value>Datenbank-Schema</value>
+  </data>
+  <data name="AboutView.DataStorage" xml:space="preserve">
+    <value>Datenablage</value>
+  </data>
+  <data name="DataDirectorySource.Default" xml:space="preserve">
+    <value>Standard (Benutzerprofil)</value>
+  </data>
+  <data name="DataDirectorySource.PortableFile" xml:space="preserve">
+    <value>Portabel (portable.txt neben dem Programm)</value>
+  </data>
+  <data name="DataDirectorySource.EnvironmentVariable" xml:space="preserve">
+    <value>Portabel (Umgebungsvariable NINEPINS_DATA_DIR)</value>
   </data>
   <data name="AboutView.DataDirectory" xml:space="preserve">
     <value>Datenordner</value>
