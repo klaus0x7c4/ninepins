@@ -138,7 +138,7 @@ public sealed partial class AgeGroupFormViewModel : ViewModelBase, IMasterDataFo
     /// </summary>
     public AgeGroup CreateAgeGroup()
     {
-        var ageGroup = new AgeGroup(Name!, Gender!.Value!.Value, ToAge(MinimumAge), ToAge(MaximumAge));
+        var ageGroup = new AgeGroup(Name!, Gender!.RequiredValue, ToAge(MinimumAge), ToAge(MaximumAge));
         ApplyTo(ageGroup);
         return ageGroup;
     }
@@ -151,7 +151,7 @@ public sealed partial class AgeGroupFormViewModel : ViewModelBase, IMasterDataFo
         ArgumentNullException.ThrowIfNull(ageGroup);
 
         ageGroup.Name = Name!;
-        ageGroup.Gender = Gender!.Value!.Value;
+        ageGroup.Gender = Gender!.RequiredValue;
         ageGroup.SetAgeRange(ToAge(MinimumAge), ToAge(MaximumAge));
         ageGroup.SetValidity(ToDate(ValidFrom), ToDate(ValidUntil));
     }

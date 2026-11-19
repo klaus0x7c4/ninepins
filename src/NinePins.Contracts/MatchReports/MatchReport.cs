@@ -55,7 +55,7 @@ public class MatchReport : Entity
 
     /// <summary>
     /// creates a report in progress with empty line-ups; league name, category, association name and
-    /// checklist are copied from the league (Q82)
+    /// checklist are copied from the league (Q82), the match type is the league's default (Q86)
     /// </summary>
     /// <remarks><c>gameSystem</c>, <c>playersPerTeam</c>: usually the defaults of the league, but a match may
     /// be played differently, e.g. a friendly match with 4 players (Q54, Q82); <c>cultureName</c>: language of
@@ -85,7 +85,7 @@ public class MatchReport : Entity
         PlayersPerTeam = playersPerTeam;
         CultureName = CultureInfo.GetCultureInfo(cultureName).Name;
         _date = date;
-        _matchType = MatchKind.LeagueMatch;
+        _matchType = league.MatchType;
         _teams.Add(new MatchTeam(this, MatchSide.Host, hostTeam, playersPerTeam));
         _teams.Add(new MatchTeam(this, MatchSide.Guest, guestTeam, playersPerTeam));
         _league = league;
@@ -121,6 +121,22 @@ public class MatchReport : Entity
     public virtual MatchReportState State { get; protected set; }
 
     public virtual bool IsFinished => State == MatchReportState.Finished;
+
+    /// <summary>
+    /// the match was abandoned (Q94): read-only like a finished report, without a stored result
+    /// </summary>
+    public virtual bool IsAborted => State == MatchReportState.Aborted;
+
+    /// <summary>
+    /// the report can be changed: neither finished nor aborted
+    /// </summary>
+    public virtual bool IsInProgress => State == MatchReportState.InProgress;
+
+    /// <summary>
+    /// only a report in progress may be deleted, e.g. one created for testing (Q69); a finished report is reopened
+    /// and corrected instead
+    /// </summary>
+    public virtual bool IsDeletable => State == MatchReportState.InProgress;
 
     /// <summary>
     /// how often the finished report was reopened (<see cref="Reopen"/>), e.g. to show that a report was
@@ -487,18 +503,35 @@ public class MatchReport : Entity
     }
 
     /// <summary>
-    /// reopens a finished report, e.g. to correct a typo (Q14); the stored result is removed and
-    /// stored again when the report is finished, <see cref="ReopenCount"/> is incremented
+    /// records that the match was abandoned (Q94): the entered data are kept and may be incomplete, no result is
+    /// stored; the report is read-only until it is reopened. How the match is scored is decided by the league
+    /// manager or the sports regulations.
     /// </summary>
-    /// <exception cref="InvalidOperationException">the report is not finished</exception>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
+    /// <see cref="ValidationError.MatchReportAborted"/></exception>
+    public virtual void Abort()
+    {
+        CheckInProgress();
+        State = MatchReportState.Aborted;
+    }
+
+    /// <summary>
+    /// reopens a finished report, e.g. to correct a typo (Q14): the stored result is removed and stored again when
+    /// the report is finished, <see cref="ReopenCount"/> is incremented. An aborted report is reopened e.g. when the
+    /// match is continued; that is no correction, <see cref="ReopenCount"/> stays (Q94).
+    /// </summary>
+    /// <exception cref="InvalidOperationException">the report is in progress</exception>
     public virtual void Reopen()
     {
-        if (!IsFinished)
+        if (IsInProgress)
         {
-            throw new InvalidOperationException("Only a finished match report can be reopened");
+            throw new InvalidOperationException("Only a finished or aborted match report can be reopened");
+        }
+        if (IsFinished)
+        {
+            ReopenCount++;
         }
         State = MatchReportState.InProgress;
-        ReopenCount++;
         HostTotalPins = null;
         GuestTotalPins = null;
         HostSetPoints = null;

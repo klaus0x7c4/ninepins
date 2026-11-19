@@ -15,10 +15,14 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Fehlwurf | miss | A throw where no pin falls; counted per lane |
 | Bahn | lane | One lane of a bowling alley |
 | Bahnanlage | venue | Facility with several lanes (usually 2 or 4, sometimes more 6, 8, ...); code: `Venue`, once per installation |
-| Satz | set | Playing one lane (full throws followed by clearers) |
+| Satz | set | Playing one lane (full throws followed by clearers). In code: *lane* (`MatchLane`, `LaneCount`) for all game systems. Shown numbered in playing order – 120 throws: *1. Satz*, *2. Satz*, …; 100/200 throws: *Bahn 1*, *Bahn 2*, … The physical lane of the venue is not recorded (Q93) |
 | Satzpunkt (SP) | set point | Awarded per lane in the international system |
 | Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
+| Duell | duel | 120 throws: player *n* of the host team against player *n* of the guest team, compared per set (SP) and as a whole (MP) |
+| Paarung | pairing | 100/200 throws: player *n* of the host team and player *n* of the guest team; no points of their own, only the team total counts. No established term in the sports regulations; the UI uses *Paarung* where the 120 system says *Duell* (code: `MatchPosition` with the same number) |
+| Durchgang | round | All players playing on the lanes of the venue at the same time (e.g. 4 players on 4 lanes), in all game systems; used to estimate the match duration |
 | Spielbericht | match report | The document this application produces |
+| Spiel abbrechen / abgebrochen | abort a match / aborted | State of a report whose match was abandoned (Q94); `MatchReportState.Aborted`, `MatchReport.Abort()` |
 | Spiel | match | A competition event between teams/players |
 | Spielnummer | match number | Official identifier of a match (code: `MatchReport.MatchNumber`) |
 | Spielsystem | game system | Rules: number of throws, lanes, scoring |

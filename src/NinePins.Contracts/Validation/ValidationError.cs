@@ -138,4 +138,14 @@ public enum ValidationError
     TeamClubRequired = 62,
     /// <summary>age group form: no gender chosen</summary>
     AgeGroupGenderRequired = 63,
+    /// <summary>new match report: no league chosen (none exists in the current season)</summary>
+    MatchReportLeagueRequired = 64,
+    /// <summary>new match report: no host team chosen</summary>
+    MatchReportHostTeamRequired = 65,
+    /// <summary>new match report: no guest team chosen</summary>
+    MatchReportGuestTeamRequired = 66,
+    /// <summary>new match report: no date entered</summary>
+    MatchReportDateRequired = 67,
+    /// <summary>the match report is aborted (Q94); it has to be reopened to change it</summary>
+    MatchReportAborted = 68,
 }

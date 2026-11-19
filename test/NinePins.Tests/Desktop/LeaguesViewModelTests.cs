@@ -1,5 +1,6 @@
 using NHibernate.Linq;
 using NinePins.Contracts;
+using NinePins.Contracts.MatchReports;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.ViewModels;
 using NinePins.Tests.MatchReports;
@@ -40,7 +41,11 @@ public class LeaguesViewModelTests : DatabaseTestBase
     {
         var season = TestData.Season(2026);
         var association = TestData.Association();
-        var league = new League("TKV-Pokal", season, association, LeagueCategory.Mixed, GameSystem.Throws100, 4) { AllClubPlayersEligible = true };
+        var league = new League("TKV-Pokal", season, association, LeagueCategory.Mixed, GameSystem.Throws100, 4)
+        {
+            AllClubPlayersEligible = true,
+            MatchType = MatchKind.CupMatch,
+        };
         Save(season, association, new Association("Anderer Verband"), league);
 
         var form = Form(Open());
@@ -51,6 +56,7 @@ public class LeaguesViewModelTests : DatabaseTestBase
         Assert.Equal(association.Id, form.Association?.Id);
         Assert.Equal(["Anderer Verband", "Testkegelverband"], form.Associations.Select(choice => choice.Name));
         Assert.Equal(LeagueCategory.Mixed, form.Category.Value);
+        Assert.Equal(MatchKind.CupMatch, form.MatchType.Value);
         Assert.Equal(GameSystem.Throws100, form.GameSystem.Value);
         Assert.Equal(4, form.PlayersPerTeam);
         Assert.True(form.AllClubPlayersEligible);
@@ -89,13 +95,15 @@ public class LeaguesViewModelTests : DatabaseTestBase
         form.Category = Choice<LeagueCategory>.For(LeagueCategory.Women);
         form.GameSystem = Choice<GameSystem>.For(GameSystem.Throws200);
         form.AllClubPlayersEligible = true;
+        Assert.Equal(MatchKind.LeagueMatch, form.MatchType.Value);
+        form.MatchType = Choice<MatchKind>.For(MatchKind.CupMatch);
 
         Assert.True(await category.CanLeaveAsync());
         var league = Load("DKBC-Pokal");
         Assert.Equal(season.Id, league.Season.Id);
         Assert.Equal(association.Id, league.Association.Id);
-        Assert.Equal((LeagueCategory.Women, GameSystem.Throws200, 6, true),
-            (league.Category, league.GameSystem, league.PlayersPerTeam, league.AllClubPlayersEligible));
+        Assert.Equal((LeagueCategory.Women, MatchKind.CupMatch, GameSystem.Throws200, 6, true),
+            (league.Category, league.MatchType, league.GameSystem, league.PlayersPerTeam, league.AllClubPlayersEligible));
         Assert.False(form.IsNew);
     }
 

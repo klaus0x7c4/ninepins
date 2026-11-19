@@ -1,0 +1,134 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.LineUpView"
+             x:DataType="vm:LineUpViewModel">
+
+    <UserControl.Resources>
+        <!-- player or substitute: name, stand-in marker, warning, printed data; shown through a ContentControl,
+             so an empty position or a missing substitute binds nothing -->
+        <DataTemplate x:Key="LineUpPlayerTemplate" x:DataType="vm:LineUpPlayer">
+            <StackPanel Spacing="2">
+                <WrapPanel ItemSpacing="8" LineSpacing="2">
+                    <TextBlock FontWeight="Bold" FontSize="16" Text="{Binding Name}" />
+                    <TextBlock Classes="standIn"
+                               Text="{Binding StandIn}"
+                               ToolTip.Tip="{i18n:Resx KeyBinding={Binding StandInHint}}"
+                               IsVisible="{Binding StandIn, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <Border Classes="chip warning" IsVisible="{Binding HasNoPlayingRight}">
+                        <TextBlock Text="{i18n:Resx LineUpView.NoPlayingRight}" />
+                    </Border>
+                </WrapPanel>
+                <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- area "Line-up" (ADR-0020, docs/design/m5-mockup.html): host left, guest right, one card per position -->
+    <ScrollViewer>
+        <StackPanel Margin="28,20" Spacing="14">
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx LineUpView.Lead}" />
+
+            <Border Classes="notice" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Notice}}" />
+            </Border>
+
+            <ItemsControl ItemsSource="{Binding Teams}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Columns="2" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:LineUpTeam">
+                        <StackPanel Spacing="10" Margin="0,0,18,0">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" Classes="chip" Classes.warning="{Binding HasTooManySubstitutions}">
+                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Substitutions}}" />
+                                </Border>
+                                <TextBlock Classes="sectionTitle" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+                            </DockPanel>
+
+                            <ItemsControl ItemsSource="{Binding Positions}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="10" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:LineUpPosition">
+                                        <Border Classes="position">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Left" Classes="positionNumber" Text="{Binding Number}" />
+
+                                                <!-- empty position: choose a player or leave it empty (team playing short, Q57) -->
+                                                <StackPanel Spacing="6" IsVisible="{Binding IsEmpty}">
+                                                    <Button Classes="pick"
+                                                            Command="{Binding ChoosePlayerCommand}"
+                                                            CommandParameter="{Binding}"
+                                                            IsVisible="{Binding CanChoosePlayer}"
+                                                            Content="{i18n:Resx LineUpView.ChoosePlayer}" />
+                                                    <TextBlock Classes="meta" Text="{i18n:Resx LineUpView.EmptyHint}" />
+                                                </StackPanel>
+
+                                                <StackPanel Spacing="6" IsVisible="{Binding HasPlayer}">
+                                                    <DockPanel>
+                                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Top"
+                                                                    IsVisible="{Binding CanChangePlayer}">
+                                                            <Button Command="{Binding ChoosePlayerCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    Content="{i18n:Resx LineUpView.ChangePlayer}" />
+                                                            <Button Classes="icon destructive"
+                                                                    Command="{Binding RemovePlayerCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    ToolTip.Tip="{i18n:Resx LineUpView.RemovePlayer}"
+                                                                    AutomationProperties.Name="{i18n:Resx LineUpView.RemovePlayer}">
+                                                                <themes:LineIcon Data="{StaticResource Icon.Remove}" />
+                                                            </Button>
+                                                        </StackPanel>
+                                                        <ContentControl Content="{Binding Player}"
+                                                                        ContentTemplate="{StaticResource LineUpPlayerTemplate}" />
+                                                    </DockPanel>
+
+                                                    <!-- substitute below the player (Q58) -->
+                                                    <Border BorderBrush="{DynamicResource NpLineBrush}" BorderThickness="0,1,0,0" Padding="0,6,0,0"
+                                                            IsVisible="{Binding HasSubstitute}">
+                                                        <DockPanel>
+                                                            <Button DockPanel.Dock="Right" VerticalAlignment="Top"
+                                                                    Classes="icon destructive"
+                                                                    Command="{Binding RemoveSubstituteCommand}"
+                                                                    CommandParameter="{Binding}"
+                                                                    IsVisible="{Binding CanRemoveSubstitute}"
+                                                                    ToolTip.Tip="{i18n:Resx LineUpView.RemoveSubstitute}"
+                                                                    AutomationProperties.Name="{i18n:Resx LineUpView.RemoveSubstitute}">
+                                                                <themes:LineIcon Data="{StaticResource Icon.Remove}" />
+                                                            </Button>
+                                                            <TextBlock DockPanel.Dock="Left" Classes="meta" Margin="0,3,8,0"
+                                                                       Text="{i18n:Resx LineUpView.SubstituteLabel}" />
+                                                            <ContentControl Content="{Binding Substitute}"
+                                                                            ContentTemplate="{StaticResource LineUpPlayerTemplate}" />
+                                                        </DockPanel>
+                                                    </Border>
+
+                                                    <HyperlinkButton Command="{Binding ChooseSubstituteCommand}"
+                                                                     CommandParameter="{Binding}"
+                                                                     IsVisible="{Binding CanAddSubstitute}"
+                                                                     Content="{i18n:Resx LineUpView.AddSubstitute}" />
+                                                </StackPanel>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

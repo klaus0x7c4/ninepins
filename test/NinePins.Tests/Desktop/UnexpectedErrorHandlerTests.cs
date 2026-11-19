@@ -78,21 +78,22 @@ public class UnexpectedErrorHandlerTests
 
         public Task<Stream?> OpenImageAsync(ILocalizable title) => throw new NotSupportedException();
 
-        public Task<MessageBoxButton> ShowAsync(MessageBoxViewModel messageBox)
+        public Task<TResult> ShowAsync<TResult>(DialogViewModel<TResult> dialog)
         {
             if (Throw)
             {
                 throw new InvalidOperationException("dialog failed");
             }
 
+            var messageBox = Assert.IsType<MessageBoxViewModel>(dialog);
             Shown.Add(messageBox);
             if (!KeepOpen)
             {
-                return Task.FromResult(messageBox.Buttons[0]);
+                return (Task<TResult>)(object)Task.FromResult(messageBox.Buttons[0]);
             }
 
             _open = new TaskCompletionSource<MessageBoxButton>();
-            return _open.Task;
+            return (Task<TResult>)(object)_open.Task;
         }
 
         public void Close() => _open?.SetResult(Shown[^1].Buttons[0]);

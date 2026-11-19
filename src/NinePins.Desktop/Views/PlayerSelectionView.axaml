@@ -1,0 +1,145 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             x:Class="NinePins.Desktop.Views.PlayerSelectionView"
+             x:DataType="vm:PlayerSelectionViewModel">
+
+    <!-- dialog card in the middle of the dimmed main window (ADR-0020, docs/design/m5-mockup.html) -->
+    <Border Classes="messageBox wide">
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Spacing="12">
+                <StackPanel Spacing="2">
+                    <TextBlock Classes="messageTitle" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+                    <TextBlock Classes="muted" Text="{Binding Subheading}" />
+                </StackPanel>
+
+                <TextBox x:Name="Search"
+                         Classes="search"
+                         Text="{Binding SearchText}"
+                         PlaceholderText="{i18n:Resx PlayerSelectionView.SearchPlaceholder}"
+                         AutomationProperties.Name="{i18n:Resx PlayerSelectionView.SearchPlaceholder}">
+                    <TextBox.InnerLeftContent>
+                        <themes:LineIcon Data="{StaticResource Icon.Search}" Width="18" Height="18"
+                                         Margin="10,0,0,0" Foreground="{DynamicResource NpMutedBrush}" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+
+                <!-- substitute: first throw and the suggested remark (Q88) -->
+                <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding IsSubstitute}">
+                    <StackPanel Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx PlayerSelectionView.FromThrow}" />
+                        <NumericUpDown Value="{Binding FromThrow}"
+                                       Minimum="{x:Static vm:PlayerSelectionViewModel.MinimumFromThrow}"
+                                       Maximum="{Binding MaximumFromThrow}"
+                                       Increment="1"
+                                       FormatString="0"
+                                       Width="140"
+                                       Classes.invalid="{Binding FromThrowError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                       AutomationProperties.Name="{i18n:Resx PlayerSelectionView.FromThrow}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding FromThrowError}}"
+                                   IsVisible="{Binding FromThrowError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                    <CheckBox IsChecked="{Binding AppendRemark}" VerticalAlignment="Center">
+                        <TextBlock TextWrapping="Wrap" MaxWidth="420" Text="{i18n:Resx KeyBinding={Binding AppendRemarkLabel}}" />
+                    </CheckBox>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+                <Button Content="{i18n:Resx Common.Cancel}" Command="{Binding CancelCommand}" IsCancel="True" />
+            </StackPanel>
+
+            <ScrollViewer MaxHeight="420" Margin="0,8,0,0">
+                <StackPanel>
+                    <TextBlock Classes="listGroup" Text="{i18n:Resx KeyBinding={Binding EligibleLabel}}" />
+                    <TextBlock Classes="meta" Margin="8,2" Text="{i18n:Resx PlayerSelectionView.NoMatch}"
+                               IsVisible="{Binding HasNoEligiblePlayers}" />
+                    <ItemsControl ItemsSource="{Binding EligiblePlayers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlayerCandidate">
+                                <Button Classes="playerRow"
+                                        Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseCommand, FallbackValue={x:Null}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding IsAvailable}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Classes="chip archived" IsVisible="{Binding IsUsed}">
+                                            <TextBlock Text="{i18n:Resx KeyBinding={Binding UsedAt}}" />
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock FontWeight="Bold" Text="{Binding FullName}" />
+                                            <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- stand-ins from other teams of the club, chosen as [E] or [OE] (Q31) -->
+                    <TextBlock Classes="listGroup" Text="{i18n:Resx PlayerSelectionView.StandIns}"
+                               IsVisible="{Binding HasStandInPlayers}" />
+                    <ItemsControl ItemsSource="{Binding StandInPlayers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlayerCandidate">
+                                <Border Classes="playerRow">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Classes="chip archived" IsVisible="{Binding IsUsed}">
+                                            <TextBlock Text="{i18n:Resx KeyBinding={Binding UsedAt}}" />
+                                        </Border>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
+                                                    IsVisible="{Binding IsAvailable}">
+                                            <Button Content="{i18n:Resx PlayerSelectionView.AsStandIn}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseAsStandInCommand, FallbackValue={x:Null}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="{i18n:Resx StandInMarker.FromOtherTeam}" />
+                                            <Button Content="{i18n:Resx PlayerSelectionView.AsHigherStandIn}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseAsHigherStandInCommand, FallbackValue={x:Null}}"
+                                                    CommandParameter="{Binding}"
+                                                    ToolTip.Tip="{i18n:Resx StandInMarker.FromHigherTeam}" />
+                                        </StackPanel>
+                                        <StackPanel>
+                                            <TextBlock FontWeight="Bold" Text="{Binding FullName}" />
+                                            <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Border>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <!-- players of other clubs, only after a search; choosing one gives a warning (Q59) -->
+                    <TextBlock Classes="listGroup" Text="{i18n:Resx PlayerSelectionView.OtherPlayers}"
+                               IsVisible="{Binding HasOtherPlayers}" />
+                    <ItemsControl ItemsSource="{Binding OtherPlayers}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:PlayerCandidate">
+                                <Button Classes="playerRow"
+                                        Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseCommand, FallbackValue={x:Null}}"
+                                        CommandParameter="{Binding}"
+                                        IsEnabled="{Binding IsAvailable}">
+                                    <DockPanel>
+                                        <Border DockPanel.Dock="Right" Classes="chip archived" IsVisible="{Binding IsUsed}">
+                                            <TextBlock Text="{i18n:Resx KeyBinding={Binding UsedAt}}" />
+                                        </Border>
+                                        <Border DockPanel.Dock="Right" Classes="chip warning" IsVisible="{Binding IsAvailable}">
+                                            <TextBlock Text="{i18n:Resx LineUpView.NoPlayingRight}" />
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock FontWeight="Bold" Text="{Binding FullName}" />
+                                            <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+                                        </StackPanel>
+                                    </DockPanel>
+                                </Button>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+
+                    <TextBlock Classes="meta" Margin="8" Text="{i18n:Resx PlayerSelectionView.OtherPlayersHint}"
+                               IsVisible="{Binding ShowsOtherPlayersHint}" />
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </Border>
+</UserControl>

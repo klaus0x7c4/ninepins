@@ -326,6 +326,27 @@ public class MatchReportTests
     }
 
     [Fact]
+    public void IsDeletable_InProgressAndFinished_OnlyInProgress()
+    {
+        var report = MatchReportTestData.CreateSampleReport(_data);
+        Assert.True(report.IsDeletable);
+
+        report.Finish();
+
+        Assert.False(report.IsDeletable);
+    }
+
+    [Fact]
+    public void CreateLeagueMatch_LeagueWithCupMatch_MatchTypeOfLeague()
+    {
+        _data.League.MatchType = MatchKind.CupMatch;
+
+        var report = _data.CreateReport();
+
+        Assert.Equal(MatchKind.CupMatch, report.MatchType);
+    }
+
+    [Fact]
     public void League_OtherGameSystem_LeagueDataCopiedGameSystemKept()
     {
         var report = _data.CreateReport();
@@ -756,6 +777,63 @@ public class MatchReportTests
         report.Finish();
 
         Assert.Equal((8.5m, 7.5m), (report.HostSetPoints, report.GuestSetPoints));
+    }
+
+    [Fact]
+    public void Abort_InProgress_AbortedWithoutResult()
+    {
+        var report = _data.CreateReport();
+
+        report.Abort();
+
+        Assert.Equal(MatchReportState.Aborted, report.State);
+        Assert.True(report.IsAborted);
+        Assert.False(report.IsInProgress);
+        Assert.False(report.IsDeletable);
+        Assert.Null(report.HostTotalPins);
+    }
+
+    [Fact]
+    public void Aborted_ChangeAnything_ThrowsMatchReportAborted()
+    {
+        var report = MatchReportTestData.CreateSampleReport(_data);
+        report.Abort();
+
+        Action[] changes =
+        [
+            () => report.Remarks = "Stromausfall",
+            () => report.EndTime = new TimeOnly(18, 0),
+            () => report.HostTeam.CaptainName = "Anders",
+            () => report.HostTeam.GetPosition(1).SetLaneResult(1, new LaneResult(90, 130, 1)),
+            report.Finish,
+            report.Abort,
+        ];
+
+        Assert.All(changes, change => Assert.Equal(ValidationError.MatchReportAborted, Assert.Throws<DomainValidationException>(change).Error));
+    }
+
+    [Fact]
+    public void Abort_Finished_ThrowsMatchReportFinished()
+    {
+        var report = MatchReportTestData.CreateSampleReport(_data);
+        report.Finish();
+
+        var exception = Assert.Throws<DomainValidationException>(report.Abort);
+
+        Assert.Equal(ValidationError.MatchReportFinished, exception.Error);
+    }
+
+    [Fact]
+    public void Reopen_Aborted_InProgressWithoutCorrection()
+    {
+        var report = MatchReportTestData.CreateSampleReport(_data);
+        report.Abort();
+
+        report.Reopen();
+        report.Remarks = "Spiel fortgesetzt";
+
+        Assert.Equal(MatchReportState.InProgress, report.State);
+        Assert.Equal(0, report.ReopenCount);
     }
 
     [Fact]

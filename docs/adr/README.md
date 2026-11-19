@@ -28,4 +28,5 @@ We record significant architecture and technology decisions as ADRs
 | [0017](0017-image-import-with-skiasharp.md) | Image import with SkiaSharp | Accepted |
 | [0018](0018-about-page-and-version-display.md) | About page, third-party list and version display | Accepted |
 | [0019](0019-portable-mode.md) | Portable mode and location of the data folder | Accepted |
+| [0020](0020-match-report-ui.md) | Match report UI: report page, immediate saving, result entry and dialogs | Accepted |
 | [0021](0021-avalonia-build-telemetry-opt-out.md) | Opt out of Avalonia's build-time telemetry | Accepted |

@@ -79,7 +79,8 @@ values that will later be stored in the application settings file are held in me
 
 **Visual design.** The clickable mockup in
 [docs/design/m4-mockup.html](../design/m4-mockup.html) (invented data) is the reference for the
-layout and look of M4:
+layout and look of M4 (the match report pages of M5 follow ADR-0020 and its mockup in the same
+visual design):
 
 - Fonts: *Atkinson Hyperlegible* for text (designed for legibility, suits users who are not
   computer-savvy) and *Barlow Semi Condensed* for headings and tiles; both under the SIL Open Font

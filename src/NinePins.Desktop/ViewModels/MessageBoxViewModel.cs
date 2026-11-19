@@ -6,14 +6,13 @@ using NinePins.Desktop.Infrastructure;
 namespace NinePins.Desktop.ViewModels;
 
 /// <summary>
-/// a message box shown by the <see cref="IDialogService"/> as an overlay in the main window (ADR-0016)
+/// a message box shown by the <see cref="IDialogService"/> as an overlay in the main window (ADR-0016); its result
+/// is the chosen button (ADR-0020)
 /// </summary>
-public sealed partial class MessageBoxViewModel : ViewModelBase
+public sealed partial class MessageBoxViewModel : DialogViewModel<MessageBoxButton>
 {
     private static readonly ILocalizable CopyDetailsText = new Localized("MessageBoxView.CopyDetails");
     private static readonly ILocalizable DetailsCopiedText = new Localized("MessageBoxView.DetailsCopied");
-
-    private readonly TaskCompletionSource<MessageBoxButton> _result = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     /// <param name="buttons">at least one; at most one default and one cancel button</param>
     public MessageBoxViewModel(MessageBoxKind kind, ILocalizable title, ILocalizable message, IReadOnlyList<MessageBoxButton> buttons)
@@ -76,11 +75,6 @@ public sealed partial class MessageBoxViewModel : ViewModelBase
     public partial bool DetailsCopied { get; private set; }
 
     /// <summary>
-    /// completed with the chosen button
-    /// </summary>
-    public Task<MessageBoxButton> Result => _result.Task;
-
-    /// <summary>
     /// set by the dialog service when the message box is shown
     /// </summary>
     internal IClipboardService? Clipboard { get; set; }
@@ -94,7 +88,7 @@ public sealed partial class MessageBoxViewModel : ViewModelBase
             throw new ArgumentException("The button does not belong to this message box", nameof(button));
         }
 
-        _result.TrySetResult(button);
+        Close(button);
     }
 
     [RelayCommand]

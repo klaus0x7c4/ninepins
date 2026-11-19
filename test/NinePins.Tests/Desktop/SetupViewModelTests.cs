@@ -1,5 +1,6 @@
 using NHibernate.Linq;
 using NinePins.Contracts;
+using NinePins.Contracts.MatchReports;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
@@ -144,6 +145,7 @@ public class SetupViewModelTests : DatabaseTestBase
         Assert.Equal(("Freundschaftsspiel", LeagueCategory.Mixed, GameSystem.Throws120, 6),
             (league.Name, league.Category, league.GameSystem, league.PlayersPerTeam));
         Assert.True(league.AllClubPlayersEligible);
+        Assert.Equal(MatchKind.ClubMatch, league.MatchType);
     }
 
     [Fact]

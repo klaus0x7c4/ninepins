@@ -37,7 +37,7 @@ DKBC report template; one workbook covers 100/120 throws and 4/6 players.
 | Match schedule | Pasted from the TKV results service; provides league, match day, teams | Later |
 | Playing-rights import | CSV import from REDAXO results service | Not planned |
 | Upload to TKV results service | Upload of the report | Later (after stage 1 has proven itself) |
-| Tally sheet ("Abrechnungsblatt") | Printable sheet per duel to transcribe the lane machine print-outs (columns per set: V, A, F, S, Z-S) | **Stage 1** – printable once the line-up is complete; useful without automatic lane control |
+| Tally sheet ("Abrechnungsblatt") | Printable sheet per duel to transcribe the lane machine print-outs (columns per set: V, A, F, S, Z-S) | **Stage 1** – printable at any time, positions without a player stay blank (Q85); useful without automatic lane control |
 | Screen / projector views | Live score on additional screens or a projector | **Stage 1** (second window) |
 | Player list export | Export for the software "TK" | Not planned |
 | Result text | "Heimsieg / Auswärtssieg", "nach Mannschaftspunkten" | Later; TP are sufficient |

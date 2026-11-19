@@ -3,6 +3,7 @@ using NHibernate;
 using NHibernate.Linq;
 using NHibernate.Mapping;
 using NinePins.Contracts;
+using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 using NinePins.Tests.Model;
 using Image = NinePins.Contracts.Image;
@@ -24,7 +25,11 @@ public sealed class MappingTests : DatabaseTestBase
         };
         var guest = new Player("Erika", "Beispiel", new DateOnly(2009, 2, 28), Gender.Female, guestClub);
         var season = Season.CreateSportsYear(2026);
-        var league = new League("Landesklasse Männer", season, association, LeagueCategory.Men, GameSystem.Throws120, 6) { AllClubPlayersEligible = true };
+        var league = new League("Landesklasse Männer", season, association, LeagueCategory.Men, GameSystem.Throws120, 6)
+        {
+            AllClubPlayersEligible = true,
+            MatchType = MatchKind.CupMatch,
+        };
         var team = new Team("KSV Musterstadt I", club);
         var registration = team.Register(league);
         registration.GrantPlayingRight(player);
@@ -45,6 +50,7 @@ public sealed class MappingTests : DatabaseTestBase
         Assert.Equal(GameSystem.Throws120, loadedRegistration.League.GameSystem);
         Assert.Equal("TKX", loadedRegistration.League.Association.Abbreviation);
         Assert.True(loadedRegistration.League.AllClubPlayersEligible);
+        Assert.Equal(MatchKind.CupMatch, loadedRegistration.League.MatchType);
         Assert.Equal(6, loadedRegistration.League.PlayersPerTeam);
         Assert.Equal(2, loadedRegistration.PlayingRights.Count);
         var loadedPlayer = loadedRegistration.PlayingRights.Single(r => !r.IsGuestPlayer).Player;

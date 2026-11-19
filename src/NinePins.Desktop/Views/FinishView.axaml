@@ -1,0 +1,202 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:contracts="using:NinePins.Contracts.MatchReports"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.FinishView"
+             x:DataType="vm:FinishViewModel">
+
+    <!-- area "Finish" (ADR-0020, docs/design/m5-mockup.html): left checklist, team captains, remarks; right the
+         check or the result -->
+    <ScrollViewer>
+        <Grid Margin="28,20" ColumnDefinitions="*,340" MaxWidth="1240" HorizontalAlignment="Left">
+        <StackPanel Spacing="22">
+            <!-- checklist of the association and "referee OK" per team: yes / no, a second click removes the answer -->
+            <StackPanel Spacing="8">
+                <TextBlock Classes="sectionTitle" Text="{i18n:Resx KeyBinding={Binding ChecklistHeading}}" />
+                <ItemsControl ItemsSource="{Binding Checklist}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ChecklistAnswerRow">
+                            <Border Classes="listRow">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="0" Margin="12,0,0,0">
+                                        <Button Classes="answer first" Classes.selected="{Binding IsYes}"
+                                                Content="{i18n:Resx FinishView.Yes}" IsEnabled="{Binding IsEditable}"
+                                                Command="{Binding AnswerYesCommand}"
+                                                CommandParameter="{Binding}" />
+                                        <Button Classes="answer last" Classes.selected="{Binding IsNo}"
+                                                Content="{i18n:Resx FinishView.No}" IsEnabled="{Binding IsEditable}"
+                                                Command="{Binding AnswerNoCommand}"
+                                                CommandParameter="{Binding}" />
+                                    </StackPanel>
+                                    <TextBlock VerticalAlignment="Center" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                </DockPanel>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+
+            <!-- team captains: free text with suggestions from the line-up and the registration (Q89); the text is
+                 stored by the code-behind when the focus leaves the box or a suggestion is chosen -->
+            <Border Classes="section">
+                <StackPanel Spacing="10">
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Resx FinishView.Captains}" />
+                    <Grid Classes="form" ColumnDefinitions="*,*">
+                        <StackPanel Classes="field">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx KeyBinding={Binding HostCaptainLabel}}" />
+                                <TextBlock Classes="required" Text="*" />
+                            </StackPanel>
+                            <AutoCompleteBox Tag="{x:Static contracts:MatchSide.Host}"
+                                             GotFocus="OnCaptainGotFocus" LostFocus="OnCaptainLostFocus"
+                                             DropDownClosed="OnCaptainDropDownClosed"
+                                             Text="{Binding HostCaptain}"
+                                             ItemsSource="{Binding HostCaptainSuggestions}"
+                                             FilterMode="Contains" MinimumPrefixLength="0"
+                                             MaxLength="{x:Static vm:FinishViewModel.MaxCaptainNameLength}"
+                                             IsEnabled="{Binding IsEditable}"
+                                             Classes.invalid="{Binding HostCaptainError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                             AutomationProperties.Name="{i18n:Resx KeyBinding={Binding HostCaptainLabel}}" />
+                            <TextBlock Classes="fieldHint" Text="{i18n:Resx FinishView.CaptainHint}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding HostCaptainError}}"
+                                       IsVisible="{Binding HostCaptainError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Classes="field">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx KeyBinding={Binding GuestCaptainLabel}}" />
+                                <TextBlock Classes="required" Text="*" />
+                            </StackPanel>
+                            <AutoCompleteBox Tag="{x:Static contracts:MatchSide.Guest}"
+                                             GotFocus="OnCaptainGotFocus" LostFocus="OnCaptainLostFocus"
+                                             DropDownClosed="OnCaptainDropDownClosed"
+                                             Text="{Binding GuestCaptain}"
+                                             ItemsSource="{Binding GuestCaptainSuggestions}"
+                                             FilterMode="Contains" MinimumPrefixLength="0"
+                                             MaxLength="{x:Static vm:FinishViewModel.MaxCaptainNameLength}"
+                                             IsEnabled="{Binding IsEditable}"
+                                             Classes.invalid="{Binding GuestCaptainError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                             AutomationProperties.Name="{i18n:Resx KeyBinding={Binding GuestCaptainLabel}}" />
+                            <TextBlock Classes="fieldHint" Text="{i18n:Resx FinishView.CaptainHint}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding GuestCaptainError}}"
+                                       IsVisible="{Binding GuestCaptainError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- remarks, printed on the report; substitutions are appended by the line-up (Q88) -->
+            <Border Classes="section">
+                <StackPanel Classes="field">
+                    <TextBlock Classes="sectionTitle" Text="{i18n:Resx FinishView.Remarks}" />
+                    <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.RemarksHint}" />
+                    <TextBox x:Name="RemarksBox" Text="{Binding Remarks, UpdateSourceTrigger=LostFocus}"
+                             AcceptsReturn="True" TextWrapping="Wrap" MinHeight="110"
+                             MaxLength="{x:Static vm:FinishViewModel.MaxRemarksLength}"
+                             IsReadOnly="{Binding !IsEditable}"
+                             Classes.invalid="{Binding RemarksError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             AutomationProperties.Name="{i18n:Resx FinishView.Remarks}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding RemarksError}}"
+                               IsVisible="{Binding RemarksError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+            </Border>
+            </StackPanel>
+
+            <!-- right: the check with "Finish" and "Delete" while in progress (Q61, Q65, Q90), the stored result and
+                 "Reopen" when finished; a click on an entry shows its area -->
+            <Border Grid.Column="1" Classes="card" VerticalAlignment="Top" Margin="24,0,0,0">
+                <StackPanel Spacing="12">
+                    <StackPanel Spacing="10" IsVisible="{Binding IsInProgress}">
+                        <TextBlock Classes="sectionTitle" Text="{i18n:Resx FinishView.Check}" />
+
+                        <TextBlock Classes="groupLabel" Text="{i18n:Resx FinishView.Missing}" IsVisible="{Binding HasErrors}" />
+                        <ItemsControl ItemsSource="{Binding Errors}" IsVisible="{Binding HasErrors}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FinishIssue">
+                                    <HyperlinkButton Classes="issue" Classes.error="{Binding IsError}" Padding="0,2"
+                                                     Command="{Binding GoToCommand}"
+                                                     CommandParameter="{Binding}">
+                                        <TextBlock TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                    </HyperlinkButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <TextBlock TextWrapping="Wrap" Text="{i18n:Resx FinishView.NothingMissing}" IsVisible="{Binding IsReady}" />
+
+                        <TextBlock Classes="groupLabel" Text="{i18n:Resx FinishView.Warnings}" IsVisible="{Binding HasWarnings}" />
+                        <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate x:DataType="vm:FinishIssue">
+                                    <HyperlinkButton Classes="issue" Classes.error="{Binding IsError}" Padding="0,2"
+                                                     Command="{Binding GoToCommand}"
+                                                     CommandParameter="{Binding}">
+                                        <TextBlock TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                    </HyperlinkButton>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+
+                        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.Finish}" Command="{Binding FinishCommand}" />
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.AbortMatch}" Command="{Binding AbortCommand}" />
+                        <Button Classes="destructive" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.Delete}" Command="{Binding DeleteCommand}"
+                                IsVisible="{Binding IsDeletable}" />
+                    </StackPanel>
+
+                    <!-- aborted (Q94): the score at the abort, no result is stored -->
+                    <StackPanel Spacing="10" IsVisible="{Binding IsAborted}">
+                        <TextBlock Classes="sectionTitle" Text="{i18n:Resx MatchReportState.Aborted}" />
+                        <Grid Classes="keyValue" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                            <TextBlock Classes="key" Text="{i18n:Resx FinishView.AbortedScore}"
+                                       IsVisible="{Binding AbortedScore, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding AbortedScore}}"
+                                       IsVisible="{Binding AbortedScore, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="1" Classes="key" Text="{i18n:Resx FinishView.SetPoints}"
+                                       IsVisible="{Binding SetPoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding SetPoints}}"
+                                       IsVisible="{Binding SetPoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx FinishView.Pins}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Pins}}" />
+                            <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx FinishView.Entered}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding AbortedProgress}}" />
+                        </Grid>
+                        <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.AbortedHint}" />
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
+                    </StackPanel>
+
+                    <StackPanel Spacing="10" IsVisible="{Binding IsFinished}">
+                        <TextBlock Classes="sectionTitle" Text="{i18n:Resx FinishView.Finished}" />
+                        <Grid Classes="keyValue" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                            <TextBlock Classes="key" Text="{i18n:Resx FinishView.FinalScore}"
+                                       IsVisible="{Binding FinalScore, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding FinalScore}}"
+                                       IsVisible="{Binding FinalScore, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="1" Classes="key" Text="{i18n:Resx FinishView.SetPoints}"
+                                       IsVisible="{Binding SetPoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="1" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding SetPoints}}"
+                                       IsVisible="{Binding SetPoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx FinishView.Pins}" />
+                            <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Pins}}" />
+                            <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx FinishView.TablePoints}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding TablePoints}}" />
+                            <TextBlock Grid.Row="4" Classes="key" Text="{i18n:Resx FinishView.Reopened}"
+                                       IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Reopened}}"
+                                       IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </Grid>
+                        <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.PdfFollows}" />
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </ScrollViewer>
+</UserControl>

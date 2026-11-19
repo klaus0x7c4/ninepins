@@ -69,6 +69,18 @@ public class StartViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task NewMatchReportCommand_Execute_NavigatesToNewMatchReport()
+    {
+        var page = CreatePage();
+        _navigation.Start(page);
+
+        await page.NewMatchReportCommand.ExecuteAsync(null);
+
+        Assert.IsType<NewMatchReportViewModel>(_navigation.CurrentPage);
+        Assert.True(_navigation.CanGoBack);
+    }
+
+    [Fact]
     public async Task OpenMasterDataCommand_Execute_NavigatesToMasterData()
     {
         var page = CreatePage();
@@ -97,14 +109,7 @@ public class StartViewModelTests : DatabaseTestBase
         Assert.True(CreatePage().ShowsLanguageSelection);
     }
 
-    private StartViewModel CreatePage()
-    {
-        return new StartViewModel(
-            Database,
-            _navigation,
-            () => TestPages.CreateMasterData(Database),
-            () => TestPages.CreateSettings(_navigation, Database));
-    }
+    private StartViewModel CreatePage() => TestPages.CreateStart(_navigation, Database);
 
     /// <summary>
     /// shows keys with their arguments, dates in a fixed format independent of the regional settings

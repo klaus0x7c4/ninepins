@@ -1,4 +1,5 @@
 using NinePins.Contracts.GameSystems;
+using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 
 namespace NinePins.Contracts;
@@ -14,6 +15,7 @@ public class League : Entity
 
     private string _name = string.Empty;
     private LeagueCategory _category;
+    private MatchKind _matchType = MatchKind.LeagueMatch;
     // always set by the public constructor; the protected one is only used by NHibernate, which sets it
     private Association _association = null!;
 
@@ -77,6 +79,16 @@ public class League : Entity
     /// cup or a friendly match (Q82); players of other clubs still need a playing right
     /// </summary>
     public virtual bool AllClubPlayersEligible { get; set; }
+
+    /// <summary>
+    /// default match type of the league's reports, copied into a new report and changeable there (Q86), e.g. cup
+    /// match for "TKV-Pokal", club match for "Freundschaftsspiel"; a league match unless set otherwise
+    /// </summary>
+    public virtual MatchKind MatchType
+    {
+        get => _matchType;
+        set => _matchType = Guard.Defined(value, nameof(MatchType));
+    }
 
     /// <summary>
     /// sets the game system together with the number of players per team, as only certain

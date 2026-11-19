@@ -78,6 +78,8 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
   team's club may play without a playing right; players of other clubs still need one.
 - The first-time setup creates the current season and the league "Freundschaftsspiel" (mixed,
   120 throws, 6 players, all club players eligible) of the first association (Q82).
+- **Default match type** (league, cup, international or club match), copied into a new report and
+  changeable there (Q86), e.g. cup match for "TKV-Pokal", club match for "Freundschaftsspiel"
 - Game system and number of players per team (4/6) – both preset per league in the Excel tool; they
   are the defaults of the league's reports, a report may differ (e.g. a friendly with 4 players)
 - **Category** as in the Excel tool (Q47): senior women, senior men, women, men, youth female,
@@ -155,7 +157,9 @@ former U18).
 
 ### Match schedule (fixtures) – not in stage 1
 - Per league: match number, match day, date, time, host team, guest team
-- Would allow starting a report by just choosing the match number (as in Excel).
+- Would allow starting a report by just choosing the match number (as in Excel): league, teams,
+  match day, match number and the scheduled date and time become the defaults of the new report
+  (Q86, Q87).
   Deferred; in stage 1 match number, match day and teams are entered per report.
 
 ## Transactional data
@@ -172,6 +176,9 @@ former U18).
   optional substitute (no throw number, Q58). A position may stay empty (team
   playing short, Q57). See [game-systems.md](game-systems.md#substitutions-and-stand-in-players)
   for the substitution rules (Q58).
+  - Positions can be filled at any time, also during the match; a lane result needs a player on
+    its position. The rules of the 120 system require the line-up before the match; the app does
+    not enforce this (Q85).
   - A player appears only **once per match** (line-up and substitutes) – hard error (Q59).
   - A **playing right is not required**; a missing one is only a warning (may be submitted later,
     or the league manager decides, Q59). The playing rights of the team's registration in the
@@ -204,7 +211,7 @@ former U18).
   Attachments (*Anlagen*) are left out for now.
 - Remarks (free text, also holds the substitution info "B for A from throw N", Q58)
 - Names: host team captain, referee (free text), guest team captain
-- Lifecycle: in progress → finished. A **finished report can be reopened**, e.g. to correct a typo
+- Lifecycle: in progress → finished (or aborted, see below). A **finished report can be reopened**, e.g. to correct a typo
   or to print it again. Changes after finishing are not tracked (for now); the report only counts
   how often it was reopened (`ReopenCount`).
   Finishing requires complete results, start and end time and the names of both team captains (Q61).
@@ -216,7 +223,12 @@ former U18).
   after the start time (match ended on the next day, Q67), more
   substitutions than allowed per team, missing playing right. Implausible match duration (Q66). Age/gender vs.
   league category are not checked.
-- Not yet defined: match not played by a whole team, abandoned match (Q64).
+- **Abandoned match** (Q94): a report in progress can be aborted; state *aborted*, the entered data
+  are kept and may be incomplete, read-only, no stored result; scoring is decided by the league
+  manager or the sports regulations. It can be reopened (no correction counted) and cannot be
+  deleted.
+- Host or guest team can be changed only while no player of that team is in the line-up (Q92).
+- Not yet defined: match not played by a whole team (Q64).
 
 ## Implementation status
 

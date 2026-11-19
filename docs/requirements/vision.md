@@ -45,7 +45,7 @@ analysed in [excel-tool-analysis.md](excel-tool-analysis.md).
 3. **Scoring** according to the selected game system (see [game-systems.md](game-systems.md)).
 4. **Live score display** in a **second window** for a projector or a second large monitor
    (like the "Bildschirm"/"Beamer" sheets of the Excel tool).
-5. **Tally sheet** (*Abrechnungsblatt*): printable once the line-up is complete, used to
+5. **Tally sheet** (*Abrechnungsblatt*): printable at any time (positions without a player stay blank, Q85), used to
    transcribe the lane machine print-outs when there is no automatic lane control.
 6. **PDF export** based on **exchangeable report layouts** (HTML is not a requirement).
    - The application ships with one default layout.

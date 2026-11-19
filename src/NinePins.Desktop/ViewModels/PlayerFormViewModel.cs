@@ -226,7 +226,7 @@ public sealed partial class PlayerFormViewModel : ViewModelBase, IMasterDataForm
     /// <param name="club">the chosen <see cref="Club"/></param>
     public Player CreatePlayer(Club club)
     {
-        return new Player(FirstName!, LastName!, DateOnly.FromDateTime(BirthDate!.Value), Gender!.Value!.Value, club)
+        return new Player(FirstName!, LastName!, DateOnly.FromDateTime(BirthDate!.Value), Gender!.RequiredValue, club)
         {
             PassNumber = PassNumber,
             Photo = Photo.ToImage(null),
@@ -243,7 +243,7 @@ public sealed partial class PlayerFormViewModel : ViewModelBase, IMasterDataForm
 
         player.FirstName = FirstName!;
         player.LastName = LastName!;
-        player.Gender = Gender!.Value!.Value;
+        player.Gender = Gender!.RequiredValue;
         player.BirthDate = DateOnly.FromDateTime(BirthDate!.Value);
         player.PassNumber = PassNumber;
         player.Club = club;

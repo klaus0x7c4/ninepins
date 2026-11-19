@@ -1,0 +1,162 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.ResultsView"
+             x:DataType="vm:ResultsViewModel">
+
+    <UserControl.Resources>
+        <!-- header of a side: position, placement, "player / substitute" in one line, pass numbers -->
+        <DataTemplate x:Key="SideHeaderTemplate" x:DataType="vm:ResultSide">
+            <StackPanel Spacing="2">
+                <DockPanel>
+                    <Border DockPanel.Dock="Right" Classes="chip archived"
+                            IsVisible="{Binding Placement, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding Placement}}" />
+                    </Border>
+                    <TextBlock Classes="sideTag" Text="{i18n:Resx KeyBinding={Binding Tag}}" />
+                </DockPanel>
+                <TextBlock FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis" Text="{Binding Names}"
+                           IsVisible="{Binding HasPlayer}" ToolTip.Tip="{Binding Names}" />
+                <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+            </StackPanel>
+        </DataTemplate>
+
+        <!-- the lanes as rows: full pins, total pins and misses are entered, clearing pins and set points calculated -->
+        <DataTemplate x:Key="SideTableTemplate" x:DataType="vm:ResultSide">
+            <Panel>
+                <HyperlinkButton IsVisible="{Binding CanShowLineUp}" Command="{Binding ShowLineUpCommand}"
+                                 Content="{i18n:Resx ResultsView.ShowLineUp}" />
+                <StackPanel Spacing="2" IsVisible="{Binding HasPlayer}">
+                    <Grid Classes="laneRow header" ColumnDefinitions="90,72,72,72,56,48">
+                        <TextBlock Text="{i18n:Resx KeyBinding={Binding LaneHeader}}" />
+                        <TextBlock Grid.Column="1" Text="{i18n:Resx ResultsView.FullPins}" />
+                        <TextBlock Grid.Column="2" Text="{i18n:Resx ResultsView.TotalPins}" />
+                        <TextBlock Grid.Column="3" Text="{i18n:Resx ResultsView.Misses}" />
+                        <TextBlock Grid.Column="4" Text="{i18n:Resx ResultsView.ClearingPins}" />
+                        <TextBlock Grid.Column="5" Text="{i18n:Resx ResultsView.SetPoints}"
+                                   IsVisible="{Binding HasSetPoints}" />
+                    </Grid>
+                    <ItemsControl Classes="lanes" ItemsSource="{Binding Lanes}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate x:DataType="vm:ResultLaneRow">
+                                <Grid Classes="laneRow" ColumnDefinitions="90,72,72,72,56,48">
+                                    <TextBlock VerticalAlignment="Center" Text="{i18n:Resx KeyBinding={Binding Label}}" />
+                                    <TextBox Grid.Column="1" Classes="cell" Tag="0"
+                                             Text="{Binding FullPins, UpdateSourceTrigger=LostFocus}"
+                                             IsReadOnly="{Binding !IsEditable}"
+                                             Classes.invalid="{Binding IsFullPinsInvalid}"
+                                             Classes.unusual="{Binding IsFullPinsUnusual}"
+                                             AutomationProperties.Name="{i18n:Resx ResultsView.FullPins}" />
+                                    <TextBox Grid.Column="2" Classes="cell" Tag="1"
+                                             Text="{Binding TotalPins, UpdateSourceTrigger=LostFocus}"
+                                             IsReadOnly="{Binding !IsEditable}"
+                                             Classes.invalid="{Binding IsTotalPinsInvalid}"
+                                             Classes.unusual="{Binding IsTotalPinsUnusual}"
+                                             AutomationProperties.Name="{i18n:Resx ResultsView.TotalPins}" />
+                                    <TextBox Grid.Column="3" Classes="cell" Tag="2"
+                                             Text="{Binding Misses, UpdateSourceTrigger=LostFocus}"
+                                             IsReadOnly="{Binding !IsEditable}"
+                                             Classes.invalid="{Binding IsMissesInvalid}"
+                                             Classes.unusual="{Binding IsMissesUnusual}"
+                                             AutomationProperties.Name="{i18n:Resx ResultsView.Misses}" />
+                                    <TextBlock Grid.Column="4" Classes="calc" Classes.unusual="{Binding IsClearingPinsUnusual}"
+                                               Text="{Binding ClearingPins}" />
+                                    <TextBlock Grid.Column="5" Classes="setPoints" Classes.won="{Binding IsSetWon}"
+                                               Text="{i18n:Resx KeyBinding={Binding SetPoints}}" />
+                                </Grid>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    <Grid Classes="laneRow sum" ColumnDefinitions="90,72,72,72,56,48">
+                        <TextBlock Text="{i18n:Resx ResultsView.Sum}" />
+                        <TextBlock Grid.Column="1" Text="{i18n:Resx KeyBinding={Binding TotalFullPins}}" />
+                        <TextBlock Grid.Column="2" Text="{i18n:Resx KeyBinding={Binding TotalTotalPins}}" />
+                        <TextBlock Grid.Column="3" Text="{i18n:Resx KeyBinding={Binding TotalMisses}}" />
+                        <TextBlock Grid.Column="4" Text="{i18n:Resx KeyBinding={Binding TotalClearingPins}}" />
+                        <TextBlock Grid.Column="5" Text="{i18n:Resx KeyBinding={Binding TotalSetPoints}}" />
+                    </Grid>
+                </StackPanel>
+            </Panel>
+        </DataTemplate>
+
+        <!-- errors, unusual values, incomplete lanes; "did not play" for a player without results (Q57) -->
+        <DataTemplate x:Key="SideMessagesTemplate" x:DataType="vm:ResultSide">
+            <StackPanel Spacing="4">
+                <ItemsControl ItemsSource="{Binding Messages}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:ResultMessage">
+                            <TextBlock Classes="resultMessage" TextWrapping="Wrap"
+                                       Classes.error="{Binding IsError}" Classes.warning="{Binding IsWarning}"
+                                       Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+                <!-- not in the tab order: Enter and Tab go from field to field -->
+                <HyperlinkButton IsVisible="{Binding CanSetDidNotPlay}" IsTabStop="False"
+                                 Command="{Binding DidNotPlayCommand}" CommandParameter="{Binding}"
+                                 Content="{i18n:Resx KeyBinding={Binding DidNotPlayText}}" />
+            </StackPanel>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- area "Results" (ADR-0020, Q84, docs/design/m5-mockup.html): one card per duel or pairing -->
+    <ScrollViewer>
+        <StackPanel Margin="28,20" Spacing="14">
+            <!-- no player yet: results need a player on the position (Q85) -->
+            <Border Classes="card" IsVisible="{Binding !HasPlayers}">
+                <StackPanel Spacing="8">
+                    <TextBlock FontWeight="Bold" Text="{i18n:Resx ResultsView.NoPlayers}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx ResultsView.NoPlayersHint}" />
+                    <Button Classes="accent" HorizontalAlignment="Left" Command="{Binding ShowLineUpCommand}"
+                            Content="{i18n:Resx ResultsView.GoToLineUp}" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Lead}}"
+                       IsVisible="{Binding HasPlayers}" />
+
+            <ItemsControl ItemsSource="{Binding Duels}" IsVisible="{Binding HasPlayers}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="14" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:ResultDuel">
+                        <Border Classes="duel">
+                            <DockPanel>
+                                <Border DockPanel.Dock="Top" Classes="duelHeader">
+                                    <DockPanel>
+                                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6">
+                                            <Border Classes="chip" IsVisible="{Binding Difference, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <TextBlock Text="{i18n:Resx KeyBinding={Binding Difference}}" />
+                                            </Border>
+                                            <Border Classes="chip" IsVisible="{Binding MatchPoints, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                                <TextBlock Text="{i18n:Resx KeyBinding={Binding MatchPoints}}" />
+                                            </Border>
+                                        </StackPanel>
+                                        <TextBlock Classes="duelTitle" Text="{i18n:Resx KeyBinding={Binding Title}}" />
+                                    </DockPanel>
+                                </Border>
+                                <!-- both sides share the rows: header, lanes, messages; so the lanes are side by side -->
+                                <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
+                                    <Border Grid.RowSpan="3" Grid.Column="1" Classes="sideDivider" />
+                                    <ContentControl Classes="sideCell" Content="{Binding Host}" ContentTemplate="{StaticResource SideHeaderTemplate}" />
+                                    <ContentControl Grid.Column="1" Classes="sideCell" Content="{Binding Guest}" ContentTemplate="{StaticResource SideHeaderTemplate}" />
+                                    <ContentControl Grid.Row="1" Classes="sideCell" Content="{Binding Host}" ContentTemplate="{StaticResource SideTableTemplate}" />
+                                    <ContentControl Grid.Row="1" Grid.Column="1" Classes="sideCell" Content="{Binding Guest}" ContentTemplate="{StaticResource SideTableTemplate}" />
+                                    <ContentControl Grid.Row="2" Classes="sideCell" Content="{Binding Host}" ContentTemplate="{StaticResource SideMessagesTemplate}" />
+                                    <ContentControl Grid.Row="2" Grid.Column="1" Classes="sideCell" Content="{Binding Guest}" ContentTemplate="{StaticResource SideMessagesTemplate}" />
+                                </Grid>
+                            </DockPanel>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

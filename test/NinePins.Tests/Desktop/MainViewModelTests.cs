@@ -134,7 +134,7 @@ public class MainViewModelTests : DatabaseTestBase
             _localizer,
             TestPages.Version,
             Database,
-            () => new StartViewModel(Database, _navigation, () => TestPages.CreateMasterData(Database), () => TestPages.CreateSettings(_navigation, Database)),
+            () => TestPages.CreateStart(_navigation, Database),
             () => TestPages.CreateSetup(_navigation, Database),
             () => TestPages.CreateAbout(_navigation));
     }

@@ -120,20 +120,88 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
   flush between freeing and reusing a pass number is not needed, every save stores one player
   in its own transaction
 
-## M5 – Match report workflow
-- ☐ "Start new match report" with minimal input (smart defaults from league/teams)
-- ☐ Line-up per team incl. substitutes; load the age groups for `SetPlayer`/`SetSubstitute`;
-  action to refresh the copied master data (`RefreshMasterData`), suggested after changing the
-  date or league
-- ☐ Fast manual result entry (keyboard-friendly, live totals, error highlighting); a quick input
-  "did not play" (0 / 0 / 0 on every lane) for a named player of a team playing short (Q57)
-- ☐ Header data, checklist, remarks, names
-- ☐ Continue unfinished reports; finish a report; delete a report in progress (Q69)
-- ☐ Start screen with recent / unfinished reports
-- ☐ The first dialog that is no message box (e.g. choosing a player or a report): generalize the
-  overlay of `DialogService` to dialog view models with a result (`DialogViewModel<TResult>`, shown
-  by the `ViewLocator`, `MessageBoxViewModel` becomes one of them) instead of a dialog per view type;
-  moved from M4, where *Take over* needed no dialog
+## M5 – Match report workflow ☑ (completed 2026-11-17)
+UI decisions: ADR-0020, mockup `docs/design/m5-mockup.html`; questions Q84–Q94. Version 0.5.0 (Q79).
+- ☑ "Start new match report" with minimal input (defaults from the last report and the league, Q86):
+  tile on the start page, page *New match report* (leagues of the current season; the last report is
+  the one with the latest date, of equal dates the one created last; a league of an earlier season is
+  matched by name), host and guest from the active teams registered in the league, game system and
+  players per team changeable with *Set differently*; *Create* stores the report with the venue data
+  and replaces the page by the report page (`NavigationService.ReplaceAsync`), which at first showed the
+  game data read-only (editable since the header data step)
+- ☑ Default match type of the league (`League.MatchType`, migration `AddLeagueMatchType`: stored leagues
+  become league matches, "Freundschaftsspiel" a club match; first-time setup: club match for
+  "Freundschaftsspiel"), field in the league form, copied into a new report and preselected on the page
+  *New match report* when the league is chosen (Q86)
+- ☑ Line-up per team incl. substitutes: the report page gets the numbered areas as tabs (so far
+  *1 Game* read-only and *2 Line-up* with the badge "filled/total" and a check mark when complete; a
+  new report opens in the line-up), one card per position, every change stored at once in a session
+  of its own (ADR-0020); player selection as the first `DialogViewModel<TResult>` (below): players with
+  a playing right in the league (or of the club), stand-ins of the club as `[E]`/`[OE]`, players of
+  other clubs after a search of two letters (warning "no playing right"), players already lined up
+  shown but not selectable, archived players not offered; the age groups of the season are loaded for
+  `SetPlayer`/`SetSubstitute`; substitute with optional *from throw* and the remark "B für A ab Wurf
+  N." (`SubstitutionRemark`, Q88), removing it reminds of the remarks; warnings at the position (no
+  playing right) and the team (too many substitutions); errors of the domain (e.g. results entered)
+  in a message box
+- ☑ Fast manual result entry (keyboard-friendly, live totals, error highlighting); a quick input
+  "did not play" (0 / 0 / 0 on every lane) for a named player of a team playing short (Q57): area
+  *3 Results* with one card per duel/pairing, host left, guest right, the lanes as rows on the same
+  height (one grid per card, player and substitute in one line "A / B"); full pins, total pins and
+  misses entered, clearing pins and set points calculated, sums, placement and duel MP; a value is
+  taken when its field is left, a lane stored when complete and valid, removed when all three values
+  are cleared; Enter and Tab go through all result fields in the order of the view (host lanes, guest
+  lanes, next duel) and from the last field back to the first one, ↑/↓ change the lane; errors red at the field (domain
+  rules of `LaneResult` and `GameSystemRules.CheckLaneResult`), unusual values yellow (Q65),
+  incomplete lanes noted; leaving the report with such input asks *Correct* / *Discard*; tab badge
+  "entered/total", errors and warnings; score bar above the tabs (MP large, 100/200 throws the pins;
+  pins and SP per team, MP for the pins, intermediate or final score with TP) and the pin difference
+  of the lanes entered on both sides (`PinDifference`) also per duel; a report in progress with a
+  complete line-up opens in the results; the lane label (*1. Satz* / *Bahn 1*, Q93) comes from the
+  texts per game system
+- ☑ Start screen with recent / unfinished reports and continue reports (Q91), done before the result
+  entry, so created reports can be opened again: tile *Continue match report* ("n reports in
+  progress · search finished reports") always opens the page *Match reports*; below the tiles the last
+  five reports, the ones in progress first; page *Match reports*: the reports in progress (progress of
+  line-up or results) with *Delete* after a confirmation that it cannot be undone
+  (`MatchReport.IsDeletable`, Q69), below them the finished reports (and the aborted ones, marked
+  *aborted*, since aborting a match), newest first, with the result and *corrected* for a reopened one, a search (teams, league, date, match number) and a season filter
+  (default: the current season, *All seasons*); a report opens in the line-up while it is incomplete,
+  then in the results (since the result entry; also with a position left empty once a result is
+  entered, Q57); a finished or aborted report in the area
+  *Finish* (since finishing a report)
+- ☑ The first dialog that is no message box (choosing a player): the overlay of `DialogService`
+  shows dialog view models with a result (`DialogViewModel<TResult>`, shown by the `ViewLocator`,
+  `MessageBoxViewModel` is one of them, `IDialogService.ShowAsync<TResult>`) instead of a dialog per
+  view type; moved from M4, where *Take over* needed no dialog (ADR-0020)
+- ☑ Header data, checklist, remarks, names; action to refresh the copied master data
+  (`RefreshMasterData`), suggested after changing the date or league (banner in the mockup; moved
+  from the line-up, as its trigger is the change of date or league): area *1 Game* editable
+  (`GameDataViewModel`): league (leagues of the season of the report's league), host and guest (active
+  teams registered in the league; fixed while a player of the team is lined up, Q92), date, match number,
+  match day, start and end time typed ("1305", "13.05", "13:05") or *Now* (Q87) with the duration and the
+  estimated playing time, match type, referee, game system and association read-only, the venue data in
+  an expander (changed for this report only, Q34), the warnings of the header data (Q65); tab with a check
+  mark when start and end time are entered, otherwise "n open"; *Copy master data again* always in the
+  area, after a change of date or league suggested by a banner above the areas (*Copy again* / *Not
+  now*). Area *4 Finish* so far without the check (`FinishViewModel`): checklist of the association and
+  *referee OK* per team as yes/no (a second click removes the answer), team captains as free text with
+  suggestions from the line-up and the registration (Q89; shown when the box gets the focus, stored when
+  the focus leaves the box or a suggestion is chosen), remarks; the check follows in the next item. Every value stored at once when it is
+  chosen or its field is left; rejected input stays at the field and leaving the report asks *Correct* /
+  *Discard* for all areas
+- ☑ Finish a report (area *4 Finish*: missing data and warnings, Q61, Q90), read-only afterwards with
+  *Reopen*; delete a report in progress (Q69) in the report, after a confirmation that it
+  cannot be undone (in the list: done, above): the area *Finish* shows on the right the check, *Still missing*
+  (`GetFinishErrors`) and *Hints* (`MatchReportWarnings`, with position and lane), a click shows the area;
+  tab badge "n open" or "ready", a check mark when finished. *Finish match report*: input of any area that
+  is not stored and missing data are listed with *Go to the first one*; if only the end time is missing,
+  the current time is offered (Q87); warnings are confirmed with *Check again* / *Finish anyway*, otherwise
+  a confirmation. A finished report is read-only in every area, a banner above the areas offers *Reopen*,
+  the area shows final score, set points, pins, table points and how often it was reopened; it opens in this
+  area. *Reopen* and *Delete match report* (only in progress, the question of the list, then back to the
+  previous page) after a confirmation
+- ☑ Abort a match (Q94): state `Aborted` in `MatchReportState` (no migration needed: the state is stored as a number without a constraint), `MatchReport.Abort()`, read-only like a finished report (`ValidationError.MatchReportAborted`), reopen without counting a correction, not deletable; shown in the list with the finished reports, marked *aborted*: *Abort match* in the area *Finish* after a confirmation (*Continue playing* / *Abort match*; with empty remarks also *Enter reason*, which puts the cursor into the remarks); input that is not stored prevents it; the area shows the score at the abort, set points, pins and the lanes entered, the score bar "Score at the abort", a banner above the areas *Reopen*; the tab and the list show *aborted*, the report opens in the area *Finish*
 
 ## M5b – Live score window (may also move to a later version)
 - ☐ Second window for a projector / second large monitor showing the live score
@@ -142,8 +210,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 ## M6 – PDF export
 - ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players)
 - ☐ Layout selection
-- ☐ Export a match report as PDF
-- ☐ Tally sheet (*Abrechnungsblatt*) as PDF/print, available once the line-up is complete
+- ☐ Export a match report as PDF; finishing a report opens the PDF preview (Q90)
+- ☐ Tally sheet (*Abrechnungsblatt*) as PDF/print, available at any time; positions without a player are printed without a name (Q85)
 
 ## Cross-cutting
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)

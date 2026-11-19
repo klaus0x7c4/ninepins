@@ -7,6 +7,12 @@
   <!-- logo: the nine pins in diamond formation as on the pin deck; filled, 18 × 18 grid -->
   <StreamGeometry x:Key="Icon.Logo">M10.6 2.5A1.6 1.6 0 1 1 7.4 2.5A1.6 1.6 0 1 1 10.6 2.5Z M7.35 5.75A1.6 1.6 0 1 1 4.15 5.75A1.6 1.6 0 1 1 7.35 5.75Z M13.85 5.75A1.6 1.6 0 1 1 10.65 5.75A1.6 1.6 0 1 1 13.85 5.75Z M4.1 9A1.6 1.6 0 1 1 0.9 9A1.6 1.6 0 1 1 4.1 9Z M10.9 9A1.9 1.9 0 1 1 7.1 9A1.9 1.9 0 1 1 10.9 9Z M17.1 9A1.6 1.6 0 1 1 13.9 9A1.6 1.6 0 1 1 17.1 9Z M7.35 12.25A1.6 1.6 0 1 1 4.15 12.25A1.6 1.6 0 1 1 7.35 12.25Z M13.85 12.25A1.6 1.6 0 1 1 10.65 12.25A1.6 1.6 0 1 1 13.85 12.25Z M10.6 15.5A1.6 1.6 0 1 1 7.4 15.5A1.6 1.6 0 1 1 10.6 15.5Z</StreamGeometry>
 
+  <!-- sheet with lines and a plus at the bottom right: new match report -->
+  <StreamGeometry x:Key="Icon.NewReport">M17 11V5.5A1.5 1.5 0 0 0 15.5 4H6.5A1.5 1.5 0 0 0 5 5.5V18.5A1.5 1.5 0 0 0 6.5 20H12 M8.5 8.5H13.5 M8.5 12H13.5 M8.5 15.5H10.5 M18 14.5V21.5 M14.5 18H21.5</StreamGeometry>
+
+  <!-- sheet with lines and a check mark at the bottom right: continue a match report -->
+  <StreamGeometry x:Key="Icon.ContinueReport">M17 10.5V5.5A1.5 1.5 0 0 0 15.5 4H6.5A1.5 1.5 0 0 0 5 5.5V18.5A1.5 1.5 0 0 0 6.5 20H11 M8.5 8.5H13.5 M8.5 12H11.5 M13.5 17L16 19.5L21 14</StreamGeometry>
+
   <!-- person with a list -->
   <StreamGeometry x:Key="Icon.MasterData">M12 8.5A3 3 0 1 1 6 8.5A3 3 0 1 1 12 8.5Z M3.5 19C4.25 15.5 6.5 14 9 14S13.75 15.5 14.5 19 M15 7H20.5 M15 10.5H20.5 M16.5 14H20.5</StreamGeometry>
 
@@ -29,4 +35,7 @@
   <StreamGeometry x:Key="Icon.Remove">M7 7L17 17 M17 7L7 17</StreamGeometry>
   <StreamGeometry x:Key="Icon.MoveUp">M12 19V5 M6 11L12 5L18 11</StreamGeometry>
   <StreamGeometry x:Key="Icon.MoveDown">M12 5V19 M6 13L12 19L18 13</StreamGeometry>
+
+  <!-- check mark: a finished area of the match report -->
+  <StreamGeometry x:Key="Icon.Check">M5 12.5L10 17.5L19 7</StreamGeometry>
 </ResourceDictionary>

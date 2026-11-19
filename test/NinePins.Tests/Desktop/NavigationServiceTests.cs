@@ -48,6 +48,37 @@ public class NavigationServiceTests
     }
 
     [Fact]
+    public async Task ReplaceAsync_CurrentPageAllowsLeaving_GoingBackSkipsReplacedPage()
+    {
+        var start = new TestPage();
+        var replaced = new TestPage();
+        var next = new TestPage();
+        _navigation.Start(start);
+        await _navigation.NavigateToAsync(replaced);
+
+        var navigated = await _navigation.ReplaceAsync(next);
+        await _navigation.GoBackAsync();
+
+        Assert.True(navigated);
+        Assert.Equal(1, replaced.NavigatingFromCount);
+        Assert.Equal(1, next.NavigatedToCount);
+        Assert.Same(start, _navigation.CurrentPage);
+        Assert.False(_navigation.CanGoBack);
+    }
+
+    [Fact]
+    public async Task ReplaceAsync_CurrentPageCancels_StaysOnCurrentPage()
+    {
+        var start = new TestPage { CanLeave = false };
+        _navigation.Start(start);
+
+        var navigated = await _navigation.ReplaceAsync(new TestPage());
+
+        Assert.False(navigated);
+        Assert.Same(start, _navigation.CurrentPage);
+    }
+
+    [Fact]
     public async Task NavigateToAsync_CurrentPageCancels_StaysOnCurrentPage()
     {
         var start = new TestPage { CanLeave = false };

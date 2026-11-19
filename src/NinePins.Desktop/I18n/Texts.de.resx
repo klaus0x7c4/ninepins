@@ -717,6 +717,18 @@
   <data name="ValidationError.AgeGroupGenderRequired" xml:space="preserve">
     <value>Bitte das Geschlecht wählen.</value>
   </data>
+  <data name="ValidationError.MatchReportLeagueRequired" xml:space="preserve">
+    <value>Bitte eine Liga wählen. Ligen werden in den Stammdaten angelegt.</value>
+  </data>
+  <data name="ValidationError.MatchReportHostTeamRequired" xml:space="preserve">
+    <value>Bitte die Heimmannschaft wählen.</value>
+  </data>
+  <data name="ValidationError.MatchReportGuestTeamRequired" xml:space="preserve">
+    <value>Bitte die Gastmannschaft wählen.</value>
+  </data>
+  <data name="ValidationError.MatchReportDateRequired" xml:space="preserve">
+    <value>Bitte das Datum eingeben.</value>
+  </data>
   <data name="FilePicker.Images" xml:space="preserve">
     <value>Bilder</value>
   </data>
@@ -827,6 +839,12 @@
   </data>
   <data name="LeagueForm.Category" xml:space="preserve">
     <value>Kategorie</value>
+  </data>
+  <data name="LeagueForm.MatchType" xml:space="preserve">
+    <value>Spielart</value>
+  </data>
+  <data name="LeagueForm.MatchTypeHint" xml:space="preserve">
+    <value>Vorbelegung für neue Spielberichte.</value>
   </data>
   <data name="LeagueForm.GameSystem" xml:space="preserve">
     <value>Spielsystem</value>
@@ -1160,5 +1178,722 @@
   </data>
   <data name="MasterDataView.CannotCreateText" xml:space="preserve">
     <value>Bitte zuerst diese Angaben korrigieren:</value>
+  </data>
+  <data name="StartView.NewMatchReport" xml:space="preserve">
+    <value>Neuer Spielbericht</value>
+  </data>
+  <data name="StartView.NewMatchReport.Description" xml:space="preserve">
+    <value>Liga und Mannschaften wählen, Aufstellung eintragen, los geht's.</value>
+  </data>
+  <data name="NewMatchReportView.Title" xml:space="preserve">
+    <value>Neuer Spielbericht</value>
+  </data>
+  <data name="NewMatchReportView.Lead" xml:space="preserve">
+    <value>Alles Weitere (Kegelbahn, Checkliste, Altersklassen) übernimmt NinePins aus den Stammdaten. Diese Angaben lassen sich später im Bericht noch ändern.</value>
+  </data>
+  <data name="NewMatchReportView.League" xml:space="preserve">
+    <value>Liga</value>
+  </data>
+  <data name="NewMatchReportView.LeagueSeason" xml:space="preserve">
+    <value>Ligen der Saison {0}</value>
+  </data>
+  <data name="NewMatchReportView.LeagueFromLastReport" xml:space="preserve">
+    <value>Vorauswahl: Liga des letzten Spielberichts</value>
+  </data>
+  <data name="NewMatchReportView.HostTeam" xml:space="preserve">
+    <value>Heim</value>
+  </data>
+  <data name="NewMatchReportView.GuestTeam" xml:space="preserve">
+    <value>Gast</value>
+  </data>
+  <data name="NewMatchReportView.ChooseTeam" xml:space="preserve">
+    <value>bitte wählen</value>
+  </data>
+  <data name="NewMatchReportView.HostTeamFromLastReport" xml:space="preserve">
+    <value>wie beim letzten Bericht dieser Liga</value>
+  </data>
+  <data name="NewMatchReportView.TooFewTeams" xml:space="preserve">
+    <value>In dieser Liga sind weniger als zwei Mannschaften gemeldet. Mannschaften werden in den Stammdaten bei der Liga gemeldet.</value>
+  </data>
+  <data name="NewMatchReportView.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="NewMatchReportView.MatchType" xml:space="preserve">
+    <value>Spielart</value>
+  </data>
+  <data name="NewMatchReportView.MatchNumber" xml:space="preserve">
+    <value>Spielnummer</value>
+  </data>
+  <data name="NewMatchReportView.MatchDay" xml:space="preserve">
+    <value>Spieltag</value>
+  </data>
+  <data name="NewMatchReportView.LastMatchDay" xml:space="preserve">
+    <value>letzter Bericht dieser Liga: {0}. Spieltag</value>
+  </data>
+  <data name="NewMatchReportView.GameSystemSummary" xml:space="preserve">
+    <value>{0} · {1} Spieler je Mannschaft</value>
+  </data>
+  <data name="NewMatchReportView.LeagueDefault" xml:space="preserve">
+    <value>Vorgabe der Liga</value>
+  </data>
+  <data name="NewMatchReportView.CustomizeGameSystem" xml:space="preserve">
+    <value>Abweichend festlegen</value>
+  </data>
+  <data name="NewMatchReportView.GameSystem" xml:space="preserve">
+    <value>Spielsystem</value>
+  </data>
+  <data name="NewMatchReportView.PlayersPerTeam" xml:space="preserve">
+    <value>Spieler je Mannschaft</value>
+  </data>
+  <data name="NewMatchReportView.GameSystemFixedHint" xml:space="preserve">
+    <value>Wird beim Anlegen festgelegt und lässt sich danach nicht mehr ändern.</value>
+  </data>
+  <data name="NewMatchReportView.Create" xml:space="preserve">
+    <value>Anlegen und Aufstellung eintragen</value>
+  </data>
+  <data name="NewMatchReportView.CannotCreate" xml:space="preserve">
+    <value>Der Spielbericht kann nicht angelegt werden</value>
+  </data>
+  <data name="MatchReportView.Title" xml:space="preserve">
+    <value>Spielbericht</value>
+  </data>
+  <data name="MatchReportView.DateValue" xml:space="preserve">
+    <value>{0:d}</value>
+  </data>
+  <data name="MatchReportView.MatchDay" xml:space="preserve">
+    <value>{0}. Spieltag</value>
+  </data>
+  <data name="MatchReportView.GameSystem" xml:space="preserve">
+    <value>Spielsystem</value>
+  </data>
+  <data name="MatchReportView.AreaGame" xml:space="preserve">
+    <value>Spiel</value>
+  </data>
+  <data name="MatchReportView.AreaLineUp" xml:space="preserve">
+    <value>Aufstellung</value>
+  </data>
+  <data name="MatchReportView.Host" xml:space="preserve">
+    <value>Heim</value>
+  </data>
+  <data name="MatchReportView.Guest" xml:space="preserve">
+    <value>Gast</value>
+  </data>
+  <data name="MatchReportView.PassNumber" xml:space="preserve">
+    <value>Pass {0}</value>
+  </data>
+  <data name="MatchReportView.NoPassNumber" xml:space="preserve">
+    <value>ohne Passnummer</value>
+  </data>
+  <data name="MatchReportView.BirthMonth" xml:space="preserve">
+    <value>{0:MM/yyyy}</value>
+  </data>
+  <data name="LineUpView.Lead" xml:space="preserve">
+    <value>Position 1 spielt gegen Position 1 usw. Ergebnisse lassen sich eintragen, sobald auf der Position ein Spieler steht. Die restlichen Positionen können auch später noch besetzt werden.</value>
+  </data>
+  <data name="LineUpView.TeamHeading" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="LineUpView.Substitutions" xml:space="preserve">
+    <value>Auswechslungen {0} von {1}</value>
+  </data>
+  <data name="LineUpView.ChoosePlayer" xml:space="preserve">
+    <value>+ Spieler wählen</value>
+  </data>
+  <data name="LineUpView.EmptyHint" xml:space="preserve">
+    <value>Leer lassen, wenn die Mannschaft in Unterzahl spielt. Die Position zählt dann mit 0 Kegeln.</value>
+  </data>
+  <data name="LineUpView.ChangePlayer" xml:space="preserve">
+    <value>Ändern</value>
+  </data>
+  <data name="LineUpView.RemovePlayer" xml:space="preserve">
+    <value>Spieler entfernen</value>
+  </data>
+  <data name="LineUpView.RemoveSubstitute" xml:space="preserve">
+    <value>Auswechselspieler entfernen</value>
+  </data>
+  <data name="LineUpView.SubstituteLabel" xml:space="preserve">
+    <value>Ausw.</value>
+  </data>
+  <data name="LineUpView.AddSubstitute" xml:space="preserve">
+    <value>+ Auswechselspieler</value>
+  </data>
+  <data name="LineUpView.NoPlayingRight" xml:space="preserve">
+    <value>kein Spielrecht</value>
+  </data>
+  <data name="LineUpView.CannotChange" xml:space="preserve">
+    <value>Aufstellung nicht geändert</value>
+  </data>
+  <data name="LineUpView.SubstituteRemoved" xml:space="preserve">
+    <value>Auswechselspieler entfernt. Die Bemerkungen bitte bei Bedarf anpassen.</value>
+  </data>
+  <data name="LineUpView.RemarkAppended" xml:space="preserve">
+    <value>Auswechslung eingetragen und in die Bemerkungen geschrieben: „{0}“</value>
+  </data>
+  <data name="LineUpView.RemarkNotAppended" xml:space="preserve">
+    <value>Auswechslung eingetragen. Die Bemerkungen sind zu lang, deshalb wurde die Bemerkung nicht ergänzt: „{0}“. Bitte die Bemerkungen kürzen und sie unter Abschluss eintragen.</value>
+  </data>
+  <data name="PlayerSelectionView.PlayerHeading" xml:space="preserve">
+    <value>Spieler für {0} {1}</value>
+  </data>
+  <data name="PlayerSelectionView.SubstituteHeading" xml:space="preserve">
+    <value>Auswechselspieler für {0}</value>
+  </data>
+  <data name="PlayerSelectionView.SearchPlaceholder" xml:space="preserve">
+    <value>Name oder Passnummer</value>
+  </data>
+  <data name="PlayerSelectionView.FromThrow" xml:space="preserve">
+    <value>ab Wurf</value>
+  </data>
+  <data name="PlayerSelectionView.FromThrowInvalid" xml:space="preserve">
+    <value>Bitte einen Wurf von {0} bis {1} eingeben.</value>
+  </data>
+  <data name="PlayerSelectionView.AppendRemark" xml:space="preserve">
+    <value>„… für {0} ab Wurf …“ in die Bemerkungen schreiben</value>
+  </data>
+  <data name="PlayerSelectionView.PlayersWithPlayingRight" xml:space="preserve">
+    <value>Mit Spielrecht in {0}</value>
+  </data>
+  <data name="PlayerSelectionView.ClubPlayers" xml:space="preserve">
+    <value>Spieler von {0}</value>
+  </data>
+  <data name="PlayerSelectionView.NoMatch" xml:space="preserve">
+    <value>Kein Treffer.</value>
+  </data>
+  <data name="PlayerSelectionView.StandIns" xml:space="preserve">
+    <value>Ersatzspieler aus anderen Mannschaften des Vereins</value>
+  </data>
+  <data name="PlayerSelectionView.AsStandIn" xml:space="preserve">
+    <value>als [E]</value>
+  </data>
+  <data name="PlayerSelectionView.AsHigherStandIn" xml:space="preserve">
+    <value>als [OE]</value>
+  </data>
+  <data name="PlayerSelectionView.OtherPlayers" xml:space="preserve">
+    <value>Weitere Spieler (ergibt einen Hinweis „kein Spielrecht“)</value>
+  </data>
+  <data name="PlayerSelectionView.OtherPlayersHint" xml:space="preserve">
+    <value>Spieler anderer Vereine erscheinen nach einer Suche mit mindestens zwei Buchstaben.</value>
+  </data>
+  <data name="PlayerSelectionView.UsedAsPlayer" xml:space="preserve">
+    <value>schon aufgestellt: {0} {1}</value>
+  </data>
+  <data name="PlayerSelectionView.UsedAsSubstitute" xml:space="preserve">
+    <value>schon aufgestellt: {0} {1} (Ausw.)</value>
+  </data>
+  <data name="StartView.ContinueMatchReport" xml:space="preserve">
+    <value>Spielbericht fortsetzen</value>
+  </data>
+  <data name="StartView.ContinueMatchReport.Description.One" xml:space="preserve">
+    <value>{0} Bericht in Arbeit · abgeschlossene Berichte suchen</value>
+  </data>
+  <data name="StartView.ContinueMatchReport.Description.Other" xml:space="preserve">
+    <value>{0} Berichte in Arbeit · abgeschlossene Berichte suchen</value>
+  </data>
+  <data name="StartView.RecentReports" xml:space="preserve">
+    <value>Zuletzt bearbeitet</value>
+  </data>
+  <data name="MatchReportsView.Title" xml:space="preserve">
+    <value>Spielberichte</value>
+  </data>
+  <data name="MatchReportsView.InProgress" xml:space="preserve">
+    <value>In Arbeit</value>
+  </data>
+  <data name="MatchReportsView.InProgressChip" xml:space="preserve">
+    <value>in Arbeit</value>
+  </data>
+  <data name="MatchReportsView.NoReportInProgress" xml:space="preserve">
+    <value>Kein Spielbericht in Arbeit.</value>
+  </data>
+  <data name="MatchReportsView.Finished" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="MatchReportsView.NoFinishedReport" xml:space="preserve">
+    <value>Kein Spielbericht gefunden.</value>
+  </data>
+  <data name="MatchReportsView.SearchPlaceholder" xml:space="preserve">
+    <value>Mannschaft, Liga, Datum</value>
+  </data>
+  <data name="MatchReportsView.SeasonFilter" xml:space="preserve">
+    <value>Saison</value>
+  </data>
+  <data name="MatchReportsView.Season" xml:space="preserve">
+    <value>Saison {0}</value>
+  </data>
+  <data name="MatchReportsView.AllSeasons" xml:space="preserve">
+    <value>Alle Saisons</value>
+  </data>
+  <data name="MatchReportsView.Delete" xml:space="preserve">
+    <value>Löschen</value>
+  </data>
+  <data name="MatchReportsView.DeleteTitle" xml:space="preserve">
+    <value>Spielbericht löschen?</value>
+  </data>
+  <data name="MatchReportsView.DeleteQuestion" xml:space="preserve">
+    <value>Der Spielbericht „{0}“ vom {1} wird mit Aufstellung und Ergebnissen gelöscht. Das kann nicht rückgängig gemacht werden.</value>
+  </data>
+  <data name="MatchReportsView.Corrected" xml:space="preserve">
+    <value>korrigiert</value>
+  </data>
+  <data name="MatchReportsView.LineUpProgress" xml:space="preserve">
+    <value>Aufstellung {0} von {1}</value>
+  </data>
+  <data name="MatchReportsView.ResultsProgress.Throws120" xml:space="preserve">
+    <value>Ergebnisse {0} von {1} Sätzen</value>
+  </data>
+  <data name="MatchReportsView.ResultsProgress.Throws100" xml:space="preserve">
+    <value>Ergebnisse {0} von {1} Bahnen</value>
+  </data>
+  <data name="MatchReportsView.ResultsProgress.Throws200" xml:space="preserve">
+    <value>Ergebnisse {0} von {1} Bahnen</value>
+  </data>
+  <data name="MatchReportsView.MatchPointsResult" xml:space="preserve">
+    <value>{0:0.#} : {1:0.#}</value>
+  </data>
+  <data name="MatchReportsView.PinsResult" xml:space="preserve">
+    <value>{0:N0} : {1:N0}</value>
+  </data>
+  <data name="MatchReportView.AreaResults" xml:space="preserve">
+    <value>Ergebnisse</value>
+  </data>
+  <data name="MatchReportView.PointsValue" xml:space="preserve">
+    <value>{0:0.#}</value>
+  </data>
+  <data name="MatchReportView.PinsValue" xml:space="preserve">
+    <value>{0:N0}</value>
+  </data>
+  <data name="MatchReportView.PinsEven" xml:space="preserve">
+    <value>Kegel gleichauf</value>
+  </data>
+  <data name="MatchReportView.HostLeads" xml:space="preserve">
+    <value>+ {0:N0} Kegel −</value>
+  </data>
+  <data name="MatchReportView.GuestLeads" xml:space="preserve">
+    <value>− {0:N0} Kegel +</value>
+  </data>
+  <data name="ScoreBar.Pins" xml:space="preserve">
+    <value>KEGEL</value>
+  </data>
+  <data name="ScoreBar.SetPoints" xml:space="preserve">
+    <value>SP</value>
+  </data>
+  <data name="ScoreBar.MatchPointsForPins" xml:space="preserve">
+    <value>MP KEGEL</value>
+  </data>
+  <data name="ScoreBar.AdditionalMatchPoints" xml:space="preserve">
+    <value>+{0:0.#}</value>
+  </data>
+  <data name="ScoreBar.IntermediateMatchPoints" xml:space="preserve">
+    <value>ZWISCHENSTAND MP</value>
+  </data>
+  <data name="ScoreBar.IntermediatePins" xml:space="preserve">
+    <value>ZWISCHENSTAND KEGEL</value>
+  </data>
+  <data name="ScoreBar.FinalScore" xml:space="preserve">
+    <value>ENDSTAND · TP {0} : {1}</value>
+  </data>
+  <data name="ScoreBar.DifferenceHint" xml:space="preserve">
+    <value>Verglichen werden nur Sätze, die beide Seiten schon eingetragen haben.</value>
+  </data>
+  <data name="ResultsView.Lead.Throws120" xml:space="preserve">
+    <value>Je Spieler und Satz: Volle, Gesamt und Fehlwürfe. Abräumer und Satzpunkte rechnet NinePins aus. Enter springt ins nächste Feld, ↑ und ↓ wechseln den Satz.</value>
+  </data>
+  <data name="ResultsView.Lead.Throws100" xml:space="preserve">
+    <value>Je Spieler und Bahn: Volle, Gesamt und Fehlwürfe. Abräumer und Summen rechnet NinePins aus. Enter springt ins nächste Feld, ↑ und ↓ wechseln die Bahn.</value>
+  </data>
+  <data name="ResultsView.Lead.Throws200" xml:space="preserve">
+    <value>%ResultsView.Lead.Throws100%</value>
+  </data>
+  <data name="ResultsView.LaneHeader.Throws120" xml:space="preserve">
+    <value>Satz</value>
+  </data>
+  <data name="ResultsView.LaneHeader.Throws100" xml:space="preserve">
+    <value>Bahn</value>
+  </data>
+  <data name="ResultsView.LaneHeader.Throws200" xml:space="preserve">
+    <value>Bahn</value>
+  </data>
+  <data name="ResultsView.Lane.Throws120" xml:space="preserve">
+    <value>{0}. Satz</value>
+  </data>
+  <data name="ResultsView.Lane.Throws100" xml:space="preserve">
+    <value>Bahn {0}</value>
+  </data>
+  <data name="ResultsView.Lane.Throws200" xml:space="preserve">
+    <value>Bahn {0}</value>
+  </data>
+  <data name="ResultsView.Duel.Throws120" xml:space="preserve">
+    <value>Duell {0}</value>
+  </data>
+  <data name="ResultsView.Duel.Throws100" xml:space="preserve">
+    <value>Paarung {0}</value>
+  </data>
+  <data name="ResultsView.Duel.Throws200" xml:space="preserve">
+    <value>Paarung {0}</value>
+  </data>
+  <data name="ResultsView.DidNotPlay.Throws120" xml:space="preserve">
+    <value>Hat nicht gespielt (0 / 0 / 0 in allen Sätzen)</value>
+  </data>
+  <data name="ResultsView.DidNotPlay.Throws100" xml:space="preserve">
+    <value>Hat nicht gespielt (0 / 0 / 0 auf allen Bahnen)</value>
+  </data>
+  <data name="ResultsView.DidNotPlay.Throws200" xml:space="preserve">
+    <value>%ResultsView.DidNotPlay.Throws100%</value>
+  </data>
+  <data name="ResultsView.FullPins" xml:space="preserve">
+    <value>Volle</value>
+  </data>
+  <data name="ResultsView.TotalPins" xml:space="preserve">
+    <value>Ges.</value>
+  </data>
+  <data name="ResultsView.Misses" xml:space="preserve">
+    <value>FW</value>
+  </data>
+  <data name="ResultsView.ClearingPins" xml:space="preserve">
+    <value>Abr.</value>
+  </data>
+  <data name="ResultsView.SetPoints" xml:space="preserve">
+    <value>SP</value>
+  </data>
+  <data name="ResultsView.Sum" xml:space="preserve">
+    <value>Summe</value>
+  </data>
+  <data name="ResultsView.SideTag" xml:space="preserve">
+    <value>{0} {1}</value>
+  </data>
+  <data name="ResultsView.EmptyPosition" xml:space="preserve">
+    <value>Position leer, zählt mit 0 Kegeln</value>
+  </data>
+  <data name="ResultsView.ShowLineUp" xml:space="preserve">
+    <value>Spieler aufstellen</value>
+  </data>
+  <data name="ResultsView.NoPlayers" xml:space="preserve">
+    <value>Noch keine Spieler aufgestellt.</value>
+  </data>
+  <data name="ResultsView.NoPlayersHint" xml:space="preserve">
+    <value>Ergebnisse können eingetragen werden, sobald auf einer Position ein Spieler steht.</value>
+  </data>
+  <data name="ResultsView.GoToLineUp" xml:space="preserve">
+    <value>Zur Aufstellung</value>
+  </data>
+  <data name="ResultsView.Placement" xml:space="preserve">
+    <value>Platz {0}</value>
+  </data>
+  <data name="ResultsView.DuelMatchPoints" xml:space="preserve">
+    <value>MP {0:0.#} : {1:0.#}</value>
+  </data>
+  <data name="ResultsView.LaneMessage" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="ResultsView.LaneWarning" xml:space="preserve">
+    <value>{0}: {1} Bitte prüfen.</value>
+  </data>
+  <data name="ResultsView.Incomplete" xml:space="preserve">
+    <value>unvollständig, wird gespeichert, sobald Volle, Gesamt und Fehlwürfe eingetragen sind</value>
+  </data>
+  <data name="ResultsView.NotANumber" xml:space="preserve">
+    <value>Bitte eine ganze Zahl eingeben.</value>
+  </data>
+  <data name="ResultsView.PendingLane" xml:space="preserve">
+    <value>{0} {1}, {2}: {3}</value>
+  </data>
+  <data name="ResultsView.ErrorCount.One" xml:space="preserve">
+    <value>{0} Fehler</value>
+  </data>
+  <data name="ResultsView.ErrorCount.Other" xml:space="preserve">
+    <value>{0} Fehler</value>
+  </data>
+  <data name="ResultsView.WarningCount.One" xml:space="preserve">
+    <value>{0} Hinweis</value>
+  </data>
+  <data name="ResultsView.WarningCount.Other" xml:space="preserve">
+    <value>{0} Hinweise</value>
+  </data>
+  <data name="MatchReportView.AreaFinish" xml:space="preserve">
+    <value>Abschluss</value>
+  </data>
+  <data name="GameDataView.League" xml:space="preserve">
+    <value>Liga</value>
+  </data>
+  <data name="GameDataView.Date" xml:space="preserve">
+    <value>Datum</value>
+  </data>
+  <data name="GameDataView.MatchNumber" xml:space="preserve">
+    <value>Spielnummer</value>
+  </data>
+  <data name="GameDataView.MatchDay" xml:space="preserve">
+    <value>Spieltag</value>
+  </data>
+  <data name="GameDataView.StartTime" xml:space="preserve">
+    <value>Spielbeginn</value>
+  </data>
+  <data name="GameDataView.EndTime" xml:space="preserve">
+    <value>Spielende</value>
+  </data>
+  <data name="GameDataView.MatchType" xml:space="preserve">
+    <value>Spielart</value>
+  </data>
+  <data name="GameDataView.RefereeName" xml:space="preserve">
+    <value>Schiedsrichter</value>
+  </data>
+  <data name="GameDataView.Association" xml:space="preserve">
+    <value>Verband</value>
+  </data>
+  <data name="GameDataView.AssociationHint" xml:space="preserve">
+    <value>bestimmt Kopf und Checkliste</value>
+  </data>
+  <data name="GameDataView.GameSystemHint" xml:space="preserve">
+    <value>beim Anlegen festgelegt</value>
+  </data>
+  <data name="GameDataView.TeamFixed" xml:space="preserve">
+    <value>Fest, weil schon Spieler aufgestellt sind.</value>
+  </data>
+  <data name="GameDataView.Now" xml:space="preserve">
+    <value>Jetzt</value>
+  </data>
+  <data name="GameDataView.NowHint" xml:space="preserve">
+    <value>Aktuelle Uhrzeit des PCs eintragen</value>
+  </data>
+  <data name="GameDataView.TimeWatermark" xml:space="preserve">
+    <value>z. B. 13:05</value>
+  </data>
+  <data name="GameDataView.TimeInvalid" xml:space="preserve">
+    <value>Bitte eine Uhrzeit wie 13:05 eingeben.</value>
+  </data>
+  <data name="GameDataView.Duration" xml:space="preserve">
+    <value>Dauer {0} h</value>
+  </data>
+  <data name="GameDataView.DurationNextDay" xml:space="preserve">
+    <value>Dauer {0} h bis zum nächsten Tag</value>
+  </data>
+  <data name="GameDataView.PlayingTime" xml:space="preserve">
+    <value>reine Spielzeit etwa {0} h</value>
+  </data>
+  <data name="GameDataView.MissingCount.One" xml:space="preserve">
+    <value>{0} offen</value>
+  </data>
+  <data name="GameDataView.MissingCount.Other" xml:space="preserve">
+    <value>{0} offen</value>
+  </data>
+  <data name="GameDataView.Venue" xml:space="preserve">
+    <value>Kegelbahn</value>
+  </data>
+  <data name="GameDataView.VenueHint" xml:space="preserve">
+    <value>aus den Einstellungen übernommen, hier nur für diesen Bericht änderbar</value>
+  </data>
+  <data name="GameDataView.LaneCount.One" xml:space="preserve">
+    <value>{0} Bahn</value>
+  </data>
+  <data name="GameDataView.LaneCount.Other" xml:space="preserve">
+    <value>{0} Bahnen</value>
+  </data>
+  <data name="GameDataView.RefreshMasterData" xml:space="preserve">
+    <value>Stammdaten neu übernehmen</value>
+  </data>
+  <data name="GameDataView.RefreshMasterDataHint" xml:space="preserve">
+    <value>Namen, Altersklassen und Liga-Angaben, z. B. nach einer Korrektur in den Stammdaten</value>
+  </data>
+  <data name="GameDataView.RefreshSuggestion" xml:space="preserve">
+    <value>Datum oder Liga wurde geändert. Sollen Namen, Altersklassen und Liga-Angaben neu aus den Stammdaten übernommen werden?</value>
+  </data>
+  <data name="GameDataView.RefreshNow" xml:space="preserve">
+    <value>Neu übernehmen</value>
+  </data>
+  <data name="GameDataView.RefreshLater" xml:space="preserve">
+    <value>Nicht jetzt</value>
+  </data>
+  <data name="GameDataView.MasterDataRefreshed" xml:space="preserve">
+    <value>Namen, Altersklassen und Liga-Angaben wurden neu aus den Stammdaten übernommen.</value>
+  </data>
+  <data name="GameDataView.CannotRefresh" xml:space="preserve">
+    <value>Stammdaten können nicht übernommen werden</value>
+  </data>
+  <data name="FinishView.Checklist" xml:space="preserve">
+    <value>Checkliste {0}</value>
+  </data>
+  <data name="FinishView.RefereeOk" xml:space="preserve">
+    <value>Schiedsrichter in Ordnung ({0})</value>
+  </data>
+  <data name="FinishView.Yes" xml:space="preserve">
+    <value>Ja</value>
+  </data>
+  <data name="FinishView.No" xml:space="preserve">
+    <value>Nein</value>
+  </data>
+  <data name="FinishView.Captains" xml:space="preserve">
+    <value>Mannschaftsführer</value>
+  </data>
+  <data name="FinishView.Captain" xml:space="preserve">
+    <value>{0}: {1}</value>
+  </data>
+  <data name="FinishView.CaptainHint" xml:space="preserve">
+    <value>Freitext; Vorschläge aus Aufstellung und Meldung</value>
+  </data>
+  <data name="FinishView.Remarks" xml:space="preserve">
+    <value>Bemerkungen</value>
+  </data>
+  <data name="FinishView.RemarksHint" xml:space="preserve">
+    <value>Wird auf den Spielbericht gedruckt, z. B. Auswechslungen oder Vorkommnisse.</value>
+  </data>
+  <data name="MatchReportView.FinishedBanner" xml:space="preserve">
+    <value>Der Spielbericht ist abgeschlossen und schreibgeschützt. Für Korrekturen wieder öffnen.</value>
+  </data>
+  <data name="FinishView.Check" xml:space="preserve">
+    <value>Prüfung</value>
+  </data>
+  <data name="FinishView.Missing" xml:space="preserve">
+    <value>Fehlt noch</value>
+  </data>
+  <data name="FinishView.Warnings" xml:space="preserve">
+    <value>Hinweise</value>
+  </data>
+  <data name="FinishView.NothingMissing" xml:space="preserve">
+    <value>Alles Nötige ist eingetragen.</value>
+  </data>
+  <data name="FinishView.Ready" xml:space="preserve">
+    <value>bereit</value>
+  </data>
+  <data name="FinishView.Finish" xml:space="preserve">
+    <value>Spielbericht abschließen</value>
+  </data>
+  <data name="FinishView.Delete" xml:space="preserve">
+    <value>Spielbericht löschen</value>
+  </data>
+  <data name="FinishView.PendingInput" xml:space="preserve">
+    <value>Bereich „{0}“: Eingaben, die noch nicht gespeichert werden konnten</value>
+  </data>
+  <data name="FinishView.CannotFinishTitle" xml:space="preserve">
+    <value>Spielbericht kann noch nicht abgeschlossen werden</value>
+  </data>
+  <data name="FinishView.CannotFinishText" xml:space="preserve">
+    <value>Diese Angaben fehlen noch oder sind fehlerhaft:</value>
+  </data>
+  <data name="FinishView.GoToFirst" xml:space="preserve">
+    <value>Zur ersten Stelle</value>
+  </data>
+  <data name="FinishView.EndTimeMissingTitle" xml:space="preserve">
+    <value>Spielende eintragen?</value>
+  </data>
+  <data name="FinishView.EndTimeMissingQuestion" xml:space="preserve">
+    <value>Das Spielende fehlt noch. Soll die aktuelle Uhrzeit {0} Uhr als Spielende eingetragen werden?</value>
+  </data>
+  <data name="FinishView.EnterEndTime" xml:space="preserve">
+    <value>{0} Uhr eintragen und abschließen</value>
+  </data>
+  <data name="FinishView.FinishWithWarningsTitle" xml:space="preserve">
+    <value>Mit Hinweisen abschließen?</value>
+  </data>
+  <data name="FinishView.FinishWithWarningsText" xml:space="preserve">
+    <value>Diese Angaben sind ungewöhnlich. Bitte prüfen, bevor der Bericht abgeschlossen wird:</value>
+  </data>
+  <data name="FinishView.CheckAgain" xml:space="preserve">
+    <value>Noch einmal prüfen</value>
+  </data>
+  <data name="FinishView.FinishAnyway" xml:space="preserve">
+    <value>Trotzdem abschließen</value>
+  </data>
+  <data name="FinishView.FinishTitle" xml:space="preserve">
+    <value>Spielbericht abschließen?</value>
+  </data>
+  <data name="FinishView.FinishQuestion" xml:space="preserve">
+    <value>Danach ist der Bericht schreibgeschützt. Für Korrekturen lässt er sich wieder öffnen.</value>
+  </data>
+  <data name="FinishView.Finished" xml:space="preserve">
+    <value>Abgeschlossen</value>
+  </data>
+  <data name="FinishView.FinalScore" xml:space="preserve">
+    <value>Endstand</value>
+  </data>
+  <data name="FinishView.SetPoints" xml:space="preserve">
+    <value>Satzpunkte</value>
+  </data>
+  <data name="FinishView.Pins" xml:space="preserve">
+    <value>Kegel</value>
+  </data>
+  <data name="FinishView.TablePoints" xml:space="preserve">
+    <value>Tabellenpunkte</value>
+  </data>
+  <data name="FinishView.TablePointsValue" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="FinishView.Reopened" xml:space="preserve">
+    <value>Wieder geöffnet</value>
+  </data>
+  <data name="FinishView.ReopenedValue" xml:space="preserve">
+    <value>{0}×</value>
+  </data>
+  <data name="FinishView.PdfFollows" xml:space="preserve">
+    <value>PDF-Export und Druck folgen mit M6.</value>
+  </data>
+  <data name="FinishView.Reopen" xml:space="preserve">
+    <value>Wieder öffnen</value>
+  </data>
+  <data name="FinishView.ReopenTitle" xml:space="preserve">
+    <value>Spielbericht wieder öffnen?</value>
+  </data>
+  <data name="FinishView.ReopenQuestion" xml:space="preserve">
+    <value>Das gespeicherte Ergebnis wird entfernt und beim nächsten Abschließen neu gespeichert. Der Bericht vermerkt, dass er korrigiert wurde.</value>
+  </data>
+  <data name="MatchReportState.Aborted" xml:space="preserve">
+    <value>Abgebrochen</value>
+  </data>
+  <data name="ValidationError.MatchReportAborted" xml:space="preserve">
+    <value>Der Spielbericht ist abgebrochen. Für Änderungen bitte wieder öffnen.</value>
+  </data>
+  <data name="MatchReportView.AbortedBanner" xml:space="preserve">
+    <value>Das Spiel wurde abgebrochen, der Bericht ist schreibgeschützt. Zum Fortsetzen oder Korrigieren wieder öffnen.</value>
+  </data>
+  <data name="ScoreBar.AbortedScore" xml:space="preserve">
+    <value>Stand beim Abbruch</value>
+  </data>
+  <data name="FinishView.AbortMatch" xml:space="preserve">
+    <value>Spiel abbrechen</value>
+  </data>
+  <data name="FinishView.AbortTitle" xml:space="preserve">
+    <value>Spiel abbrechen?</value>
+  </data>
+  <data name="FinishView.AbortQuestion" xml:space="preserve">
+    <value>Der Bericht wird mit den bisherigen Eingaben als „abgebrochen“ gespeichert und ist dann schreibgeschützt. Wie das Spiel gewertet wird, entscheidet der Staffelleiter bzw. die Sportordnung.</value>
+  </data>
+  <data name="FinishView.AbortWithoutReason" xml:space="preserve">
+    <value>Die Bemerkungen sind noch leer. Am besten dort den Grund eintragen.</value>
+  </data>
+  <data name="FinishView.Abort" xml:space="preserve">
+    <value>Spiel abbrechen</value>
+  </data>
+  <data name="FinishView.EnterReason" xml:space="preserve">
+    <value>Grund eintragen</value>
+  </data>
+  <data name="FinishView.ContinuePlaying" xml:space="preserve">
+    <value>Weiterspielen</value>
+  </data>
+  <data name="FinishView.CannotAbortTitle" xml:space="preserve">
+    <value>Spiel kann noch nicht abgebrochen werden</value>
+  </data>
+  <data name="FinishView.CannotReopenTitle" xml:space="preserve">
+    <value>Spielbericht kann nicht wieder geöffnet werden</value>
+  </data>
+  <data name="FinishView.PendingInputText" xml:space="preserve">
+    <value>Diese Eingaben konnten noch nicht gespeichert werden. Bitte korrigieren oder leeren:</value>
+  </data>
+  <data name="FinishView.AbortedScore" xml:space="preserve">
+    <value>Stand beim Abbruch</value>
+  </data>
+  <data name="FinishView.Entered" xml:space="preserve">
+    <value>Eingetragen</value>
+  </data>
+  <data name="FinishView.LanesEntered.Throws120" xml:space="preserve">
+    <value>{0} von {1} Sätzen</value>
+  </data>
+  <data name="FinishView.LanesEntered.Throws100" xml:space="preserve">
+    <value>{0} von {1} Bahnen</value>
+  </data>
+  <data name="FinishView.LanesEntered.Throws200" xml:space="preserve">
+    <value>%FinishView.LanesEntered.Throws100%</value>
+  </data>
+  <data name="FinishView.AbortedHint" xml:space="preserve">
+    <value>Wie das Spiel gewertet wird, entscheidet der Staffelleiter bzw. die Sportordnung.</value>
+  </data>
+  <data name="FinishView.ReopenAbortedQuestion" xml:space="preserve">
+    <value>Der Bericht ist dann wieder in Arbeit, z. B. wenn das Spiel fortgesetzt wird.</value>
   </data>
 </root>

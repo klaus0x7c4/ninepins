@@ -4,17 +4,18 @@ using NinePins.Desktop.ViewModels;
 namespace NinePins.Desktop.Infrastructure;
 
 /// <summary>
-/// dialogs of the view models: message boxes as a modal overlay inside the main window (ADR-0016) and the
-/// file dialogs of the operating system; view models depend on this interface only, so tests can choose
-/// the answers
+/// dialogs of the view models: message boxes and other dialogs with a result as a modal overlay inside the main
+/// window (ADR-0016, ADR-0020) and the file dialogs of the operating system; view models depend on this
+/// interface only, so tests can choose the answers
 /// </summary>
 public interface IDialogService
 {
     /// <summary>
-    /// shows <paramref name="messageBox"/>; if another message box is open, it is shown after that one
+    /// shows <paramref name="dialog"/>, e.g. a <see cref="MessageBoxViewModel"/>; if another dialog is open, it is
+    /// shown after that one
     /// </summary>
-    /// <returns>the button the user chose</returns>
-    Task<MessageBoxButton> ShowAsync(MessageBoxViewModel messageBox);
+    /// <returns>the result of the dialog, e.g. the button the user chose</returns>
+    Task<TResult> ShowAsync<TResult>(DialogViewModel<TResult> dialog);
 
     /// <summary>
     /// shows the open dialog of the operating system for image files

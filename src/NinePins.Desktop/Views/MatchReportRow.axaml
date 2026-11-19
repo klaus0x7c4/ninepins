@@ -1,0 +1,31 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             x:Class="NinePins.Desktop.Views.MatchReportRow"
+             x:DataType="vm:MatchReportListItem">
+
+    <!-- a report in a list (start page, match reports): date, teams with league and progress, result or state
+         (in progress, aborted) -->
+    <Grid ColumnDefinitions="110,*,Auto" ColumnSpacing="16">
+        <TextBlock VerticalAlignment="Center" Text="{i18n:Resx KeyBinding={Binding DateText}}" />
+        <StackPanel Grid.Column="1" Spacing="2">
+            <WrapPanel ItemSpacing="8">
+                <TextBlock FontWeight="Bold" FontSize="16" Text="{Binding Teams}" />
+                <Border Classes="chip archived" IsVisible="{Binding IsCorrected}">
+                    <TextBlock Text="{i18n:Resx MatchReportsView.Corrected}" />
+                </Border>
+            </WrapPanel>
+            <TextBlock Classes="meta" Text="{i18n:Resx KeyBinding={Binding Details}}" />
+        </StackPanel>
+        <Border Grid.Column="2" Classes="chip" IsVisible="{Binding IsInProgress}">
+            <TextBlock Text="{i18n:Resx MatchReportsView.InProgressChip}" />
+        </Border>
+        <Border Grid.Column="2" Classes="chip warning" IsVisible="{Binding IsAborted}">
+            <TextBlock Text="{i18n:Resx MatchReportState.Aborted}" />
+        </Border>
+        <TextBlock Grid.Column="2" Classes="reportResult" VerticalAlignment="Center"
+                   IsVisible="{Binding IsFinished}"
+                   Text="{i18n:Resx KeyBinding={Binding Result}}" />
+    </Grid>
+</UserControl>

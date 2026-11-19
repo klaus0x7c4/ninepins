@@ -3,6 +3,7 @@
              xmlns:vm="using:NinePins.Desktop.ViewModels"
              xmlns:i18n="using:NinePins.Desktop.I18n"
              xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:views="using:NinePins.Desktop.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
@@ -11,15 +12,40 @@
 
     <ScrollViewer>
         <StackPanel Margin="28" Spacing="22">
-            <!-- the bowling alley of this installation -->
-            <StackPanel Spacing="2" IsVisible="{Binding VenueName, Converter={x:Static ObjectConverters.IsNotNull}}">
-                <TextBlock Classes="heading" Text="{Binding VenueName}" />
-                <TextBlock Classes="muted" Text="{i18n:Resx KeyBinding={Binding VenueDetails}}" />
-            </StackPanel>
+            <!-- the bowling alley of this installation: name and details in one line, wrapped if narrow
+                 (docs/design/m5-mockup.html) -->
+            <WrapPanel ItemSpacing="18" LineSpacing="6"
+                       IsVisible="{Binding VenueName, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock Classes="heading" VerticalAlignment="Bottom" Text="{Binding VenueName}" />
+                <!-- bottom margin: the smaller text on the baseline of the name -->
+                <TextBlock Classes="muted" VerticalAlignment="Bottom" Margin="0,0,0,5"
+                           Text="{i18n:Resx KeyBinding={Binding VenueDetails}}" />
+            </WrapPanel>
 
-            <!-- four columns: the tiles of the match report (M5) take the free places -->
-            <UniformGrid Columns="4" Margin="0,0,-14,0">
-                <Button Classes="tile" Margin="0,0,14,14" Command="{Binding OpenMasterDataCommand}"
+            <!-- the main function twice as wide (docs/design/m5-mockup.html) -->
+            <Grid ColumnDefinitions="2*,*,*,*" Margin="0,0,-14,0">
+                <Button Classes="tile primary" Margin="0,0,14,14" Command="{Binding NewMatchReportCommand}"
+                        AutomationProperties.Name="{i18n:Resx StartView.NewMatchReport}">
+                    <DockPanel>
+                        <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.NewReport}" />
+                        <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                            <TextBlock Classes="tileTitle" Text="{i18n:Resx StartView.NewMatchReport}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx StartView.NewMatchReport.Description}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <!-- always opens the list, also with only one report in progress (Q91) -->
+                <Button Grid.Column="1" Classes="tile" Margin="0,0,14,14" Command="{Binding ContinueMatchReportCommand}"
+                        AutomationProperties.Name="{i18n:Resx StartView.ContinueMatchReport}">
+                    <DockPanel>
+                        <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.ContinueReport}" />
+                        <StackPanel VerticalAlignment="Bottom" Spacing="6">
+                            <TextBlock Classes="tileTitle" Text="{i18n:Resx StartView.ContinueMatchReport}" />
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding ContinueDescription}}" />
+                        </StackPanel>
+                    </DockPanel>
+                </Button>
+                <Button Grid.Column="2" Classes="tile" Margin="0,0,14,14" Command="{Binding OpenMasterDataCommand}"
                         AutomationProperties.Name="{i18n:Resx StartView.MasterData}">
                     <DockPanel>
                         <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.MasterData}" />
@@ -29,7 +55,7 @@
                         </StackPanel>
                     </DockPanel>
                 </Button>
-                <Button Classes="tile" Margin="0,0,14,14" Command="{Binding OpenSettingsCommand}"
+                <Button Grid.Column="3" Classes="tile" Margin="0,0,14,14" Command="{Binding OpenSettingsCommand}"
                         AutomationProperties.Name="{i18n:Resx StartView.Settings}">
                     <DockPanel>
                         <themes:LineIcon DockPanel.Dock="Top" Data="{StaticResource Icon.Settings}" />
@@ -39,7 +65,29 @@
                         </StackPanel>
                     </DockPanel>
                 </Button>
-            </UniformGrid>
+            </Grid>
+
+            <!-- the last edited reports, the reports in progress first (Q91) -->
+            <StackPanel Spacing="8" IsVisible="{Binding HasRecentReports}">
+                <TextBlock Classes="listHeading" Text="{i18n:Resx StartView.RecentReports}" />
+                <ItemsControl ItemsSource="{Binding RecentReports}">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <StackPanel Spacing="8" />
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate x:DataType="vm:MatchReportListItem">
+                            <Button Classes="reportRow"
+                                    Command="{Binding $parent[ItemsControl].((vm:StartViewModel)DataContext).OpenReportCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Teams}">
+                                <views:MatchReportRow />
+                            </Button>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

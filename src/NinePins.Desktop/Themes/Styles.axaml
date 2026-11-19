@@ -81,6 +81,23 @@
     <Setter Property="Height" Value="44" />
     <Setter Property="HorizontalAlignment" Value="Left" />
   </Style>
+  <!-- the main function (new match report): text and icon on the accent, about 6.5:1 light and 6.8:1 dark -->
+  <Style Selector="Button.tile.primary">
+    <Setter Property="Background" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Button.tile.primary:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.tile.primary:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Button.tile.primary themes|LineIcon">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Button.tile.primary TextBlock.muted">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
   <Style Selector="Button.tile TextBlock.tileTitle">
     <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
     <Setter Property="FontSize" Value="26" />
@@ -201,6 +218,28 @@
     <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
   </Style>
 
+  <!-- yes / no of a checklist question: two joined buttons, the answer filled with the accent -->
+  <Style Selector="Button.answer">
+    <Setter Property="MinWidth" Value="64" />
+    <Setter Property="HorizontalContentAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Button.answer.first">
+    <Setter Property="CornerRadius" Value="6,0,0,6" />
+  </Style>
+  <Style Selector="Button.answer.last">
+    <Setter Property="CornerRadius" Value="0,6,6,0" />
+  </Style>
+  <Style Selector="Button.answer.selected /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Button.answer.selected:pointerover /template/ ContentPresenter#PART_ContentPresenter, Button.answer.selected:pressed /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentHoverBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+
   <!-- dangerous action: danger text on the soft danger background (about 5.3:1 light, 6.3:1 dark);
        on the grey Fluent button background the red text had only about 4.1:1 -->
   <Style Selector="Button.destructive">
@@ -316,6 +355,15 @@
     <Setter Property="VerticalAlignment" Value="Center" />
   </Style>
 
+  <!-- entry of the check in the area "Finish": missing data in the danger color, warnings in the text color -->
+  <Style Selector="HyperlinkButton.issue">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+    <Setter Property="HorizontalAlignment" Value="Left" />
+  </Style>
+  <Style Selector="HyperlinkButton.issue.error">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+
   <!-- table of the third-party components on the about page -->
   <Style Selector="Grid.componentRow > TextBlock, Grid.componentRow > HyperlinkButton">
     <Setter Property="Margin" Value="0,3,24,3" />
@@ -361,8 +409,8 @@
     <Setter Property="BorderBrush" Value="{DynamicResource NpDangerBrush}" />
   </Style>
 
-  <!-- first-time setup: card in the middle, step indicator (active step: text on the accent, about 6.5:1) -->
-  <Style Selector="Border.setupCard">
+  <!-- first-time setup and new match report: card in the middle; step indicator (active step: text on the accent, about 6.5:1) -->
+  <Style Selector="Border.setupCard, Border.pageCard">
     <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
     <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
     <Setter Property="BorderThickness" Value="1" />
@@ -445,5 +493,327 @@
   <Style Selector="SelectableTextBlock.licenseText">
     <Setter Property="FontFamily" Value="{DynamicResource NpMonoFont}" />
     <Setter Property="FontSize" Value="13" />
+  </Style>
+
+  <!-- areas of the match report as tabs (ADR-0020, docs/design/m5-mockup.html): number in a circle,
+       a check mark when the area is finished, a small badge with the progress -->
+  <Style Selector="TabControl.reportAreas">
+    <Setter Property="Padding" Value="0" />
+  </Style>
+  <Style Selector="TabControl.reportAreas /template/ ItemsPresenter#PART_ItemsPresenter">
+    <Setter Property="Margin" Value="14,0" />
+  </Style>
+  <Style Selector="TabControl.reportAreas TabItem">
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Padding" Value="12,10,12,8" />
+    <Setter Property="MinHeight" Value="0" />
+  </Style>
+  <!-- the Fluent pipe of the selected tab lies at the bottom of the header area: keep the content above it -->
+  <Style Selector="StackPanel.areaHeader">
+    <Setter Property="Margin" Value="0,0,0,10" />
+  </Style>
+  <Style Selector="Border.stepNumber">
+    <Setter Property="Width" Value="26" />
+    <Setter Property="Height" Value="26" />
+    <Setter Property="CornerRadius" Value="13" />
+    <Setter Property="BorderThickness" Value="2" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.stepNumber TextBlock">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="15" />
+    <Setter Property="HorizontalAlignment" Value="Center" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="TabItem:selected Border.stepNumber">
+    <Setter Property="Background" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="TabItem:selected Border.stepNumber TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
+  </Style>
+  <Style Selector="Border.stepNumber.done, TabItem:selected Border.stepNumber.done">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpOkBrush}" />
+  </Style>
+  <Style Selector="Border.stepNumber themes|LineIcon">
+    <Setter Property="Width" Value="16" />
+    <Setter Property="Height" Value="16" />
+    <Setter Property="StrokeThickness" Value="2.4" />
+    <Setter Property="Foreground" Value="{DynamicResource NpOkBrush}" />
+  </Style>
+  <Style Selector="Border.tabBadge">
+    <Setter Property="Padding" Value="7,0" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpPageBrush}" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.tabBadge > TextBlock">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Normal" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+
+  <!-- notice after a change, e.g. the remark written for a substitution -->
+  <Style Selector="Border.notice">
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+
+  <!-- position of the line-up: large number, player, substitute below -->
+  <Style Selector="Border.position">
+    <Setter Property="Padding" Value="12,10" />
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+  <Style Selector="TextBlock.positionNumber">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="28" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Width" Value="34" />
+  </Style>
+  <Style Selector="TextBlock.standIn">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="TextBlock.meta">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="TextWrapping" Value="Wrap" />
+  </Style>
+  <!-- empty position: the whole width chooses a player -->
+  <Style Selector="Button.pick">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Left" />
+    <Setter Property="Padding" Value="12,9" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+  </Style>
+  <Style Selector="Button.pick:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <!-- warning next to a name, e.g. "no playing right"; yellow, never red (ADR-0020) -->
+  <Style Selector="Border.chip.warning">
+    <Setter Property="Background" Value="{DynamicResource NpWarningSoftBrush}" />
+  </Style>
+  <Style Selector="Border.chip.warning > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+
+  <!-- player selection (Views/PlayerSelectionView): a wider dialog card with a list -->
+  <Style Selector="Border.messageBox.wide">
+    <Setter Property="MaxWidth" Value="760" />
+    <Setter Property="MinWidth" Value="620" />
+  </Style>
+  <Style Selector="TextBlock.listGroup">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="Margin" Value="8,10,8,4" />
+  </Style>
+  <Style Selector="Button.playerRow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Background" Value="Transparent" />
+    <Setter Property="Padding" Value="8,6" />
+  </Style>
+  <Style Selector="Border.playerRow">
+    <Setter Property="Padding" Value="8,6" />
+  </Style>
+
+  <!-- a match report in a list (start page, match reports): the whole row opens it -->
+  <Style Selector="Button.reportRow">
+    <Setter Property="HorizontalAlignment" Value="Stretch" />
+    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+    <Setter Property="Padding" Value="14,10" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+  <Style Selector="Button.reportRow:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="TextBlock.reportResult">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <!-- heading of a list on a page, e.g. "Recently edited" on the start page -->
+  <Style Selector="TextBlock.listHeading">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="18" />
+    <Setter Property="FontWeight" Value="SemiBold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+
+  <!-- score bar of the report page (ADR-0020, docs/design/m5-mockup.html) -->
+  <Style Selector="Border.scoreBar">
+    <Setter Property="Padding" Value="22,12" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+  </Style>
+  <Style Selector="TextBlock.scoreTeam">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="22" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+  </Style>
+  <Style Selector="TextBlock.scoreStat">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="30" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+  </Style>
+  <Style Selector="TextBlock.scoreStatLabel">
+    <Setter Property="FontSize" Value="12" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="VerticalAlignment" Value="Bottom" />
+    <Setter Property="Margin" Value="0,0,0,4" />
+  </Style>
+  <Style Selector="TextBlock.scoreMain">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="44" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Border.pinDifference">
+    <Setter Property="Margin" Value="0,6,0,0" />
+    <Setter Property="Padding" Value="12,3" />
+    <Setter Property="CornerRadius" Value="12" />
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+  </Style>
+  <Style Selector="Border.pinDifference > TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="FontSize" Value="16" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="Border.tabBadge.error">
+    <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.tabBadge.error > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+  <Style Selector="Border.tabBadge.warning">
+    <Setter Property="Background" Value="{DynamicResource NpWarningSoftBrush}" />
+    <Setter Property="BorderBrush" Value="Transparent" />
+  </Style>
+  <Style Selector="Border.tabBadge.warning > TextBlock">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+
+  <!-- result entry: one card per duel, host left, guest right -->
+  <Style Selector="Border.duel">
+    <Setter Property="CornerRadius" Value="10" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+  </Style>
+  <Style Selector="Border.duelHeader">
+    <Setter Property="Padding" Value="14,7" />
+    <Setter Property="BorderThickness" Value="0,0,0,1" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+  </Style>
+  <Style Selector="TextBlock.duelTitle">
+    <Setter Property="FontFamily" Value="{DynamicResource NpDisplayFont}" />
+    <Setter Property="FontSize" Value="17" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Border.sideDivider">
+    <Setter Property="BorderThickness" Value="1,0,0,0" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+  </Style>
+  <Style Selector="ContentControl.sideCell">
+    <Setter Property="Padding" Value="14,6" />
+  </Style>
+  <Style Selector="TextBlock.sideTag">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="Grid.laneRow > TextBlock">
+    <Setter Property="VerticalAlignment" Value="Center" />
+  </Style>
+  <Style Selector="Grid.laneRow > TextBlock">
+    <Setter Property="Margin" Value="0,0,8,0" />
+  </Style>
+  <Style Selector="Grid.laneRow.header > TextBlock">
+    <Setter Property="FontSize" Value="11" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style Selector="Grid.laneRow.header > TextBlock:nth-child(1)">
+    <Setter Property="TextAlignment" Value="Left" />
+  </Style>
+  <Style Selector="Grid.laneRow.sum">
+    <Setter Property="Margin" Value="0,4,0,0" />
+  </Style>
+  <Style Selector="Grid.laneRow.sum > TextBlock">
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="TextAlignment" Value="Right" />
+  </Style>
+  <Style Selector="Grid.laneRow.sum > TextBlock:nth-child(1)">
+    <Setter Property="TextAlignment" Value="Left" />
+  </Style>
+  <Style Selector="TextBox.cell">
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="MinWidth" Value="0" />
+    <Setter Property="Padding" Value="7,4" />
+    <Setter Property="Margin" Value="0,1,8,1" />
+  </Style>
+  <!-- error: red; unusual value: yellow, only a warning (Q65) -->
+  <Style Selector="TextBox.cell.unusual /template/ Border#PART_BorderElement">
+    <Setter Property="BorderBrush" Value="{DynamicResource NpWarningBrush}" />
+  </Style>
+  <Style Selector="TextBox.cell.unusual">
+    <Setter Property="Background" Value="{DynamicResource NpWarningSoftBrush}" />
+  </Style>
+  <Style Selector="TextBox.cell.invalid">
+    <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
+  </Style>
+  <Style Selector="TextBlock.calc">
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.calc.unusual">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+    <Setter Property="FontWeight" Value="Bold" />
+    <Setter Property="Background" Value="{DynamicResource NpWarningSoftBrush}" />
+  </Style>
+  <Style Selector="TextBlock.setPoints">
+    <Setter Property="TextAlignment" Value="Right" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="TextBlock.setPoints.won">
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="TextBlock.resultMessage">
+    <Setter Property="FontSize" Value="13" />
+    <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
+  </Style>
+  <Style Selector="TextBlock.resultMessage.error">
+    <Setter Property="Foreground" Value="{DynamicResource NpDangerBrush}" />
+  </Style>
+  <Style Selector="TextBlock.resultMessage.warning">
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
   </Style>
 </Styles>

@@ -95,6 +95,22 @@
                 </ComboBox>
             </StackPanel>
 
+            <!-- default match type of a new report, changeable there (Q86) -->
+            <StackPanel Grid.Row="2" Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.MatchType}" />
+                <ComboBox ItemsSource="{x:Static vm:LeagueFormViewModel.MatchTypes}"
+                          SelectedItem="{Binding MatchType}"
+                          HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.MatchType}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx LeagueForm.MatchTypeHint}" />
+            </StackPanel>
+
             <StackPanel Grid.Row="3" Classes="field">
                 <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.GameSystem}" />
                 <ComboBox ItemsSource="{x:Static vm:LeagueFormViewModel.GameSystems}"

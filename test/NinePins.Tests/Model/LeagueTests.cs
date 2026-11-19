@@ -1,4 +1,5 @@
 using NinePins.Contracts;
+using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 
 namespace NinePins.Tests.Model;
@@ -84,6 +85,29 @@ public class LeagueTests
     public void Constructor_New_PlayingRightsRequired()
     {
         Assert.False(TestData.League().AllClubPlayersEligible);
+    }
+
+    [Fact]
+    public void Constructor_New_LeagueMatch()
+    {
+        Assert.Equal(MatchKind.LeagueMatch, TestData.League().MatchType);
+    }
+
+    [Fact]
+    public void MatchType_UndefinedValue_ThrowsArgumentOutOfRange()
+    {
+        var league = TestData.League();
+
+        Assert.Throws<ArgumentOutOfRangeException>(() => league.MatchType = 0);
+    }
+
+    [Fact]
+    public void CreateFriendlyMatch_SeasonAndAssociation_ClubMatchWithAllClubPlayersEligible()
+    {
+        var league = DefaultLeague.CreateFriendlyMatch(TestData.Season(), TestData.Association());
+
+        Assert.Equal(MatchKind.ClubMatch, league.MatchType);
+        Assert.True(league.AllClubPlayersEligible);
     }
 
 }

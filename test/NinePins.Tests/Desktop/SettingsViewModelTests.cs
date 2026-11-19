@@ -144,7 +144,7 @@ public class SettingsViewModelTests : DatabaseTestBase
     [Fact]
     public async Task GoBack_InvalidInput_NavigationCancelled()
     {
-        _navigation.Start(new StartViewModel(Database, _navigation, () => TestPages.CreateMasterData(Database), () => TestPages.CreateSettings(_navigation, Database, _dialogs)));
+        _navigation.Start(TestPages.CreateStart(_navigation, Database, _dialogs));
         var page = TestPages.CreateSettings(_navigation, Database, _dialogs);
         await _navigation.NavigateToAsync(page);
         page.Venue.Town = "Eichberg";

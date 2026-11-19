@@ -1,0 +1,194 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.NewMatchReportView"
+             x:DataType="vm:NewMatchReportViewModel">
+
+    <!-- only the input needed to start; everything else comes from the master data (Q86,
+         docs/design/m5-mockup.html) -->
+    <ScrollViewer>
+        <Border Classes="pageCard">
+            <StackPanel Spacing="18">
+                <StackPanel Spacing="6">
+                    <TextBlock Classes="heading" Text="{i18n:Resx NewMatchReportView.Title}" />
+                    <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx NewMatchReportView.Lead}" />
+                </StackPanel>
+
+                <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                    <StackPanel Grid.ColumnSpan="2" Classes="field">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.League}" />
+                            <TextBlock Classes="required" Text="*" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding Leagues}"
+                                  SelectedItem="{Binding League}"
+                                  HorizontalAlignment="Stretch"
+                                  Classes.invalid="{Binding LeagueError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  AutomationProperties.Name="{i18n:Resx NewMatchReportView.League}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IChoice">
+                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="fieldHint" Text="{i18n:Resx KeyBinding={Binding LeagueHint}}"
+                                   IsVisible="{Binding LeagueHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding LeagueError}}"
+                                   IsVisible="{Binding LeagueError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Classes="field">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.HostTeam}" />
+                            <TextBlock Classes="required" Text="*" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding Teams}"
+                                  SelectedItem="{Binding HostTeam}"
+                                  PlaceholderText="{i18n:Resx NewMatchReportView.ChooseTeam}"
+                                  HorizontalAlignment="Stretch"
+                                  Classes.invalid="{Binding HostTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  AutomationProperties.Name="{i18n:Resx NewMatchReportView.HostTeam}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IChoice">
+                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="fieldHint" Text="{i18n:Resx NewMatchReportView.HostTeamFromLastReport}"
+                                   IsVisible="{Binding IsHostTeamFromLastReport}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding HostTeamError}}"
+                                   IsVisible="{Binding HostTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.GuestTeam}" />
+                            <TextBlock Classes="required" Text="*" />
+                        </StackPanel>
+                        <ComboBox ItemsSource="{Binding Teams}"
+                                  SelectedItem="{Binding GuestTeam}"
+                                  PlaceholderText="{i18n:Resx NewMatchReportView.ChooseTeam}"
+                                  HorizontalAlignment="Stretch"
+                                  Classes.invalid="{Binding GuestTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                  AutomationProperties.Name="{i18n:Resx NewMatchReportView.GuestTeam}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IChoice">
+                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding GuestTeamError}}"
+                                   IsVisible="{Binding GuestTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Classes="fieldHint"
+                               Text="{i18n:Resx NewMatchReportView.TooFewTeams}"
+                               IsVisible="{Binding HasTooFewTeams}" />
+
+                    <StackPanel Grid.Row="3" Classes="field">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.Date}" />
+                            <TextBlock Classes="required" Text="*" />
+                        </StackPanel>
+                        <CalendarDatePicker SelectedDate="{Binding Date}"
+                                            HorizontalAlignment="Stretch"
+                                            Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                            AutomationProperties.Name="{i18n:Resx NewMatchReportView.Date}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding DateError}}"
+                                   IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="3" Grid.Column="1" Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.MatchType}" />
+                        <ComboBox ItemsSource="{x:Static vm:NewMatchReportViewModel.MatchTypes}"
+                                  SelectedItem="{Binding MatchType}"
+                                  HorizontalAlignment="Stretch"
+                                  AutomationProperties.Name="{i18n:Resx NewMatchReportView.MatchType}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate x:DataType="vm:IChoice">
+                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.MatchNumber}" />
+                        <TextBox Text="{Binding MatchNumber}"
+                                 MaxLength="{x:Static vm:NewMatchReportViewModel.MaxMatchNumberLength}"
+                                 Classes.invalid="{Binding MatchNumberError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 AutomationProperties.Name="{i18n:Resx NewMatchReportView.MatchNumber}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding MatchNumberError}}"
+                                   IsVisible="{Binding MatchNumberError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="4" Grid.Column="1" Classes="field">
+                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.MatchDay}" />
+                        <NumericUpDown Value="{Binding MatchDay}"
+                                       Minimum="1" Maximum="99" FormatString="0"
+                                       HorizontalAlignment="Stretch"
+                                       Classes.invalid="{Binding MatchDayError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                       AutomationProperties.Name="{i18n:Resx NewMatchReportView.MatchDay}" />
+                        <TextBlock Classes="fieldHint" Text="{i18n:Resx NewMatchReportView.LastMatchDay, {Binding LastMatchDay}}"
+                                   IsVisible="{Binding LastMatchDay, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding MatchDayError}}"
+                                   IsVisible="{Binding MatchDayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    </StackPanel>
+                </Grid>
+
+                <!-- game system and players per team: the league's defaults, set differently only here -->
+                <Border Classes="section">
+                    <StackPanel Spacing="10">
+                        <WrapPanel IsVisible="{Binding !IsGameSystemCustomized}" ItemSpacing="14">
+                            <TextBlock Classes="value" Text="{i18n:Resx KeyBinding={Binding GameSystemSummary}}" />
+                            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{i18n:Resx NewMatchReportView.LeagueDefault}" />
+                            <HyperlinkButton Content="{i18n:Resx NewMatchReportView.CustomizeGameSystem}"
+                                             Command="{Binding CustomizeGameSystemCommand}" />
+                        </WrapPanel>
+                        <Grid Classes="form" ColumnDefinitions="*,*" IsVisible="{Binding IsGameSystemCustomized}">
+                            <StackPanel Classes="field">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.GameSystem}" />
+                                <ComboBox ItemsSource="{x:Static vm:NewMatchReportViewModel.GameSystems}"
+                                          SelectedItem="{Binding GameSystem}"
+                                          HorizontalAlignment="Stretch"
+                                          AutomationProperties.Name="{i18n:Resx NewMatchReportView.GameSystem}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate x:DataType="vm:IChoice">
+                                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Classes="field">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.PlayersPerTeam}" />
+                                <ComboBox ItemsSource="{Binding PlayersPerTeamChoices}"
+                                          SelectedItem="{Binding PlayersPerTeam}"
+                                          HorizontalAlignment="Stretch"
+                                          Classes.invalid="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                          AutomationProperties.Name="{i18n:Resx NewMatchReportView.PlayersPerTeam}" />
+                                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding PlayersPerTeamError}}"
+                                           IsVisible="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            </StackPanel>
+                        </Grid>
+                        <TextBlock Classes="fieldHint" Text="{i18n:Resx NewMatchReportView.GameSystemFixedHint}"
+                                   IsVisible="{Binding IsGameSystemCustomized}" />
+                    </StackPanel>
+                </Border>
+
+                <DockPanel>
+                    <Button DockPanel.Dock="Left" MinWidth="120" HorizontalContentAlignment="Center"
+                            Content="{i18n:Resx Common.Cancel}"
+                            Command="{Binding CancelCommand}" />
+                    <Button Classes="accent" HorizontalAlignment="Right" MinWidth="120"
+                            HorizontalContentAlignment="Center"
+                            Content="{i18n:Resx NewMatchReportView.Create}"
+                            Command="{Binding CreateCommand}" />
+                </DockPanel>
+            </StackPanel>
+        </Border>
+    </ScrollViewer>
+</UserControl>

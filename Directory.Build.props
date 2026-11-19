@@ -12,7 +12,7 @@
        build overrides it (-p:VersionSuffix=beta.1, or -p:VersionSuffix= for a final version).
        The SDK appends the git commit to the informational version (+<hash>, ADR-0018). -->
   <PropertyGroup>
-    <VersionPrefix>0.4.0</VersionPrefix>
+    <VersionPrefix>0.5.0</VersionPrefix>
     <VersionSuffix>dev</VersionSuffix>
   </PropertyGroup>
   <!-- shown on the about page (ADR-0018); the same as in LICENSE.txt -->

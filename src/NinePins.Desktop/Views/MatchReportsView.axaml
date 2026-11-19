@@ -1,0 +1,88 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:views="using:NinePins.Desktop.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.MatchReportsView"
+             x:DataType="vm:MatchReportsViewModel">
+
+    <!-- reports in progress on top, the finished ones below with search and season (Q91, docs/design/m5-mockup.html) -->
+    <ScrollViewer>
+        <StackPanel Margin="28" Spacing="12" MaxWidth="1100" HorizontalAlignment="Stretch">
+            <TextBlock Classes="sectionTitle" Text="{i18n:Resx MatchReportsView.InProgress}" />
+            <TextBlock Classes="muted" Text="{i18n:Resx MatchReportsView.NoReportInProgress}"
+                       IsVisible="{Binding HasNoReportInProgress}" />
+            <ItemsControl ItemsSource="{Binding ReportsInProgress}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MatchReportListItem">
+                        <DockPanel>
+                            <Button DockPanel.Dock="Right" Classes="destructive" Margin="8,0,0,0"
+                                    VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                                    Content="{i18n:Resx MatchReportsView.Delete}"
+                                    Command="{Binding $parent[ItemsControl].((vm:MatchReportsViewModel)DataContext).DeleteCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding}" />
+                            <Button Classes="reportRow"
+                                    Command="{Binding $parent[ItemsControl].((vm:MatchReportsViewModel)DataContext).OpenCommand, FallbackValue={x:Null}}"
+                                    CommandParameter="{Binding}"
+                                    AutomationProperties.Name="{Binding Teams}">
+                                <views:MatchReportRow />
+                            </Button>
+                        </DockPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <DockPanel Margin="0,18,0,0">
+                <TextBox DockPanel.Dock="Right" Classes="search" Width="280"
+                         Text="{Binding SearchText}"
+                         PlaceholderText="{i18n:Resx MatchReportsView.SearchPlaceholder}"
+                         AutomationProperties.Name="{i18n:Resx MatchReportsView.SearchPlaceholder}">
+                    <TextBox.InnerLeftContent>
+                        <themes:LineIcon Data="{StaticResource Icon.Search}" Width="18" Height="18"
+                                         Margin="10,0,0,0" Foreground="{DynamicResource NpMutedBrush}" />
+                    </TextBox.InnerLeftContent>
+                </TextBox>
+                <ComboBox DockPanel.Dock="Right" Margin="0,0,10,0" MinWidth="180"
+                          VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                          ItemsSource="{Binding Seasons}"
+                          SelectedItem="{Binding SelectedSeason}"
+                          AutomationProperties.Name="{i18n:Resx MatchReportsView.SeasonFilter}">
+                    <ComboBox.ItemTemplate>
+                        <DataTemplate x:DataType="vm:IChoice">
+                            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+                        </DataTemplate>
+                    </ComboBox.ItemTemplate>
+                </ComboBox>
+                <TextBlock Classes="sectionTitle" VerticalAlignment="Center" Text="{i18n:Resx MatchReportsView.Finished}" />
+            </DockPanel>
+            <TextBlock Classes="muted" Text="{i18n:Resx MatchReportsView.NoFinishedReport}"
+                       IsVisible="{Binding HasNoFinishedReport}" />
+            <ItemsControl ItemsSource="{Binding FinishedReports}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="8" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="vm:MatchReportListItem">
+                        <Button Classes="reportRow"
+                                Command="{Binding $parent[ItemsControl].((vm:MatchReportsViewModel)DataContext).OpenCommand, FallbackValue={x:Null}}"
+                                CommandParameter="{Binding}"
+                                AutomationProperties.Name="{Binding Teams}">
+                            <views:MatchReportRow />
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

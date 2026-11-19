@@ -141,6 +141,21 @@ public sealed class MatchReportMappingTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Save_AbortedReport_LoadedAbortedWithoutResult()
+    {
+        var report = MatchReportTestData.CreateSampleReport(_data);
+        report.Abort();
+        SaveWithMasterData(report);
+
+        using var session = Database.OpenSession();
+        var loaded = session.Get<MatchReport>(report.Id);
+
+        Assert.Equal(MatchReportState.Aborted, loaded.State);
+        Assert.Null(loaded.HostTotalPins);
+        Assert.Equal(0, loaded.ReopenCount);
+    }
+
+    [Fact]
     public void Save_VenueLaneCount_Loaded()
     {
         Save(_data.Venue);

@@ -40,6 +40,13 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<NavigationService>();
         services.AddTransient<MainViewModel>();
         services.AddPage<StartViewModel>();
+        services.AddPage<NewMatchReportViewModel>();
+        services.AddPage<MatchReportsViewModel>();
+        services.AddPage<MatchReportViewModel>();
+        services.AddTransient<GameDataViewModel>();
+        services.AddTransient<LineUpViewModel>();
+        services.AddTransient<ResultsViewModel>();
+        services.AddTransient<FinishViewModel>();
         services.AddPage<MasterDataViewModel>();
         services.AddPage<SettingsViewModel>();
         services.AddPage<AboutViewModel>();

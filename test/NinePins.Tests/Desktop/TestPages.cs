@@ -46,9 +46,60 @@ internal static class TestPages
             database,
             dialogs ?? new FakeDialogs(),
             navigation,
-            () => new StartViewModel(database, navigation, () => CreateMasterData(database, dialogs), () => CreateSettings(navigation, database)),
+            () => CreateStart(navigation, database, dialogs),
             time ?? TimeProvider.System,
             NullLogger<SetupViewModel>.Instance);
+    }
+
+    public static StartViewModel CreateStart(NavigationService navigation, Database database, IDialogService? dialogs = null, TimeProvider? time = null)
+    {
+        return new StartViewModel(
+            database,
+            navigation,
+            () => CreateNewMatchReport(navigation, database, dialogs, time),
+            () => CreateMatchReports(navigation, database, dialogs, time),
+            () => CreateMatchReport(database, dialogs, time, navigation),
+            () => CreateMasterData(database, dialogs),
+            () => CreateSettings(navigation, database, dialogs));
+    }
+
+    public static NewMatchReportViewModel CreateNewMatchReport(NavigationService navigation, Database database, IDialogService? dialogs = null,
+        TimeProvider? time = null)
+    {
+        return new NewMatchReportViewModel(
+            database,
+            dialogs ?? new FakeDialogs(),
+            navigation,
+            () => CreateMatchReport(database, dialogs, time, navigation),
+            time ?? TimeProvider.System,
+            NullLogger<NewMatchReportViewModel>.Instance);
+    }
+
+    public static MatchReportsViewModel CreateMatchReports(NavigationService navigation, Database database, IDialogService? dialogs = null,
+        TimeProvider? time = null)
+    {
+        return new MatchReportsViewModel(
+            database,
+            dialogs ?? new FakeDialogs(),
+            navigation,
+            () => CreateMatchReport(database, dialogs, time, navigation),
+            time ?? TimeProvider.System,
+            NullLogger<MatchReportsViewModel>.Instance);
+    }
+
+    public static MatchReportViewModel CreateMatchReport(Database database, IDialogService? dialogs = null, TimeProvider? time = null,
+        NavigationService? navigation = null)
+    {
+        var shownDialogs = dialogs ?? new FakeDialogs();
+        var today = time ?? TimeProvider.System;
+        return new MatchReportViewModel(
+            database,
+            shownDialogs,
+            navigation ?? new NavigationService(),
+            new GameDataViewModel(database, shownDialogs, today, NullLogger<GameDataViewModel>.Instance),
+            new LineUpViewModel(database, shownDialogs, today, NullLogger<LineUpViewModel>.Instance),
+            new ResultsViewModel(database, today, NullLogger<ResultsViewModel>.Instance),
+            new FinishViewModel(database, shownDialogs, today, NullLogger<FinishViewModel>.Instance));
     }
 
     public static AboutViewModel CreateAbout(

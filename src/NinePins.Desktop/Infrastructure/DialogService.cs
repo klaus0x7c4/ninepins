@@ -8,16 +8,16 @@ using NinePins.Desktop.ViewModels;
 namespace NinePins.Desktop.Infrastructure;
 
 /// <summary>
-/// shows one message box at a time as an overlay in the main window (bound to <see cref="Current"/>);
-/// further message boxes wait until the current one is closed. File dialogs are the ones of the operating
-/// system, opened by the main window. Must be used on the UI thread.
+/// shows one dialog (message box or other <see cref="DialogViewModel{TResult}"/>) at a time as an overlay in the
+/// main window (bound to <see cref="Current"/>); further dialogs wait until the current one is closed. File
+/// dialogs are the ones of the operating system, opened by the main window. Must be used on the UI thread.
 /// </summary>
 public sealed partial class DialogService : ObservableObject, IDialogService
 {
     // formats SkiaSharp decodes (ADR-0017); "All files" allows other extensions as well
     private static readonly string[] ImagePatterns = ["*.png", "*.jpg", "*.jpeg", "*.bmp", "*.gif", "*.webp"];
 
-    private readonly Queue<MessageBoxViewModel> _waiting = new();
+    private readonly Queue<DialogViewModel> _waiting = new();
     private readonly IClipboardService _clipboard;
     private readonly ILocalizer _localizer;
 
@@ -31,35 +31,38 @@ public sealed partial class DialogService : ObservableObject, IDialogService
     }
 
     /// <summary>
-    /// the message box that is shown; null if none
+    /// the dialog that is shown; null if none
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsOpen))]
-    public partial MessageBoxViewModel? Current { get; private set; }
+    public partial DialogViewModel? Current { get; private set; }
 
     /// <summary>
-    /// a message box is shown; the page behind it is disabled
+    /// a dialog is shown; the page behind it is disabled
     /// </summary>
     public bool IsOpen => Current is not null;
 
-    public async Task<MessageBoxButton> ShowAsync(MessageBoxViewModel messageBox)
+    public async Task<TResult> ShowAsync<TResult>(DialogViewModel<TResult> dialog)
     {
-        ArgumentNullException.ThrowIfNull(messageBox);
+        ArgumentNullException.ThrowIfNull(dialog);
 
-        messageBox.Clipboard = _clipboard;
+        if (dialog is MessageBoxViewModel messageBox)
+        {
+            messageBox.Clipboard = _clipboard;
+        }
         if (Current is null)
         {
-            Current = messageBox;
+            Current = dialog;
         }
         else
         {
-            _waiting.Enqueue(messageBox);
+            _waiting.Enqueue(dialog);
         }
 
-        var chosen = await messageBox.Result;
+        var result = await dialog.Result;
 
         Current = _waiting.Count > 0 ? _waiting.Dequeue() : null;
-        return chosen;
+        return result;
     }
 
     public async Task<Stream?> OpenImageAsync(ILocalizable title)

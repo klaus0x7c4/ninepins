@@ -26,6 +26,12 @@ public sealed record Choice<T>(T? Value, ILocalizable Text) : IChoice
     public static IReadOnlyList<Choice<T>> Values { get; } = [.. All.Skip(1)];
 
     /// <summary>
+    /// the value of an entry of <see cref="Values"/>, for a required value
+    /// </summary>
+    /// <exception cref="InvalidOperationException">"not specified" is chosen</exception>
+    public T RequiredValue => Value ?? throw new InvalidOperationException($"No {typeof(T).Name} chosen for a required value");
+
+    /// <summary>
     /// the entry of <paramref name="value"/> in <see cref="All"/>
     /// </summary>
     public static Choice<T> For(T? value) => All.Single(choice => Equals(choice.Value, value));

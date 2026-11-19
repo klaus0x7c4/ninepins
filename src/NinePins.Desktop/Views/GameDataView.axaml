@@ -1,0 +1,280 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
+             x:Class="NinePins.Desktop.Views.GameDataView"
+             x:DataType="vm:GameDataViewModel">
+
+    <UserControl.Resources>
+        <DataTemplate x:Key="ChoiceTemplate" x:DataType="vm:IChoice">
+            <TextBlock Text="{i18n:Resx KeyBinding={Binding Text}}" />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <!-- area "Game" (ADR-0020, docs/design/m5-mockup.html): header data in three columns, the venue below;
+         every value is stored when it is chosen or its field is left -->
+    <ScrollViewer>
+        <StackPanel Margin="28,20" Spacing="18" MaxWidth="1100" HorizontalAlignment="Left">
+            <Border Classes="notice" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
+                <TextBlock TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Notice}}" />
+            </Border>
+
+            <Grid Classes="form" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+                <!-- row 1: league, host, guest -->
+                <StackPanel Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.League}" />
+                    <ComboBox ItemsSource="{Binding Leagues}" SelectedItem="{Binding League}"
+                              ItemTemplate="{StaticResource ChoiceTemplate}"
+                              HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                              Classes.invalid="{Binding LeagueError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              AutomationProperties.Name="{i18n:Resx GameDataView.League}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding LeagueError}}"
+                               IsVisible="{Binding LeagueError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx MatchReportView.Host}" />
+                    <ComboBox ItemsSource="{Binding HostTeams}" SelectedItem="{Binding HostTeam}"
+                              ItemTemplate="{StaticResource ChoiceTemplate}"
+                              HorizontalAlignment="Stretch" IsVisible="{Binding CanChangeHostTeam}"
+                              Classes.invalid="{Binding HostTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              AutomationProperties.Name="{i18n:Resx MatchReportView.Host}" />
+                    <TextBox Text="{Binding HostTeamName}" IsReadOnly="True" IsVisible="{Binding !CanChangeHostTeam}"
+                             AutomationProperties.Name="{i18n:Resx MatchReportView.Host}" />
+                    <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx GameDataView.TeamFixed}">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsEditable" />
+                                <Binding Path="IsHostTeamFixed" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding HostTeamError}}"
+                               IsVisible="{Binding HostTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx MatchReportView.Guest}" />
+                    <ComboBox ItemsSource="{Binding GuestTeams}" SelectedItem="{Binding GuestTeam}"
+                              ItemTemplate="{StaticResource ChoiceTemplate}"
+                              HorizontalAlignment="Stretch" IsVisible="{Binding CanChangeGuestTeam}"
+                              Classes.invalid="{Binding GuestTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                              AutomationProperties.Name="{i18n:Resx MatchReportView.Guest}" />
+                    <TextBox Text="{Binding GuestTeamName}" IsReadOnly="True" IsVisible="{Binding !CanChangeGuestTeam}"
+                             AutomationProperties.Name="{i18n:Resx MatchReportView.Guest}" />
+                    <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx GameDataView.TeamFixed}">
+                        <TextBlock.IsVisible>
+                            <MultiBinding Converter="{x:Static BoolConverters.And}">
+                                <Binding Path="IsEditable" />
+                                <Binding Path="IsGuestTeamFixed" />
+                            </MultiBinding>
+                        </TextBlock.IsVisible>
+                    </TextBlock>
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding GuestTeamError}}"
+                               IsVisible="{Binding GuestTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <!-- row 2: date, match number, match day -->
+                <StackPanel Grid.Row="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.Date}" />
+                    <CalendarDatePicker SelectedDate="{Binding Date}" HorizontalAlignment="Stretch"
+                                        IsEnabled="{Binding IsEditable}"
+                                        Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                        AutomationProperties.Name="{i18n:Resx GameDataView.Date}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding DateError}}"
+                               IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.MatchNumber}" />
+                    <TextBox Text="{Binding MatchNumber, UpdateSourceTrigger=LostFocus}"
+                             MaxLength="{x:Static vm:GameDataViewModel.MaxMatchNumberLength}"
+                             IsReadOnly="{Binding !IsEditable}"
+                             Classes.invalid="{Binding MatchNumberError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             AutomationProperties.Name="{i18n:Resx GameDataView.MatchNumber}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding MatchNumberError}}"
+                               IsVisible="{Binding MatchNumberError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="1" Grid.Column="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.MatchDay}" />
+                    <NumericUpDown Value="{Binding MatchDay}" Minimum="1" Maximum="999" FormatString="0"
+                                   HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                                   Classes.invalid="{Binding MatchDayError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                   AutomationProperties.Name="{i18n:Resx GameDataView.MatchDay}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding MatchDayError}}"
+                               IsVisible="{Binding MatchDayError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <!-- row 3: start and end time with "Now" (Q87), match type -->
+                <StackPanel Grid.Row="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.StartTime}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{i18n:Resx GameDataView.Now}"
+                                Command="{Binding SetStartTimeNowCommand}" IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="{i18n:Resx GameDataView.NowHint}" />
+                        <TextBox Text="{Binding StartTime, UpdateSourceTrigger=LostFocus}" MaxLength="5"
+                                 PlaceholderText="{i18n:Resx GameDataView.TimeWatermark}"
+                                 IsReadOnly="{Binding !IsEditable}"
+                                 Classes.invalid="{Binding StartTimeError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 AutomationProperties.Name="{i18n:Resx GameDataView.StartTime}" />
+                    </DockPanel>
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding StartTimeError}}"
+                               IsVisible="{Binding StartTimeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.EndTime}" />
+                    <DockPanel>
+                        <Button DockPanel.Dock="Right" Margin="8,0,0,0" Content="{i18n:Resx GameDataView.Now}"
+                                Command="{Binding SetEndTimeNowCommand}" IsEnabled="{Binding IsEditable}"
+                                ToolTip.Tip="{i18n:Resx GameDataView.NowHint}" />
+                        <TextBox Text="{Binding EndTime, UpdateSourceTrigger=LostFocus}" MaxLength="5"
+                                 PlaceholderText="{i18n:Resx GameDataView.TimeWatermark}"
+                                 IsReadOnly="{Binding !IsEditable}"
+                                 Classes.invalid="{Binding EndTimeError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                 AutomationProperties.Name="{i18n:Resx GameDataView.EndTime}" />
+                    </DockPanel>
+                    <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding DurationHint}}"
+                               IsVisible="{Binding DurationHint, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding EndTimeError}}"
+                               IsVisible="{Binding EndTimeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="2" Grid.Column="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.MatchType}" />
+                    <ComboBox ItemsSource="{x:Static vm:GameDataViewModel.MatchTypes}" SelectedItem="{Binding MatchType}"
+                              ItemTemplate="{StaticResource ChoiceTemplate}"
+                              HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                              AutomationProperties.Name="{i18n:Resx GameDataView.MatchType}" />
+                </StackPanel>
+
+                <!-- row 4: referee, game system and association (fixed) -->
+                <StackPanel Grid.Row="3" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.RefereeName}" />
+                    <TextBox Text="{Binding RefereeName, UpdateSourceTrigger=LostFocus}"
+                             MaxLength="{x:Static vm:GameDataViewModel.MaxRefereeNameLength}"
+                             IsReadOnly="{Binding !IsEditable}"
+                             Classes.invalid="{Binding RefereeNameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                             AutomationProperties.Name="{i18n:Resx GameDataView.RefereeName}" />
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding RefereeNameError}}"
+                               IsVisible="{Binding RefereeNameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="1" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx MatchReportView.GameSystem}" />
+                    <TextBlock Classes="value" Margin="0,6,0,0" Text="{i18n:Resx KeyBinding={Binding GameSystemSummary}}" />
+                    <TextBlock Classes="fieldHint" Text="{i18n:Resx GameDataView.GameSystemHint}" />
+                </StackPanel>
+
+                <StackPanel Grid.Row="3" Grid.Column="2" Classes="field">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.Association}" />
+                    <TextBlock Classes="value" Margin="0,6,0,0" Text="{Binding AssociationName}" />
+                    <TextBlock Classes="fieldHint" Text="{i18n:Resx GameDataView.AssociationHint}" />
+                </StackPanel>
+            </Grid>
+
+            <!-- unusual values (Q65), e.g. a date outside the season -->
+            <ItemsControl ItemsSource="{Binding Warnings}" IsVisible="{Binding HasWarnings}">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="i18n:ILocalizable">
+                        <TextBlock Classes="resultMessage warning" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding}}" />
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+
+            <!-- copy the master data again (Q53), e.g. after a typo in a player's name was corrected -->
+            <StackPanel Orientation="Horizontal" Spacing="12" IsVisible="{Binding IsEditable}">
+                <Button Content="{i18n:Resx GameDataView.RefreshMasterData}" Command="{Binding RefreshMasterDataCommand}" />
+                <TextBlock Classes="fieldHint" VerticalAlignment="Center" TextWrapping="Wrap"
+                           Text="{i18n:Resx GameDataView.RefreshMasterDataHint}" />
+            </StackPanel>
+
+            <!-- venue: copied from the settings, changeable for this report only (Q34) -->
+            <Border Classes="section">
+                <Expander HorizontalAlignment="Stretch">
+                    <Expander.Header>
+                        <WrapPanel ItemSpacing="10">
+                            <TextBlock Classes="sectionTitle" Text="{i18n:Resx GameDataView.Venue}" />
+                            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{i18n:Resx KeyBinding={Binding VenueSummary}}" />
+                            <TextBlock Classes="muted" VerticalAlignment="Center" Text="{i18n:Resx GameDataView.VenueHint}" />
+                        </WrapPanel>
+                    </Expander.Header>
+
+                    <Grid Classes="form" ColumnDefinitions="*,*,*" RowDefinitions="Auto,Auto,Auto" Margin="0,8,0,0">
+                        <StackPanel Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.Name}" />
+                            <TextBox Text="{Binding VenueName, UpdateSourceTrigger=LostFocus}"
+                                     MaxLength="{x:Static vm:GameDataViewModel.MaxVenueNameLength}"
+                                     IsReadOnly="{Binding !IsEditable}"
+                                     Classes.invalid="{Binding VenueNameError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{i18n:Resx VenueForm.Name}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding VenueNameError}}"
+                                       IsVisible="{Binding VenueNameError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="1" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.Town}" />
+                            <TextBox Text="{Binding Town, UpdateSourceTrigger=LostFocus}"
+                                     MaxLength="{x:Static vm:GameDataViewModel.MaxTownLength}"
+                                     IsReadOnly="{Binding !IsEditable}"
+                                     Classes.invalid="{Binding TownError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{i18n:Resx VenueForm.Town}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding TownError}}"
+                                       IsVisible="{Binding TownError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneCount}" />
+                            <NumericUpDown Value="{Binding LaneCount}" Minimum="1" Maximum="99" Increment="2" FormatString="0"
+                                           HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                                           Classes.invalid="{Binding LaneCountError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                           AutomationProperties.Name="{i18n:Resx VenueForm.LaneCount}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding LaneCountError}}"
+                                       IsVisible="{Binding LaneCountError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneCertificationValidUntil}" />
+                            <CalendarDatePicker SelectedDate="{Binding LaneCertificationValidUntil}" HorizontalAlignment="Stretch"
+                                                IsEnabled="{Binding IsEditable}"
+                                                AutomationProperties.Name="{i18n:Resx VenueForm.LaneCertificationValidUntil}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="1" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneClassification}" />
+                            <ComboBox ItemsSource="{x:Static vm:GameDataViewModel.LaneClassifications}"
+                                      SelectedItem="{Binding LaneClassification}"
+                                      ItemTemplate="{StaticResource ChoiceTemplate}"
+                                      HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                                      AutomationProperties.Name="{i18n:Resx VenueForm.LaneClassification}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="1" Grid.Column="2" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.LaneSurface}" />
+                            <ComboBox ItemsSource="{x:Static vm:GameDataViewModel.LaneSurfaces}"
+                                      SelectedItem="{Binding LaneSurface}"
+                                      ItemTemplate="{StaticResource ChoiceTemplate}"
+                                      HorizontalAlignment="Stretch" IsEnabled="{Binding IsEditable}"
+                                      AutomationProperties.Name="{i18n:Resx VenueForm.LaneSurface}" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2" Classes="field">
+                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx VenueForm.PinMaterial}" />
+                            <TextBox Text="{Binding PinMaterial, UpdateSourceTrigger=LostFocus}"
+                                     MaxLength="{x:Static vm:GameDataViewModel.MaxPinMaterialLength}"
+                                     IsReadOnly="{Binding !IsEditable}"
+                                     Classes.invalid="{Binding PinMaterialError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                     AutomationProperties.Name="{i18n:Resx VenueForm.PinMaterial}" />
+                            <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding PinMaterialError}}"
+                                       IsVisible="{Binding PinMaterialError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        </StackPanel>
+                    </Grid>
+                </Expander>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

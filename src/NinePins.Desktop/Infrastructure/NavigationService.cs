@@ -50,6 +50,24 @@ public sealed partial class NavigationService : ObservableObject
     }
 
     /// <summary>
+    /// shows <paramref name="page"/> instead of the current page: going back skips the current page, e.g.
+    /// from a new match report to the start page instead of the form it was created with
+    /// </summary>
+    /// <returns>false if the current page cancelled the navigation</returns>
+    public async Task<bool> ReplaceAsync(PageViewModel page)
+    {
+        ArgumentNullException.ThrowIfNull(page);
+
+        if (!await CanLeaveCurrentPageAsync())
+        {
+            return false;
+        }
+
+        Show(page);
+        return true;
+    }
+
+    /// <summary>
     /// returns to the previous page
     /// </summary>
     /// <returns>false if there is no previous page or the current page cancelled the navigation</returns>

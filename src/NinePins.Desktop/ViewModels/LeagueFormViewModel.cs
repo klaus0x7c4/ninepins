@@ -4,6 +4,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NinePins.Contracts;
 using NinePins.Contracts.GameSystems;
+using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
@@ -11,8 +12,8 @@ using NinePins.Desktop.Infrastructure;
 namespace NinePins.Desktop.ViewModels;
 
 /// <summary>
-/// form of a league: name, season, association, category, game system with the players per team and
-/// whether all club players are eligible (Q82), and the registered teams (Q73; their playing rights are edited at the
+/// form of a league: name, season, association, category, default match type (Q86), game system with the
+/// players per team and whether all club players are eligible (Q82), and the registered teams (Q73; their playing rights are edited at the
 /// team). The season is chosen for a new league only, it cannot be
 /// changed afterwards. The input is checked by the rules of <see cref="League"/> itself (ADR-0011).
 /// </summary>
@@ -42,6 +43,8 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     public static IReadOnlyList<Choice<LeagueCategory>> Categories => Choice<LeagueCategory>.Values;
 
     public static IReadOnlyList<Choice<GameSystem>> GameSystems => Choice<GameSystem>.Values;
+
+    public static IReadOnlyList<Choice<MatchKind>> MatchTypes => Choice<MatchKind>.Values;
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading))]
@@ -73,6 +76,12 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
 
     [ObservableProperty]
     public partial Choice<LeagueCategory> Category { get; set; } = Choice<LeagueCategory>.For(LeagueCategory.Men);
+
+    /// <summary>
+    /// default match type of a new report of the league (Q86)
+    /// </summary>
+    [ObservableProperty]
+    public partial Choice<MatchKind> MatchType { get; set; } = Choice<MatchKind>.For(MatchKind.LeagueMatch);
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(PlayersPerTeamChoices))]
@@ -123,7 +132,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     /// <summary>
     /// the numbers of players the chosen game system allows, e.g. only 6 with 200 throws
     /// </summary>
-    public IReadOnlyList<int> PlayersPerTeamChoices => GameSystemRules.For(GameSystem.Value!.Value).SupportedPlayersPerTeam;
+    public IReadOnlyList<int> PlayersPerTeamChoices => GameSystemRules.For(GameSystem.RequiredValue).SupportedPlayersPerTeam;
 
     /// <summary>
     /// header of the form: the name, "New league" while none is entered
@@ -160,6 +169,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         Associations = associations;
         Association = associations.FirstOrDefault(choice => choice.Id == league.Association.Id);
         Category = Choice<LeagueCategory>.For(league.Category);
+        MatchType = Choice<MatchKind>.For(league.MatchType);
         GameSystem = Choice<GameSystem>.For(league.GameSystem);
         PlayersPerTeam = league.PlayersPerTeam;
         AllClubPlayersEligible = league.AllClubPlayersEligible;
@@ -170,8 +180,8 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     }
 
     /// <summary>
-    /// shows a new league with defaults: <paramref name="season"/>, the first association, men, 120 throws
-    /// with 6 players; it counts as unchanged until something is entered (an untouched new entry is not saved)
+    /// shows a new league with defaults: <paramref name="season"/>, the first association, men, league match,
+    /// 120 throws with 6 players; it counts as unchanged until something is entered (an untouched new entry is not saved)
     /// </summary>
     /// <param name="seasons">the seasons to choose from</param>
     /// <param name="season">the preselected season; null if there is no season</param>
@@ -193,6 +203,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         Associations = associations;
         Association = associations.FirstOrDefault();
         Category = Choice<LeagueCategory>.For(LeagueCategory.Men);
+        MatchType = Choice<MatchKind>.For(MatchKind.LeagueMatch);
         GameSystem = Choice<GameSystem>.For(Contracts.GameSystem.Throws120);
         PlayersPerTeam = DefaultPlayersPerTeam;
         AllClubPlayersEligible = false;
@@ -219,7 +230,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         NameError = ValidationTexts.Check(() => probe.Name = Name!);
         SeasonError = Season is null ? ValidationError.LeagueSeasonRequired.ToLocalizable() : null;
         AssociationError = Association is null ? ValidationError.LeagueAssociationRequired.ToLocalizable() : null;
-        PlayersPerTeamError = ValidationTexts.Check(() => probe.SetGameSystem(GameSystem.Value!.Value, PlayersPerTeam));
+        PlayersPerTeamError = ValidationTexts.Check(() => probe.SetGameSystem(GameSystem.RequiredValue, PlayersPerTeam));
 
         return new[] { NameError, SeasonError, AssociationError, PlayersPerTeamError }.OfType<ILocalizable>().ToList();
     }
@@ -231,9 +242,10 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     /// <param name="association">the chosen <see cref="Association"/></param>
     public League CreateLeague(Season season, Association association)
     {
-        return new League(Name!, season, association, Category.Value!.Value, GameSystem.Value!.Value, PlayersPerTeam)
+        return new League(Name!, season, association, Category.RequiredValue, GameSystem.RequiredValue, PlayersPerTeam)
         {
             AllClubPlayersEligible = AllClubPlayersEligible,
+            MatchType = MatchType.RequiredValue,
         };
     }
 
@@ -247,8 +259,9 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
 
         league.Name = Name!;
         league.Association = association;
-        league.Category = Category.Value!.Value;
-        league.SetGameSystem(GameSystem.Value!.Value, PlayersPerTeam);
+        league.Category = Category.RequiredValue;
+        league.MatchType = MatchType.RequiredValue;
+        league.SetGameSystem(GameSystem.RequiredValue, PlayersPerTeam);
         league.AllClubPlayersEligible = AllClubPlayersEligible;
     }
 
@@ -304,7 +317,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     {
         // keep the number of players if the new game system allows it, e.g. 4 from 120 to 100 throws;
         // set before the choices change, so the selection of the list stays valid
-        var supported = GameSystemRules.For(value.Value!.Value).SupportedPlayersPerTeam;
+        var supported = GameSystemRules.For(value.RequiredValue).SupportedPlayersPerTeam;
         if (!supported.Contains(PlayersPerTeam))
         {
             PlayersPerTeam = supported[^1];
@@ -380,6 +393,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         Season?.Id,
         Association?.Id,
         Category.Value,
+        MatchType.Value,
         GameSystem.Value,
         PlayersPerTeam,
         AllClubPlayersEligible,
@@ -390,6 +404,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         Guid? SeasonId,
         Guid? AssociationId,
         LeagueCategory? Category,
+        MatchKind? MatchType,
         GameSystem? GameSystem,
         int PlayersPerTeam,
         bool AllClubPlayersEligible,

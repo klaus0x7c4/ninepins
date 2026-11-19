@@ -14,6 +14,13 @@ yet – see [../planning/open-questions.md](../planning/open-questions.md).
   the remaining "picture" until all 9 pins are down, then all 9 pins are set up again.
 - **Misses** (*Fehlwürfe*, throws where no pin falls) are counted **per lane**.
 - Result per lane: full pins, clearing pins, total pins, misses.
+- **Numbering (Q93):** the lanes of a player are numbered in playing order, never by the physical
+  lane of the venue (a 200-throw match may be played on 6 lanes, a 100-throw match only on lanes 3
+  and 4). Shown as *1. Satz*, *2. Satz*, … in the 120 system (the sets are compared for SP) and as
+  *Bahn 1*, *Bahn 2*, … in the 100/200 systems. In the 100/200 systems the printed report mainly
+  shows the player's totals; the single lane results play a minor role there (relevant for the PDF
+  layouts, M6). In code the term is *lane* for all game systems; how the label is chosen (e.g. per
+  game system or per report layout) is decided when it is implemented.
 
 ### Manual result entry (stage 1)
 
@@ -155,7 +162,7 @@ in code (later possibly in the settings or the UI). A lane that was not played (
 
 ## Estimated match duration
 
-The players of both teams play in rounds of as many players as the venue has lanes; every round
+The players of both teams play in rounds (*Durchgänge*) of as many players as the venue has lanes; every round
 takes *lanes per player × playing time per lane* (`GameSystemRules.EstimatePlayingTime`, without
 warm-up and breaks):
 
