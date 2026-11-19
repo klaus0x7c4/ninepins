@@ -67,6 +67,8 @@ dotnet run --project src/NinePins.Desktop
 - **Central package management:** package versions live only in `Directory.Packages.props`;
   `<PackageReference>` elements in `.csproj` files must not carry a `Version`.
 - Build output goes to `build/` via `ArtifactsPath` — do not add per-project output paths.
+- The root `Directory.Build.targets` disables Avalonia's build-time telemetry (ADR-0021); after an
+  Avalonia update check that `dotnet build -v:d` does not log `AvaloniaStatsTask`.
 
 ## Technology stack
 

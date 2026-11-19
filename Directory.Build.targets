@@ -1,0 +1,8 @@
+<Project>
+  <!-- Opt out of Avalonia's build-time telemetry (package Avalonia.BuildServices, ADR-0021).
+       The package only honours the environment variable AVALONIA_TELEMETRY_OPTOUT=1; redefining its
+       target here (imported after the NuGet package targets, the last definition wins) disables it
+       for every build of this repository without per-machine setup.
+       Check after Avalonia updates: `dotnet build -v:d` must not log "AvaloniaStatsTask". -->
+  <Target Name="AvaloniaStats" />
+</Project>
