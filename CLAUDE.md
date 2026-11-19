@@ -46,7 +46,7 @@ src/        production projects
                         paths, version, support information, embedded licenses
     Themes/             colors, icons, styles
     ViewModels/, Views/ pages, windows and message box (view model first, found by ViewLocator)
-test/       test projects (xUnit)
+test/       test projects (xUnit v3)
   NinePins.Tests/
 docs/       requirements, planning, ADRs
 build/      all build output (configured via ArtifactsPath, git-ignored)
@@ -91,7 +91,7 @@ dotnet run --project src/NinePins.Desktop
   `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` next to
   the executable (data in `NinePinsData` next to it), which wins over the per-user folder; the app
   does not start if the data folder cannot be created (no fallback)
-- Tests: xUnit
+- Tests: xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`, so `dotnet test` uses MTP)
 
 ## Domain essentials
 
