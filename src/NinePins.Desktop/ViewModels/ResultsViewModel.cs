@@ -24,7 +24,7 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
     private GameSystem _gameSystem;
 
     public ResultsViewModel(Database database, TimeProvider time, ILogger<ResultsViewModel> log)
-        : base(database)
+        : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(time);
         ArgumentNullException.ThrowIfNull(log);
@@ -144,7 +144,6 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
             replaceInput = true;
         }
 
-        var rules = report.Rules;
         var score = report.Score();
         var isEditable = report.State == MatchReportState.InProgress;
         var warnings = MatchReportWarnings.Find(report, _time.GetLocalToday())
@@ -152,8 +151,6 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
             .ToList();
         IsEditable = isEditable;
         HasPlayers = report.Teams.Any(team => team.Positions.Any(position => !position.IsEmpty));
-        var entered = 0;
-        var total = 0;
         foreach (var duel in Duels)
         {
             var host = report.HostTeam.GetPosition(duel.Number);
@@ -166,14 +163,8 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
             duel.MatchPoints = hostPoints is not null && guestPoints is not null
                 ? new Localized("ResultsView.DuelMatchPoints", hostPoints, guestPoints)
                 : null;
-            foreach (var position in new[] { host, guest }.Where(position => !position.IsEmpty))
-            {
-                entered += position.Lanes.Count;
-                total += rules.LaneCount;
-            }
         }
-        EnteredLanes = entered;
-        TotalLanes = total;
+        (EnteredLanes, TotalLanes) = report.LaneProgress();
         ErrorCount = Rows().Count(row => row.Error is not null);
         WarningCount = warnings.Count;
     }

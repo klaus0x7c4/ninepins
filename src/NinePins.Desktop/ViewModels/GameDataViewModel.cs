@@ -42,12 +42,11 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
     private readonly ILogger<GameDataViewModel> _log;
 
     // set while a report is shown, so the change handlers do not store the shown values
-    private bool _isShowing;
     // the choices of the league shown last (LoadChoices)
     private (Guid LeagueId, IReadOnlyList<EntityChoice> Leagues, IReadOnlyList<LeagueTeamInfo> Teams)? _choices;
 
     public GameDataViewModel(Database database, IDialogService dialogs, TimeProvider time, ILogger<GameDataViewModel> log)
-        : base(database)
+        : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(time);
@@ -322,26 +321,17 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
     public override void Show(MatchReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-
-        _isShowing = true;
-        try
-        {
-            ShowReport(report);
-        }
-        finally
-        {
-            _isShowing = false;
-        }
+        ShowStoredValues(() => ShowReport(report));
     }
 
     partial void OnLeagueChanged(EntityChoice? value)
     {
-        if (_isShowing || value is null)
+        if (IsShowing || value is null)
         {
             return;
         }
         Store(nameof(League), (session, report) => report.League = session.Get<League>(value.Id), error => LeagueError = error,
-            suggestRefresh: true);
+            committed: SuggestRefresh);
     }
 
     partial void OnHostTeamChanged(LeagueTeamInfo? value) => StoreTeam(MatchSide.Host, value, error => HostTeamError = error);
@@ -350,7 +340,7 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
 
     partial void OnDateChanged(DateTime? value)
     {
-        if (_isShowing)
+        if (IsShowing)
         {
             return;
         }
@@ -359,7 +349,7 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
             DateError = ValidationError.MatchReportDateRequired.ToLocalizable();
             return;
         }
-        Store(nameof(Date), (_, report) => report.Date = DateOnly.FromDateTime(date), error => DateError = error, suggestRefresh: true);
+        Store(nameof(Date), (_, report) => report.Date = DateOnly.FromDateTime(date), error => DateError = error, committed: SuggestRefresh);
     }
 
     partial void OnMatchNumberChanged(string? value) =>
@@ -627,7 +617,7 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
 
     private void StoreTeam(MatchSide side, LeagueTeamInfo? value, Action<ILocalizable?> setError)
     {
-        if (_isShowing || value is null)
+        if (IsShowing || value is null)
         {
             return;
         }
@@ -636,7 +626,7 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
 
     private void StoreTime(string field, string? text, Action<MatchReport, TimeOnly?> assign, Action<ILocalizable?> setError)
     {
-        if (_isShowing)
+        if (IsShowing)
         {
             return;
         }
@@ -648,40 +638,20 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
         Store(field, (_, report) => assign(report, time), setError);
     }
 
-    private void StoreUnlessShowing(string field, Action<MatchReport> change, Action<ILocalizable?> setError)
+    /// <summary>
+    /// every stored change hides the notice of the last refresh of the master data
+    /// </summary>
+    protected override void Store(string field, Action<ISession, MatchReport> change, Action<ILocalizable?> setError,
+        Action? committed = null)
     {
-        if (!_isShowing)
-        {
-            Store(field, (_, report) => change(report), setError);
-        }
+        Notice = null;
+        base.Store(field, change, setError, committed);
     }
 
     /// <summary>
-    /// changes the stored report in a session of its own and shows it again; an error of the domain rules is
-    /// shown at the field, the input stays and nothing is stored
+    /// a change after which the master data should be copied again
     /// </summary>
-    /// <param name="suggestRefresh">the change is one after which the master data should be copied again</param>
-    private void Store(string field, Action<ISession, MatchReport> change, Action<ILocalizable?> setError, bool suggestRefresh = false)
-    {
-        Notice = null;
-        try
-        {
-            Change(change, () =>
-            {
-                _log.LogInformation("{Field} of match report {Id} changed", field, ReportId);
-                setError(null);
-                if (suggestRefresh)
-                {
-                    IsRefreshSuggested = true;
-                }
-            });
-        }
-        catch (DomainValidationException exception)
-        {
-            _log.LogWarning("{Field} of match report {Id} not changed: {Error}", field, ReportId, exception.Error);
-            setError(exception.ToLocalizable());
-        }
-    }
+    private void SuggestRefresh() => IsRefreshSuggested = true;
 
     private IEnumerable<(string Label, ILocalizable Error)> PendingFields()
     {

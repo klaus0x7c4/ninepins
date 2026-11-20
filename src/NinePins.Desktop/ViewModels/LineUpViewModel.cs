@@ -27,7 +27,7 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
     private readonly ILogger<LineUpViewModel> _log;
 
     public LineUpViewModel(Database database, IDialogService dialogs, TimeProvider time, ILogger<LineUpViewModel> log)
-        : base(database)
+        : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(time);

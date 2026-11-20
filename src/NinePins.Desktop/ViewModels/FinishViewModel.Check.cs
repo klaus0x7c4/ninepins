@@ -273,16 +273,9 @@ public sealed partial class FinishViewModel
             return;
         }
 
-        using (var session = Database.OpenSession())
-        using (var transaction = session.BeginTransaction())
+        if (!MatchReportsViewModel.TryDelete(Database, ReportId))
         {
-            var report = LoadReport(session);
-            if (!report.IsDeletable)
-            {
-                return;
-            }
-            session.Delete(report);
-            transaction.Commit();
+            return;
         }
         _log.LogInformation("Match report {Id} deleted", ReportId);
         Deleted?.Invoke(this, EventArgs.Empty);

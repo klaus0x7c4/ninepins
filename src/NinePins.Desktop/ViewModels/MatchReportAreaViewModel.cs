@@ -1,3 +1,4 @@
+using Microsoft.Extensions.Logging;
 using NHibernate;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
@@ -11,10 +12,14 @@ namespace NinePins.Desktop.ViewModels;
 /// </summary>
 public abstract class MatchReportAreaViewModel : ViewModelBase
 {
-    protected MatchReportAreaViewModel(Database database)
+    private readonly ILogger _log;
+
+    protected MatchReportAreaViewModel(Database database, ILogger log)
     {
         ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(log);
         Database = database;
+        _log = log;
     }
 
     /// <summary>
@@ -39,6 +44,12 @@ public abstract class MatchReportAreaViewModel : ViewModelBase
     public virtual bool HasPendingInput => false;
 
     protected Database Database { get; }
+
+    /// <summary>
+    /// the stored values are being shown (<see cref="ShowStoredValues"/>): a changed field is no input of the user
+    /// and is not stored
+    /// </summary>
+    protected bool IsShowing { get; private set; }
 
     /// <summary>
     /// shows <paramref name="report"/>; input that is not stored is kept
@@ -89,6 +100,61 @@ public abstract class MatchReportAreaViewModel : ViewModelBase
         committed?.Invoke();
         Show(report);
         ReportChanged?.Invoke(this, report);
+    }
+
+    /// <summary>
+    /// runs <paramref name="show"/> with <see cref="IsShowing"/> set, so the fields it fills are not stored again
+    /// </summary>
+    protected void ShowStoredValues(Action show)
+    {
+        ArgumentNullException.ThrowIfNull(show);
+
+        IsShowing = true;
+        try
+        {
+            show();
+        }
+        finally
+        {
+            IsShowing = false;
+        }
+    }
+
+    /// <summary>
+    /// <see cref="Store"/> unless the field was changed by <see cref="ShowStoredValues"/>
+    /// </summary>
+    protected void StoreUnlessShowing(string field, Action<MatchReport> change, Action<ILocalizable?> setError)
+    {
+        if (!IsShowing)
+        {
+            Store(field, (_, report) => change(report), setError);
+        }
+    }
+
+    /// <summary>
+    /// stores the input of a field with <see cref="Change"/>; an error of the domain rules is shown at the field,
+    /// the input stays and nothing is stored
+    /// </summary>
+    /// <param name="committed">runs after the change is stored, e.g. suggests copying the master data again</param>
+    protected virtual void Store(string field, Action<ISession, MatchReport> change, Action<ILocalizable?> setError,
+        Action? committed = null)
+    {
+        ArgumentNullException.ThrowIfNull(setError);
+
+        try
+        {
+            Change(change, () =>
+            {
+                _log.LogInformation("{Field} of match report {Id} changed", field, ReportId);
+                setError(null);
+                committed?.Invoke();
+            });
+        }
+        catch (DomainValidationException exception)
+        {
+            _log.LogWarning("{Field} of match report {Id} not changed: {Error}", field, ReportId, exception.Error);
+            setError(exception.ToLocalizable());
+        }
     }
 
     /// <summary>

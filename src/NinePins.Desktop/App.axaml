@@ -26,7 +26,6 @@
                 <ResourceInclude Source="/Themes/Colors.axaml" />
                 <ResourceInclude Source="/Themes/Icons.axaml" />
             </ResourceDictionary.MergedDictionaries>
-            <local:DebugConverter x:Key="DebugConverter" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

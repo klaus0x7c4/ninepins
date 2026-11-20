@@ -25,7 +25,6 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
     private readonly ILogger<FinishViewModel> _log;
 
     // set while a report is shown, so the change handlers do not store the shown values
-    private bool _isShowing;
     // the stored team captains, so leaving an unchanged box does not store again
     private string? _storedHostCaptain;
     private string? _storedGuestCaptain;
@@ -33,7 +32,7 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
     private readonly Dictionary<(Guid TeamId, Guid LeagueId), IReadOnlyList<string>> _registeredNames = [];
 
     public FinishViewModel(Database database, IDialogService dialogs, TimeProvider time, ILogger<FinishViewModel> log)
-        : base(database)
+        : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(time);
@@ -137,16 +136,7 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
     public override void Show(MatchReport report)
     {
         ArgumentNullException.ThrowIfNull(report);
-
-        _isShowing = true;
-        try
-        {
-            ShowReport(report);
-        }
-        finally
-        {
-            _isShowing = false;
-        }
+        ShowStoredValues(() => ShowReport(report));
     }
 
     /// <summary>
@@ -165,7 +155,7 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
         {
             return;
         }
-        Store($"{side}Captain", report => report.GetTeam(side).CaptainName = text, setError);
+        Store($"{side}Captain", (_, report) => report.GetTeam(side).CaptainName = text, setError);
     }
 
     partial void OnRemarksChanged(string? value) =>
@@ -188,7 +178,7 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
         ArgumentNullException.ThrowIfNull(row);
 
         bool? value = row.Answer == answer ? null : answer;
-        Store("Checklist", report =>
+        Store("Checklist", (_, report) =>
         {
             if (row.Side is { } side)
             {
@@ -294,35 +284,6 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
     /// trimmed, empty as null, as the report stores a name
     /// </summary>
     private static string? Normalize(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
-
-    private void StoreUnlessShowing(string field, Action<MatchReport> change, Action<ILocalizable?> setError)
-    {
-        if (!_isShowing)
-        {
-            Store(field, change, setError);
-        }
-    }
-
-    /// <summary>
-    /// changes the stored report in a session of its own and shows it again; an error of the domain rules is
-    /// shown at the field, the input stays and nothing is stored
-    /// </summary>
-    private void Store(string field, Action<MatchReport> change, Action<ILocalizable?> setError)
-    {
-        try
-        {
-            Change((_, report) => change(report), () =>
-            {
-                _log.LogInformation("{Field} of match report {Id} changed", field, ReportId);
-                setError(null);
-            });
-        }
-        catch (DomainValidationException exception)
-        {
-            _log.LogWarning("{Field} of match report {Id} not changed: {Error}", field, ReportId, exception.Error);
-            setError(exception.ToLocalizable());
-        }
-    }
 
     private IEnumerable<(ILocalizable Label, ILocalizable Error)> PendingFields()
     {

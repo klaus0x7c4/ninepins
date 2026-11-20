@@ -126,25 +126,31 @@ public sealed partial class MatchReportsViewModel : PageViewModel
             return;
         }
 
-        var deleted = false;
-        using (var session = _database.OpenSession())
-        using (var transaction = session.BeginTransaction())
+        if (TryDelete(_database, item.Id))
         {
-            var report = session.Get<MatchReport>(item.Id);
-            if (report is { IsDeletable: true })
-            {
-                session.Delete(report);
-                transaction.Commit();
-                deleted = true;
-                _log.LogInformation("Match report {Id} deleted", item.Id);
-            }
-        }
-        if (deleted)
-        {
+            _log.LogInformation("Match report {Id} deleted", item.Id);
             // closes its live score window (Q104)
             _notifier.NotifyDeleted(item.Id);
         }
         Load();
+    }
+
+    /// <summary>
+    /// deletes the report in a transaction of its own if it may still be deleted (in progress, Q69); also used by
+    /// the area "Finish"
+    /// </summary>
+    /// <returns>false if the report does not exist or may not be deleted anymore, e.g. it was finished meanwhile</returns>
+    internal static bool TryDelete(Database database, Guid reportId)
+    {
+        using var session = database.OpenSession();
+        using var transaction = session.BeginTransaction();
+        if (session.Get<MatchReport>(reportId) is not { IsDeletable: true } report)
+        {
+            return false;
+        }
+        session.Delete(report);
+        transaction.Commit();
+        return true;
     }
 
     private void Load()
