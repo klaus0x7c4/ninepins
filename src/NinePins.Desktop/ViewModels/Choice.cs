@@ -35,4 +35,8 @@ public sealed record Choice<T>(T? Value, ILocalizable Text) : IChoice
     /// the entry of <paramref name="value"/> in <see cref="All"/>
     /// </summary>
     public static Choice<T> For(T? value) => All.Single(choice => Equals(choice.Value, value));
+
+    // the record's generated ToString reads every property, so RequiredValue would throw for "not
+    // specified"; Avalonia's ComboBox calls ToString for its text search
+    public override string ToString() => Value?.ToString() ?? string.Empty;
 }

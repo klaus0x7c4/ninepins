@@ -51,7 +51,13 @@ warnings as errors (`TreatWarningsAsErrors`, `EnforceCodeStyleInBuild` in
   usual argument exceptions (ADR-0011).
 - **Catch late:** only where the exception can really be handled, or at the UI boundary, where it
   is logged and shown to the user as an understandable, localized message.
-- A **global handler** catches and logs everything unexpected.
+- A **global handler** catches and logs everything unexpected. It cannot help with exceptions
+  thrown during Avalonia's layout or binding (measure, a window resize): the error dialog needs a
+  working layout pass itself, and an exception from the window procedure ends the process. So
+  code the UI calls during layout must not throw: property getters bound in views, converters,
+  and `ToString()` of items in `ItemsSource` (controls such as `ComboBox` call it for text search).
+- **Records** whose public properties can throw (e.g. `Choice<T>.RequiredValue`) override
+  `ToString()`: the generated one reads every public property.
 - No empty `catch` blocks; no `catch (Exception)` without logging or rethrowing (`throw;`, not
   `throw ex;`).
 
