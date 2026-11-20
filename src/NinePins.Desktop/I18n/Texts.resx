@@ -1896,4 +1896,199 @@
   <data name="FinishView.ReopenAbortedQuestion" xml:space="preserve">
     <value>The report is then in progress again, e.g. when the match is continued.</value>
   </data>
+  <data name="MatchReportView.LiveScore" xml:space="preserve">
+    <value>Live score</value>
+  </data>
+  <data name="MatchReportView.LiveScore.Tooltip" xml:space="preserve">
+    <value>Shows the score in a window of its own for a projector or a second monitor</value>
+  </data>
+  <data name="LiveScoreWindow.Title" xml:space="preserve">
+    <value>Live score – {0} : {1}</value>
+  </data>
+  <data name="LiveScoreWindow.LightLook" xml:space="preserve">
+    <value>Light</value>
+  </data>
+  <data name="LiveScoreWindow.DarkLook" xml:space="preserve">
+    <value>Dark</value>
+  </data>
+  <data name="LiveScoreState.Live" xml:space="preserve">
+    <value>LIVE</value>
+  </data>
+  <data name="LiveScoreState.Final" xml:space="preserve">
+    <value>FINAL SCORE</value>
+  </data>
+  <data name="LiveScoreState.Aborted" xml:space="preserve">
+    <value>ABORTED</value>
+  </data>
+  <data name="LiveScoreView.Host" xml:space="preserve">
+    <value>HOST</value>
+  </data>
+  <data name="LiveScoreView.Guest" xml:space="preserve">
+    <value>GUEST</value>
+  </data>
+  <data name="LiveScoreView.PointsScore" xml:space="preserve">
+    <value>{0:0.#} : {1:0.#}</value>
+  </data>
+  <data name="LiveScoreView.PinsScore" xml:space="preserve">
+    <value>{0} : {1}</value>
+  </data>
+  <data name="LiveScoreView.ScoreLabel" xml:space="preserve">
+    <value>{0} · {1}</value>
+  </data>
+  <data name="LiveScoreView.MatchPointsUnit" xml:space="preserve">
+    <value>MP</value>
+  </data>
+  <data name="LiveScoreView.PinsUnit" xml:space="preserve">
+    <value>PINS</value>
+  </data>
+  <data name="LiveScoreView.IntermediateScore" xml:space="preserve">
+    <value>INTERMEDIATE SCORE</value>
+  </data>
+  <data name="LiveScoreView.FinalScore" xml:space="preserve">
+    <value>FINAL SCORE</value>
+  </data>
+  <data name="LiveScoreView.AbortedScore" xml:space="preserve">
+    <value>SCORE AT THE ABORT</value>
+  </data>
+  <data name="LiveScoreView.Date" xml:space="preserve">
+    <value>{0:ddd} {0:d}</value>
+  </data>
+  <data name="LiveScoreView.Start" xml:space="preserve">
+    <value>Start {0:t}</value>
+  </data>
+  <data name="LiveScoreView.MatchDay" xml:space="preserve">
+    <value>Match day {0}</value>
+  </data>
+  <data name="LiveScoreView.Throws" xml:space="preserve">
+    <value>Throws</value>
+  </data>
+  <data name="LiveScoreView.Misses" xml:space="preserve">
+    <value>Misses</value>
+  </data>
+  <data name="LiveScoreView.Set1" xml:space="preserve">
+    <value>Set 1</value>
+  </data>
+  <data name="LiveScoreView.Set2" xml:space="preserve">
+    <value>Set 2</value>
+  </data>
+  <data name="LiveScoreView.Set3" xml:space="preserve">
+    <value>Set 3</value>
+  </data>
+  <data name="LiveScoreView.Set4" xml:space="preserve">
+    <value>Set 4</value>
+  </data>
+  <data name="LiveScoreView.SetPoints" xml:space="preserve">
+    <value>SP</value>
+  </data>
+  <data name="LiveScoreView.MatchPoints" xml:space="preserve">
+    <value>MP</value>
+  </data>
+  <data name="LiveScoreView.Pins" xml:space="preserve">
+    <value>Pins</value>
+  </data>
+  <data name="LiveScoreView.FullPins" xml:space="preserve">
+    <value>Full</value>
+  </data>
+  <data name="LiveScoreView.ClearingPins" xml:space="preserve">
+    <value>Clearing</value>
+  </data>
+  <data name="LiveScoreView.TotalPinsColumn" xml:space="preserve">
+    <value>Total</value>
+  </data>
+  <data name="LiveScoreView.NotFilled" xml:space="preserve">
+    <value>not filled</value>
+  </data>
+  <data name="LiveScoreView.NoValue" xml:space="preserve">
+    <value>–</value>
+  </data>
+  <data name="LiveScoreView.FullPinsLabel" xml:space="preserve">
+    <value>FULL</value>
+  </data>
+  <data name="LiveScoreView.ClearingPinsLabel" xml:space="preserve">
+    <value>CLEARING</value>
+  </data>
+  <data name="LiveScoreView.MissesLabel" xml:space="preserve">
+    <value>MISSES</value>
+  </data>
+  <data name="LiveScoreView.SetPointsLabel" xml:space="preserve">
+    <value>SP</value>
+  </data>
+  <data name="LiveScoreView.TotalPins" xml:space="preserve">
+    <value>TOTAL PINS</value>
+  </data>
+  <data name="LiveScoreView.Difference" xml:space="preserve">
+    <value>PIN DIFFERENCE</value>
+  </data>
+  <data name="LiveScoreView.DifferencePlus" xml:space="preserve">
+    <value>+{0}</value>
+  </data>
+  <data name="LiveScoreView.DifferenceMinus" xml:space="preserve">
+    <value>−{0}</value>
+  </data>
+  <data name="LiveScoreView.DifferenceEven" xml:space="preserve">
+    <value>±0</value>
+  </data>
+  <data name="LiveScoreView.DifferenceLine" xml:space="preserve">
+    <value>Difference {0}</value>
+  </data>
+  <data name="LiveScoreView.DifferenceFor" xml:space="preserve">
+    <value>Difference {0} for {1}</value>
+  </data>
+  <data name="LiveScoreView.LeadFor" xml:space="preserve">
+    <value>for {0}</value>
+  </data>
+  <data name="LiveScoreView.Level" xml:space="preserve">
+    <value>level</value>
+  </data>
+  <data name="LiveScoreView.ComparableLanes" xml:space="preserve">
+    <value>{0} (comparable lanes)</value>
+  </data>
+  <data name="LiveScoreView.AdditionalPending" xml:space="preserve">
+    <value>Additional MP after the last set</value>
+  </data>
+  <data name="LiveScoreView.AdditionalFor" xml:space="preserve">
+    <value>{0:0.#} additional MP to {1}</value>
+  </data>
+  <data name="LiveScoreView.AdditionalEven" xml:space="preserve">
+    <value>Additional MP {0:0.#} : {1:0.#}</value>
+  </data>
+  <data name="LiveScoreView.LanesPlayed.Throws120" xml:space="preserve">
+    <value>{0} of {1} sets played</value>
+  </data>
+  <data name="LiveScoreView.LanesPlayed.Throws100" xml:space="preserve">
+    <value>{0} of {1} lanes played</value>
+  </data>
+  <data name="LiveScoreView.LanesPlayed.Throws200" xml:space="preserve">
+    <value>%LiveScoreView.LanesPlayed.Throws100%</value>
+  </data>
+  <data name="LiveScoreView.AllLanesPlayed.Throws120" xml:space="preserve">
+    <value>all {0} sets played</value>
+  </data>
+  <data name="LiveScoreView.AllLanesPlayed.Throws100" xml:space="preserve">
+    <value>all {0} lanes played</value>
+  </data>
+  <data name="LiveScoreView.AllLanesPlayed.Throws200" xml:space="preserve">
+    <value>%LiveScoreView.AllLanesPlayed.Throws100%</value>
+  </data>
+  <data name="LiveScoreView.Won" xml:space="preserve">
+    <value>won</value>
+  </data>
+  <data name="LiveScoreView.Draw" xml:space="preserve">
+    <value>draw</value>
+  </data>
+  <data name="LiveScoreView.Lost" xml:space="preserve">
+    <value>lost</value>
+  </data>
+  <data name="LiveScoreView.OpponentMissing" xml:space="preserve">
+    <value>opponent still missing</value>
+  </data>
+  <data name="LiveScoreView.Open" xml:space="preserve">
+    <value>open</value>
+  </data>
+  <data name="LiveScoreView.LaneDots" xml:space="preserve">
+    <value>lanes played</value>
+  </data>
+  <data name="LiveScoreView.UpdatedAt" xml:space="preserve">
+    <value>As of {0:t} · updates with every input</value>
+  </data>
 </root>

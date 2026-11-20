@@ -1,0 +1,424 @@
+<title>NinePins Live-Anzeige</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Barlow+Semi+Condensed:wght@500;600;700&display=swap">
+<style>
+/* Layout: page intro + scenario switches · a 16:9 "projector screen" that scales with its width (container units) · notes.
+   Screen: team band (host | result | guest) · info line · mirrored player table · team totals · legend. */
+:root{
+  --page:#E4E9EE; --surface:#FFFFFF; --ink:#16212A; --muted:#5A6873; --line:#D3DBE2;
+  --accent:#0B6873; --accent-ink:#FFFFFF;
+  --shadow:0 18px 50px -20px rgba(15,30,40,.35);
+  --f-display:"Barlow Semi Condensed","Arial Narrow","Segoe UI",sans-serif;
+  --f-body:"Atkinson Hyperlegible","Segoe UI",system-ui,sans-serif;
+  --r:8px;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#0C1115; --surface:#1A242B; --ink:#E5ECF1; --muted:#98A7B2; --line:#2B3842;
+    --accent:#55B9C3; --accent-ink:#06282C; --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#0C1115; --surface:#1A242B; --ink:#E5ECF1; --muted:#98A7B2; --line:#2B3842;
+  --accent:#55B9C3; --accent-ink:#06282C; --shadow:0 18px 50px -20px rgba(0,0,0,.8);
+}
+*{box-sizing:border-box}
+body{background:var(--page);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.45;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2{font-family:var(--f-display);text-wrap:balance;margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+
+.intro h1{font-size:34px;font-weight:700;line-height:1.05}
+.intro p{margin:6px 0 0;color:var(--muted);max-width:70ch}
+.controls{display:flex;flex-wrap:wrap;gap:10px 28px;align-items:center}
+.ctl{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ctl > span{font-size:13px;color:var(--muted);margin-right:4px}
+.ctl button{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:14px}
+.ctl button[aria-pressed="true"]{background:var(--ink);color:var(--page);border-color:var(--ink)}
+
+/* stage: the frame stands for the app window – resizable (corner bottom right) or set to a format by the buttons.
+   The screen always fills the whole frame; --u (1/100 of a 16:9 reference width) is limited by width AND height,
+   so text and figures scale with the window, and spare space in the other direction goes to the layout (rows, columns, totals). */
+.stage{overflow:auto;border-radius:12px;box-shadow:var(--shadow);background:var(--surface)}
+.frame{container-type:size;width:100%;aspect-ratio:16/9;min-width:480px;min-height:240px;resize:both;overflow:hidden}
+
+/* ---------- projector screen (own palette, light look first, dark look always designed along) ----------
+   Team colours from the app: host = app accent (petrol), guest = app ink (slate); middle = darkest ink.
+   Set colours colour-blind safe: won blue, draw grey, lost orange (no red/green). */
+.screen{
+  --s-bg:#E4E9EE; --s-panel:#FFFFFF; --s-ink:#16212A; --s-muted:#5A6873; --s-line:#D3DBE2;
+  --s-host:#0B6873; --s-guest:#3B4A57; --s-mid:#16212A; --s-mid-ink:#FFFFFF;
+  --s-empty:#DCE3E9; --s-empty-ink:#86939E;
+  --win:#2463B8; --win-ink:#FFFFFF; --draw:#C3CAD1; --draw-ink:#16212A; --loss:#C25A00; --loss-ink:#FFFFFF;
+  --u:min(1cqw, 1.7778cqh);
+  width:100%;height:100%;background:var(--s-bg);color:var(--s-ink);font-family:var(--f-display);
+  font-variant-numeric:tabular-nums;display:flex;flex-direction:column;gap:calc(.9*var(--u));padding:calc(1.3*var(--u)) calc(1.6*var(--u)) calc(1*var(--u));overflow:hidden
+}
+.screen.dark{
+  --s-bg:#0C1115; --s-panel:#1A242B; --s-ink:#E5ECF1; --s-muted:#98A7B2; --s-line:#2B3842;
+  --s-host:#13737E; --s-guest:#3F505D; --s-mid:#E5ECF1; --s-mid-ink:#0C1115;
+  --s-empty:#222E36; --s-empty-ink:#66767F;
+  --win:#3478D1; --draw:#5D6A74; --draw-ink:#FFFFFF; --loss:#D2690E;
+}
+
+/* team band */
+.band{display:grid;grid-template-columns:1fr auto 1fr;border-radius:calc(.8*var(--u));overflow:hidden;min-height:calc(8.2*var(--u))}
+.team{display:flex;align-items:center;gap:calc(1.4*var(--u));padding:calc(.7*var(--u)) calc(1.6*var(--u)) calc(.7*var(--u)) calc(.8*var(--u));color:#fff;min-width:0}
+.team .tn{display:flex;flex-direction:column;justify-content:center;min-width:0}
+.team.host{background:var(--s-host)}
+.team.guest{background:var(--s-guest);text-align:right;flex-direction:row-reverse;padding:calc(.7*var(--u)) calc(.8*var(--u)) calc(.7*var(--u)) calc(1.6*var(--u))}
+.team.nologo{padding-left:calc(1.6*var(--u))}
+.team.guest.nologo{padding-right:calc(1.6*var(--u))}
+/* club logo at the outer edge of the band: height fixed, width follows the logo up to 1.6 x height (wide logos), never cropped.
+   "plate": the logo sits on a light plate, so dark, coloured or transparent logos stay readable on petrol/slate. */
+.logo{flex:none;height:calc(6.8*var(--u));max-width:calc(10.9*var(--u));display:flex;align-items:center;justify-content:center}
+.logo img{display:block;height:100%;width:auto;max-width:100%;object-fit:contain}
+.logo.plate{background:#FFFFFF;border-radius:calc(.7*var(--u));padding:calc(.45*var(--u));min-width:calc(6.8*var(--u))}
+.screen.dark .logo.plate{background:#E9EEF2}
+.team small{font-size:calc(1.05*var(--u));letter-spacing:.12em;text-transform:uppercase;opacity:.8;font-weight:600}
+.team b{font-size:calc(3.1*var(--u));line-height:1.05;font-weight:700}
+.result{background:var(--s-mid);color:var(--s-mid-ink);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(.4*var(--u)) calc(3*var(--u));min-width:calc(17*var(--u))}
+.result b{font-size:calc(4.4*var(--u));line-height:1;font-weight:700;white-space:nowrap}
+.result small{font-size:calc(1.05*var(--u));letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:600}
+
+.info{display:flex;justify-content:center;align-items:center;gap:calc(1.2*var(--u));font-size:calc(1.25*var(--u));color:var(--s-muted);font-weight:500}
+.info .sep{opacity:.5}
+.pill{display:inline-flex;align-items:center;gap:calc(.5*var(--u));padding:calc(.15*var(--u)) calc(.9*var(--u));border-radius:99px;font-weight:700;font-size:calc(1.1*var(--u));letter-spacing:.06em;text-transform:uppercase}
+.pill.live{background:var(--loss);color:var(--loss-ink)}
+.pill.live i{width:calc(.7*var(--u));height:calc(.7*var(--u));border-radius:50%;background:currentColor;animation:blink 1.6s ease-in-out infinite}
+.pill.final{background:var(--s-ink);color:var(--s-bg)}
+@keyframes blink{50%{opacity:.25}}
+@media (prefers-reduced-motion:reduce){.pill.live i{animation:none}}
+
+/* player table */
+table.players{width:100%;table-layout:fixed;border-collapse:separate;border-spacing:calc(.22*var(--u))}
+.players th{font-size:calc(1.1*var(--u));font-weight:600;color:#fff;padding:calc(.35*var(--u)) calc(.2*var(--u));letter-spacing:.03em;white-space:nowrap;overflow:hidden}
+.players th.h{background:var(--s-host)}
+.players th.g{background:var(--s-guest)}
+.players th.nm{text-align:left;padding-left:calc(.8*var(--u));text-transform:uppercase;letter-spacing:.1em}
+.players th.g.nm{text-align:right;padding-right:calc(.8*var(--u))}
+.players td{height:var(--rowh);font-size:var(--rowf);text-align:center;background:var(--s-panel);font-weight:600;padding:0 calc(.2*var(--u))}
+.players td.nm{text-align:left;padding-left:calc(.8*var(--u));font-weight:600;line-height:1.05;overflow:hidden}
+.players td.g.nm{text-align:right;padding-right:calc(.8*var(--u));padding-left:calc(.2*var(--u))}
+.players td.nm.sub{font-size:calc(var(--rowf)*.8)}
+.players td.nm.short{color:var(--s-empty-ink);font-style:italic;font-weight:500}
+.players td.holz{font-weight:700}
+.players td.dim{color:var(--s-muted);font-weight:500}
+.players td.gap,.players th.gap{background:transparent;padding:0}
+.players td.w{background:var(--win);color:var(--win-ink)}
+.players td.l{background:var(--loss);color:var(--loss-ink)}
+.players td.d{background:var(--draw);color:var(--draw-ink)}
+.players td.e{background:var(--s-empty);color:var(--s-empty-ink);font-weight:500}
+.players td.o{background:var(--s-panel);color:var(--s-ink);box-shadow:inset 0 0 0 calc(.15*var(--u)) var(--s-line)}
+.players td.w{font-weight:700}
+.nmw{display:flex;align-items:center;justify-content:space-between;gap:calc(.6*var(--u))}
+.dots{display:inline-flex;flex:none;gap:calc(.3*var(--u));vertical-align:middle}
+.dots i{width:calc(.6*var(--u));height:calc(.6*var(--u));border-radius:50%;background:var(--s-empty);box-shadow:inset 0 0 0 calc(.1*var(--u)) var(--s-muted)}
+.dots i.on{background:var(--s-ink);box-shadow:none}
+
+/* totals */
+.totals{display:grid;grid-template-columns:1fr 1.2fr 1fr;gap:calc(1*var(--u));flex:1;min-height:0;align-items:stretch}
+.card{background:var(--s-panel);border-radius:calc(.8*var(--u));overflow:hidden;display:flex;flex-direction:column}
+.card h2{font-size:calc(1.35*var(--u));font-weight:600;color:#fff;padding:calc(.45*var(--u)) calc(1.2*var(--u))}
+.card.host h2{background:var(--s-host)}
+.card.guest h2{background:var(--s-guest);text-align:right}
+.stats{flex:1;display:flex;justify-content:space-around;align-items:center;padding:calc(.4*var(--u)) calc(.8*var(--u))}
+.stat{display:flex;flex-direction:column;align-items:center}
+.stat b{font-size:calc(3*var(--u));line-height:1;font-weight:700}
+.stat small{font-size:calc(.95*var(--u));letter-spacing:.12em;text-transform:uppercase;color:var(--s-muted);font-weight:600;margin-top:calc(.3*var(--u))}
+.mid{background:var(--s-mid);color:var(--s-mid-ink);border-radius:calc(.8*var(--u));display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.25*var(--u));padding:calc(.6*var(--u)) calc(1*var(--u));text-align:center}
+.mid small{font-size:calc(1*var(--u));letter-spacing:.14em;text-transform:uppercase;opacity:.75;font-weight:600}
+.mid b{font-size:calc(4*var(--u));line-height:1;font-weight:700}
+.mid span{font-size:calc(1.25*var(--u));font-weight:500;opacity:.9}
+
+.legend{display:flex;justify-content:space-between;align-items:center;font-size:calc(1.05*var(--u));color:var(--s-muted);font-weight:500}
+.legend .keys{display:flex;gap:calc(1.2*var(--u));align-items:center}
+.legend .k{display:inline-flex;align-items:center;gap:calc(.4*var(--u))}
+.legend .k i{width:calc(2*var(--u));height:calc(1.3*var(--u));border-radius:calc(.2*var(--u));display:inline-flex;align-items:center;justify-content:center;font-style:normal;line-height:1}
+/* the two neutral keys get a frame in a darker grey, so they stand out from the screen background in both looks */
+.legend .k i.wait{background:var(--s-panel);box-shadow:inset 0 0 0 calc(.15*var(--u)) var(--s-muted)}
+.legend .k i.open{background:var(--s-empty);color:var(--s-empty-ink);box-shadow:inset 0 0 0 calc(.15*var(--u)) var(--s-empty-ink)}
+
+/* notes below the screen */
+.notes{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:18px}
+.notes section{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px 20px}
+.notes h2{font-size:21px;margin-bottom:6px}
+.notes ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.notes li{max-width:70ch}
+.notes .q{font-weight:700;color:var(--accent)}
+</style>
+
+<div class="wrap">
+  <div class="intro">
+    <h1>Live-Anzeige für den Beamer (M5b)</h1>
+    <p>Entwurf mit erfundenen Daten. Das zweite Fenster zeigt den Stand eines Spielberichts im Vollbild auf Beamer oder großem Monitor; Heim links, Gast rechts, die Spalten spiegelverkehrt zur Mitte hin.</p>
+  </div>
+
+  <div class="controls">
+    <div class="ctl" role="group" aria-label="Szenario"><span>Szenario</span>
+      <button id="sc-a" data-sc="a">120 Wurf · 4 Spieler · läuft</button>
+      <button id="sc-b" data-sc="b">120 Wurf · 6 Spieler · Endstand</button>
+      <button id="sc-c" data-sc="c">100 Wurf · 4 Spieler · läuft</button>
+      <button id="sc-d" data-sc="d">200 Wurf · 6 Spieler · läuft</button>
+    </div>
+    <div class="ctl" role="group" aria-label="Logos"><span>Logos</span>
+      <button data-logos="both">beide Vereine</button>
+      <button data-logos="host">nur Heim</button>
+      <button data-logos="wide">Gast mit Querformat-Logo</button>
+      <button data-logos="none">keine</button>
+    </div>
+    <div class="ctl" role="group" aria-label="Darstellung"><span>Beamer</span>
+      <button id="look-light" data-look="light">hell (Standard)</button>
+      <button id="look-dark" data-look="dark">dunkel</button>
+    </div>
+    <div class="ctl" role="group" aria-label="Fenstergröße"><span>Fenster</span>
+      <button id="ar-169" data-ar="16/9">16:9</button>
+      <button id="ar-1610" data-ar="16/10">16:10</button>
+      <button id="ar-43" data-ar="4/3">4:3</button>
+      <button id="ar-219" data-ar="21/9">21:9</button>
+      <span>oder an der Ecke unten rechts ziehen</span>
+    </div>
+  </div>
+
+  <div class="stage"><div class="frame"><div class="screen" id="screen"></div></div></div>
+
+  <div class="notes">
+    <section>
+      <h2>Was der Entwurf zeigt</h2>
+      <ul>
+        <li><b>120 Wurf:</b> Name · Fehler · Satz 1–4 · SP · MP · Kegel, beim Gast gespiegelt. Gewonnene Sätze blau, unentschiedene grau, verlorene orange (lesbar bei Rot-Grün-Schwäche); ein Satz, zu dem der Gegner noch fehlt, bleibt neutral umrandet; nicht gespielte Sätze hellgrau mit „–“. Das MP-Feld eines entschiedenen Duells wird genauso gefärbt.</li>
+        <li><b>100/200 Wurf:</b> nur Volle · Abräumer · Fehler · Gesamt je Spieler, ohne Farben (es gibt keine Duelle); Punkte neben dem Namen zeigen die gespielten Bahnen. Oben in der Mitte stehen statt der MP die Kegel der Mannschaften.</li>
+        <li>Es gibt so viele Zeilen, wie die Mannschaften Spieler haben (4 oder 6). Ein Ersatzspieler steht als „Name 1 / Name 2“ in derselben Zeile; eine unbesetzte Position bleibt mit „nicht besetzt“ stehen.</li>
+        <li>Mannschaftsfarben aus der App: Heim im Petrol der App, Gast in Schiefer.</li>
+        <li>Die Spalte <b>Wurf</b> wird immer angezeigt. Bei der Eingabe von Hand zeigt sie die Würfe der eingetragenen Sätze/Bahnen (z. B. 60 nach zwei Sätzen); später kommt der Wert live von der Bahnanlage.</li>
+        <li>Die Differenz zählt wie in der Ergebnisleiste der Eingabe nur Sätze/Bahnen, die auf beiden Seiten eingetragen sind (Q84). Die 2 Zusatz-MP erscheinen erst, wenn alle Ergebnisse da sind.</li>
+      </ul>
+    </section>
+    <section>
+      <h2>Entschieden</h2>
+      <ul>
+        <li><span class="q">Vereinslogos</span> (Q107): außen im Kopf, beim Heim links vom Namen, beim Gast rechts davon, auf einer hellen Plakette (dunkle oder transparente Logos bleiben auf Petrol/Schiefer lesbar). Der Kopf ist dafür etwas höher. Höhe fest, Breite bis zum 1,6-Fachen der Höhe, nichts wird abgeschnitten. Ohne Logo nur der Name; derselbe Verein auf beiden Seiten zeigt das Logo zweimal; keine Logos in den Summen unten.</li>
+        <li><span class="q">Satzfarben:</span> Blau / Grau / Orange statt Grün / Gelb / Rot (Rot-Grün-Schwäche); die Anzeige hat keine Eingabe, Rot als Fehlerfarbe kollidiert also nicht.</li>
+        <li><span class="q">Bahn-Fortschritt</span> bei 100/200 als Punkte neben dem Namen.</li>
+        <li><span class="q">Unbesetzte Position</span> (Q57): Zeile bleibt mit „nicht besetzt“.</li>
+        <li><span class="q">Hell</span> ist der Standard; dunkel wird immer mitgestaltet und kann gewählt werden.</li>
+        <li><span class="q">Fenstergröße:</span> die Anzeige füllt immer die ganze Fensterfläche und skaliert beim Ändern der Größe mit. Schrift und Zahlen wachsen mit der kleineren Richtung (Breite oder Höhe gemessen an 16:9); den übrigen Platz bekommen Spalten und die Summen unten – kein Rand, keine schwarzen Balken.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+(function(){
+  const S = {sc:'a', wurf:true, look:'light', logos:'both'};
+  // invented club logos (no real clubs): round crest with pins (dark red/black on transparent), a shield, and a wide one
+  const svg = x => 'data:image/svg+xml;utf8,'+encodeURIComponent(x);
+  const LOGO_HOST = svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="#7A1020" stroke-width="6"/><circle cx="50" cy="50" r="38" fill="#7A1020"/><g fill="#fff"><ellipse cx="50" cy="32" rx="5" ry="7"/><ellipse cx="34" cy="50" rx="5" ry="7"/><ellipse cx="66" cy="50" rx="5" ry="7"/><ellipse cx="50" cy="68" rx="5" ry="7"/><ellipse cx="50" cy="50" rx="5" ry="7"/></g><text x="50" y="98" font-family="Arial" font-weight="700" font-size="10" text-anchor="middle" fill="#111">KSV</text></svg>`);
+  const LOGO_GUEST = svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 84 100"><path d="M6 6h72v42c0 24-18 38-36 46C24 86 6 72 6 48z" fill="#1F5A2E" stroke="#111" stroke-width="3"/><path d="M6 40h72v10H6z" fill="#F2C230"/><circle cx="42" cy="68" r="11" fill="#F2C230" stroke="#111" stroke-width="2"/><text x="42" y="31" font-family="Arial" font-weight="700" font-size="18" text-anchor="middle" fill="#F2C230">SVB</text></svg>`);
+  const LOGO_WIDE = svg(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 100"><rect x="4" y="18" width="192" height="64" rx="10" fill="#0E2A5C"/><circle cx="40" cy="50" r="22" fill="#F28C28"/><text x="122" y="61" font-family="Arial" font-weight="700" font-size="30" text-anchor="middle" fill="#fff">SV BH</text></svg>`);
+  const HOST = 'KSV Musterstadt', GUEST = 'SV Beispielhausen II';
+
+  function rng(seed){return function(){seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+  function lane(r, sys){
+    if(sys===120){const v=86+Math.floor(r()*20), a=32+Math.floor(r()*26), f=Math.floor(r()*r()*5); return {v,a,t:v+a,f};}
+    const v=140+Math.floor(r()*32), a=56+Math.floor(r()*36), f=Math.floor(r()*r()*8); return {v,a,t:v+a,f};
+  }
+
+  const SC = {
+    a:{sys:120, lanes:4, throws:30, seed:7, info:'Sa 21.11.2026 · Beginn 13:30 · Kegelsportzentrum Musterstadt · Landesklasse · 5. Spieltag',
+       host:['Becker, Jana','Hofmann, Lars','Krüger, Petra','Schulz, Malte'],
+       guest:['Neumann, Eva','Brandt, Ole / Albers, Nico','Fuchs, Heike','Vogel, Jens'],
+       eh:[4,4,2,1], eg:[4,4,2,0], draws:[[0,2],[2,1]], time:'15:12'},
+    b:{sys:120, lanes:4, throws:30, seed:21, info:'So 15.11.2026 · Beginn 10:00 · Kegelsportzentrum Musterstadt · Verbandsliga · 4. Spieltag',
+       host:['Becker, Jana','Hofmann, Lars','Krüger, Petra','Schulz, Malte','Wagner, Tim / Lange, Sven','Möller, Kai'],
+       guest:['Neumann, Eva','Brandt, Ole','Fuchs, Heike','Vogel, Jens','Roth, Anke',null],
+       eh:[4,4,4,4,4,4], eg:[4,4,4,4,4,0], draws:[[1,1],[3,0],[3,3]], time:'14:41'},
+    c:{sys:100, lanes:2, throws:50, seed:5, info:'Sa 07.11.2026 · Beginn 14:00 · Kegelsportzentrum Musterstadt · Kreisliga · 3. Spieltag',
+       host:['Becker, Jana','Hofmann, Lars','Krüger, Petra','Schulz, Malte'],
+       guest:['Neumann, Eva','Brandt, Ole','Fuchs, Heike / Roth, Anke','Vogel, Jens'],
+       eh:[2,2,1,0], eg:[2,2,1,0], draws:[], time:'15:05'},
+    d:{sys:200, lanes:4, throws:50, seed:11, info:'Sa 31.10.2026 · Beginn 12:00 · Kegelsportzentrum Musterstadt · Bezirksliga · 2. Spieltag',
+       host:['Becker, Jana','Hofmann, Lars','Krüger, Petra','Schulz, Malte','Wagner, Tim','Möller, Kai'],
+       guest:['Neumann, Eva','Brandt, Ole / Albers, Nico','Fuchs, Heike','Vogel, Jens','Roth, Anke','Kühn, Dirk'],
+       eh:[4,4,4,2,2,1], eg:[4,4,4,2,1,2], draws:[], time:'15:48'}
+  };
+
+  function build(sc){
+    const r = rng(sc.seed), n = sc.host.length;
+    const side = (names, entered) => names.map((name,i)=>({name, lanes:Array.from({length:sc.lanes},(_,k)=>{const l=lane(r,sc.sys); return name && k<entered[i] ? l : null;})}));
+    const h = side(sc.host, sc.eh), g = side(sc.guest, sc.eg);
+    sc.draws.forEach(([i,k])=>{const a=h[i].lanes[k], b=g[i].lanes[k]; if(a&&b){b.a=a.t-b.v; b.t=a.t;}});
+    return {h,g,n};
+  }
+
+  const fmt = x => (Math.round(x*2)/2).toString().replace('.',',');
+  const sum = (ls, key) => ls.reduce((s,l)=>s+(l?l[key]:0),0);
+  const cnt = ls => ls.filter(Boolean).length;
+
+  function score(sc, d){
+    const duels = [];
+    let mpH=0, mpG=0, diff=0, played=0, all=true;
+    for(let i=0;i<d.n;i++){
+      const H=d.h[i], G=d.g[i], res=[]; let spH=0, spG=0, cmp=0;
+      for(let k=0;k<sc.lanes;k++){
+        const a=H.lanes[k], b=G.lanes[k];
+        played += (a?1:0)+(b?1:0);
+        if(a&&b){cmp++; diff+=a.t-b.t; if(a.t>b.t){spH++;res.push('w');} else if(a.t<b.t){spG++;res.push('l');} else {spH+=.5;spG+=.5;res.push('d');}}
+        else res.push(null);
+      }
+      // an empty position counts as 0 once the opponent is complete
+      const doneH = cnt(H.lanes)===sc.lanes || (!H.name && cnt(G.lanes)===sc.lanes);
+      const doneG = cnt(G.lanes)===sc.lanes || (!G.name && cnt(H.lanes)===sc.lanes);
+      if(!H.name||!G.name){ for(let k=0;k<sc.lanes;k++){const a=H.lanes[k], b=G.lanes[k]; if(a&&!b){spH++;res[k]='w';diff+=a.t;} if(b&&!a){spG++;res[k]='l';diff-=b.t;}} }
+      let m=null;
+      if(doneH&&doneG){
+        const ph=sum(H.lanes,'t'), pg=sum(G.lanes,'t');
+        m = spH>spG?[1,0]:spH<spG?[0,1]:ph>pg?[1,0]:ph<pg?[0,1]:[.5,.5];
+        mpH+=m[0]; mpG+=m[1];
+      } else all=false;
+      duels.push({res, spH, spG, cmp, m});
+    }
+    const tH=sum(d.h.flatMap(p=>p.lanes),'t'), tG=sum(d.g.flatMap(p=>p.lanes),'t');
+    let extra=null;
+    if(all){ extra = tH>tG?[2,0]:tH<tG?[0,2]:[1,1]; mpH+=extra[0]; mpG+=extra[1]; }
+    const total = d.n*sc.lanes*2 - d.h.concat(d.g).filter(p=>!p.name).length*sc.lanes;
+    return {duels, mpH, mpG, diff, extra, all, played, total, tH, tG};
+  }
+
+  const esc = s => s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  function nameCell(p, cls, dots){
+    if(!p.name) return `<td class="nm short ${cls}">nicht besetzt</td>`;
+    const sub = p.name.includes(' / ') ? ' sub' : '';
+    const dd = dots ? `<span class="dots" aria-label="${cnt(p.lanes)} von ${p.lanes.length} Bahnen">${p.lanes.map(l=>`<i class="${l?'on':''}"></i>`).join('')}</span>` : '';
+    // dots at the edge next to the figures: right-aligned for the host, left-aligned for the guest
+    return cls==='g' ? `<td class="nm g${sub}"><div class="nmw">${dd}<span>${esc(p.name)}</span></div></td>`
+                     : `<td class="nm h${sub}"><div class="nmw"><span>${esc(p.name)}</span>${dd}</div></td>`;
+  }
+  const inv = c => c==='w'?'l':c==='l'?'w':c;
+
+  function render(){
+    const sc = SC[S.sc], d = build(sc), s = score(sc, d), is120 = sc.sys===120, live = !s.all;
+    const rowh = d.n===4 ? 'calc(4*var(--u))' : 'calc(3.05*var(--u))', rowf = d.n===4 ? 'calc(1.95*var(--u))' : 'calc(1.6*var(--u))';
+    const W = S.wurf;
+
+    // columns of the host side, left to right; the guest side is the mirror image
+    let colsH = is120
+      ? [['nm',15,'Heim'],...(W?[['wurf',3.6,'Wurf']]:[]),['f',3.8,'Fehler'],['s0',4.4,'Satz 1'],['s1',4.4,'Satz 2'],['s2',4.4,'Satz 3'],['s3',4.4,'Satz 4'],['sp',3.6,'SP'],['mp',3.6,'MP'],['holz',4.8,'Kegel']]
+      : [['nm',17,'Heim'],...(W?[['wurf',4,'Wurf']]:[]),['v',6,'Volle'],['a',6,'Abräumer'],['f',5,'Fehler'],['t',6,'Gesamt']];
+    const colsG = colsH.slice().reverse().map(c=>c[0]==='nm'?['nm',c[1],'Gast']:c);
+    const gapW = 1, totalW = colsH.reduce((x,c)=>x+c[1],0)*2+gapW, pct = w => (w/totalW*100).toFixed(3)+'%';
+
+    const colgroup = '<colgroup>'+colsH.map(c=>`<col style="width:${pct(c[1])}">`).join('')+`<col style="width:${pct(gapW)}">`+colsG.map(c=>`<col style="width:${pct(c[1])}">`).join('')+'</colgroup>';
+    const head = '<thead><tr>'+colsH.map(c=>`<th class="h ${c[0]==='nm'?'nm':''}">${c[2]}</th>`).join('')+'<th class="gap"></th>'+colsG.map(c=>`<th class="g ${c[0]==='nm'?'nm':''}">${c[2]}</th>`).join('')+'</tr></thead>';
+
+    function cell(key, p, du, isHost){
+      const ls = p.lanes, any = cnt(ls)>0;
+      if(key==='nm') return nameCell(p, isHost?'h':'g', !is120);
+      if(!p.name) return '<td class="e">–</td>';
+      if(key==='wurf') return `<td class="dim">${any?cnt(ls)*sc.throws:'–'}</td>`;
+      if(key==='f') return `<td class="dim">${any?sum(ls,'f'):'–'}</td>`;
+      if(key==='v'||key==='a') return `<td>${any?sum(ls,key):'–'}</td>`;
+      if(key==='t'||key==='holz') return `<td class="holz">${any?sum(ls,'t'):'–'}</td>`;
+      if(/^s\d$/.test(key)){
+        const k=+key[1], l=ls[k];
+        if(!l) return '<td class="e">–</td>';
+        const r = du.res[k]; if(!r) return `<td class="o">${l.t}</td>`;
+        return `<td class="${isHost?r:inv(r)}">${l.t}</td>`;
+      }
+      if(key==='sp') return `<td>${du.cmp||du.spH||du.spG?fmt(isHost?du.spH:du.spG):'–'}</td>`;
+      if(key==='mp'){
+        if(!du.m) return '<td class="dim">–</td>';
+        const v=isHost?du.m[0]:du.m[1], c=v===1?'w':v===0?'l':'d';
+        return `<td class="${c}">${fmt(v)}</td>`;
+      }
+      return '<td></td>';
+    }
+
+    let body='<tbody>';
+    for(let i=0;i<d.n;i++){
+      const du=s.duels[i];
+      body+='<tr>'+colsH.map(c=>cell(c[0],d.h[i],du,true)).join('')+'<td class="gap"></td>'+colsG.map(c=>cell(c[0],d.g[i],du,false)).join('')+'</tr>';
+    }
+    body+='</tbody>';
+
+    const T = ps => { const ls=ps.flatMap(p=>p.lanes); return {v:sum(ls,'v'), a:sum(ls,'a'), f:sum(ls,'f'), t:sum(ls,'t')}; };
+    const th=T(d.h), tg=T(d.g);
+    const spSum = side => s.duels.reduce((x,du)=>x+(side?du.spH:du.spG),0);
+    const stats = (t, host) => `<div class="stats">
+        <div class="stat"><b>${t.v}</b><small>Volle</small></div>
+        <div class="stat"><b>${t.a}</b><small>Abräumer</small></div>
+        <div class="stat"><b>${t.f}</b><small>Fehler</small></div>
+        ${is120?`<div class="stat"><b>${fmt(spSum(host))}</b><small>SP</small></div>`:''}</div>`;
+
+    const lead = s.diff>0?HOST:s.diff<0?GUEST:null;
+    const diffTxt = s.diff===0 ? '±0' : (s.diff>0?'+':'−')+Math.abs(s.diff);
+    const unit = is120?'Sätzen':'Bahnen', perLane = is120?'Sätze':'Bahnen';
+    let mid;
+    if(is120){
+      const extra = s.extra ? (s.extra[0]===1 ? 'Zusatz-MP 1 : 1' : `Zusatz-MP (2) an ${s.extra[0]?HOST:GUEST}`) : 'Zusatz-MP (2) nach dem letzten Satz';
+      mid = `<div class="mid"><small>Kegel gesamt</small><b>${s.tH} : ${s.tG}</b>
+        <span>Differenz ${diffTxt}${lead?' für '+lead:''}</span><span>${extra}</span>
+        <span>${live?`${s.played} von ${s.total} ${unit} gespielt`:'alle '+s.total+' '+perLane+' gespielt'}</span></div>`;
+    } else {
+      mid = `<div class="mid"><small>Differenz</small><b>${diffTxt}</b>
+        <span>${lead?'für '+lead:'ausgeglichen'}${live?' (vergleichbare Bahnen)':''}</span>
+        <span>${live?`${s.played} von ${s.total} ${unit} gespielt`:'alle '+s.total+' '+perLane+' gespielt'}</span></div>`;
+    }
+
+    const result = is120 ? `<b>${fmt(s.mpH)} : ${fmt(s.mpG)}</b><small>${live?'MP · Zwischenstand':'MP · Endstand'}</small>`
+                         : `<b>${s.tH} : ${s.tG}</b><small>${live?'Kegel · Zwischenstand':'Kegel · Endstand'}</small>`;
+
+    const legend = is120 ? `<div class="keys">
+        <span class="k"><i style="background:var(--win)"></i>gewonnen</span>
+        <span class="k"><i style="background:var(--draw)"></i>unentschieden</span>
+        <span class="k"><i style="background:var(--loss)"></i>verloren</span>
+        <span class="k"><i class="wait"></i>Gegner fehlt noch</span>
+        <span class="k"><i class="open">–</i>offen</span></div>`
+      : `<div class="keys"><span class="k"><span class="dots" style="margin:0"><i class="on"></i><i></i></span>gespielte Bahnen</span></div>`;
+
+    const logoH = S.logos==='none' ? null : LOGO_HOST;
+    const logoG = S.logos==='both' ? LOGO_GUEST : S.logos==='wide' ? LOGO_WIDE : null;
+    const team = (cls, label, name, logo) => `<div class="team ${cls}${logo?'':' nologo'}">${logo?`<span class="logo plate"><img src="${logo}" alt="Logo ${esc(name)}"></span>`:''}<div class="tn"><small>${label}</small><b>${name}</b></div></div>`;
+    const scr = document.getElementById('screen');
+    scr.className = 'screen' + (S.look==='dark'?' dark':'');
+    scr.style.setProperty('--rowh', rowh); scr.style.setProperty('--rowf', rowf);
+    scr.innerHTML = `
+      <div class="band">
+        ${team('host','Heim',HOST,logoH)}
+        <div class="result">${result}</div>
+        ${team('guest','Gast',GUEST,logoG)}
+      </div>
+      <div class="info">${live?'<span class="pill live"><i></i>läuft</span>':'<span class="pill final">Endstand</span>'}
+        <span>${sc.info.split(' · ').join(' <span class="sep">·</span> ')}</span><span class="sep">·</span><span>${sc.sys} Wurf</span></div>
+      <table class="players" aria-label="Spieler">${colgroup}${head}${body}</table>
+      <div class="totals">
+        <div class="card host"><h2>${HOST}</h2>${stats(th,true)}</div>
+        ${mid}
+        <div class="card guest"><h2>${GUEST}</h2>${stats(tg,false)}</div>
+      </div>
+      <div class="legend">${legend}<span>Stand ${sc.time} · aktualisiert sich bei jeder Eingabe</span></div>`;
+
+    document.querySelectorAll('[data-sc]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.sc===S.sc));
+    document.querySelectorAll('[data-look]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.look===S.look));
+    document.querySelectorAll('[data-logos]').forEach(b=>b.setAttribute('aria-pressed', b.dataset.logos===S.logos));  }
+
+  document.addEventListener('click', e=>{
+    const b = e.target.closest('button'); if(!b) return;
+    if(b.dataset.sc) S.sc=b.dataset.sc;
+    else if(b.dataset.look) S.look=b.dataset.look;
+    else if(b.dataset.logos) S.logos=b.dataset.logos;    else if(b.dataset.ar){
+      const f=document.querySelector('.frame'); f.style.width=''; f.style.height=''; f.style.aspectRatio=b.dataset.ar;
+      document.querySelectorAll('[data-ar]').forEach(x=>x.setAttribute('aria-pressed', x===b)); return;
+    }
+    else return;
+    render();
+  });
+  render();
+})();
+</script>

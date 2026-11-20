@@ -37,6 +37,12 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
         services.AddSingleton<UnexpectedErrorHandler>();
 
+        // live score windows (ADR-0022): one window per report, updated from the stored report
+        services.AddSingleton<MatchReportNotifier>();
+        services.AddSingleton<ILiveScoreWindows, LiveScoreWindows>();
+        services.AddTransient<LiveScoreViewModel>();
+        services.AddSingleton<Func<LiveScoreViewModel>>(sp => sp.GetRequiredService<LiveScoreViewModel>);
+
         services.AddSingleton<NavigationService>();
         services.AddTransient<MainViewModel>();
         services.AddPage<StartViewModel>();

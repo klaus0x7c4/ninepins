@@ -1,0 +1,100 @@
+<!--
+  Players of the live score window in the total pins systems 100/200 throws (ADR-0022, Q95, Q98): name with one dot
+  per lane (filled = entered) · throws · full · clearing · misses · total, on the guest side in reverse order; the
+  dots are at the edge next to the figures. Header and rows use the same column widths; the styles are in
+  LiveScoreView.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             x:Class="NinePins.Desktop.Views.LiveScoreTotalPinsTableView"
+             x:DataType="vm:LiveScoreTotalPinsTableViewModel">
+    <UserControl.Resources>
+        <!-- lane dots of a position -->
+        <DataTemplate x:Key="LaneDot" x:DataType="vm:LiveScoreCell">
+            <Ellipse Classes="laneDot" Classes.entered="{Binding IsEntered}" />
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <StackPanel Classes="liveTable">
+        <Grid Classes="liveRow header" ColumnDefinitions="17*,4*,6*,6*,5*,6*,1*,6*,5*,6*,6*,4*,17*">
+            <Border Grid.Column="0" Classes="head host name"><TextBlock Text="{i18n:Resx LiveScoreView.Host}" /></Border>
+            <Border Grid.Column="1" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Throws}" /></Border>
+            <Border Grid.Column="2" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.FullPins}" /></Border>
+            <Border Grid.Column="3" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.ClearingPins}" /></Border>
+            <Border Grid.Column="4" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Misses}" /></Border>
+            <Border Grid.Column="5" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.TotalPinsColumn}" /></Border>
+
+            <Border Grid.Column="7" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.TotalPinsColumn}" /></Border>
+            <Border Grid.Column="8" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Misses}" /></Border>
+            <Border Grid.Column="9" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.ClearingPins}" /></Border>
+            <Border Grid.Column="10" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.FullPins}" /></Border>
+            <Border Grid.Column="11" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Throws}" /></Border>
+            <Border Grid.Column="12" Classes="head guest name"><TextBlock Text="{i18n:Resx LiveScoreView.Guest}" /></Border>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LiveScoreRow">
+                    <Grid Classes="liveRow" ColumnDefinitions="17*,4*,6*,6*,5*,6*,1*,6*,5*,6*,6*,4*,17*">
+                        <!-- host, left to right; lane dots right-aligned next to the figures -->
+                        <Border Grid.Column="0" Classes="cell name host" Classes.substitute="{Binding Host.HasSubstitute}">
+                            <DockPanel>
+                                <ItemsControl DockPanel.Dock="Right" Classes="laneDots" IsVisible="{Binding !Host.IsEmpty}"
+                                              ItemsSource="{Binding Host.Lanes}" ItemTemplate="{StaticResource LaneDot}" />
+                                <Panel>
+                                    <themes:ShrinkToFit IsVisible="{Binding !Host.IsEmpty}"><TextBlock Text="{Binding Host.Name}" /></themes:ShrinkToFit>
+                                    <TextBlock Classes="notFilled" Text="{i18n:Resx LiveScoreView.NotFilled}" IsVisible="{Binding Host.IsEmpty}" />
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="cell dim" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.Throws, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="2" Classes="cell" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.FullPins, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="3" Classes="cell" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.ClearingPins, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="4" Classes="cell dim" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.Misses, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="5" Classes="cell pins" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.TotalPins, TargetNullValue='–'}" />
+                        </Border>
+
+                        <!-- guest, mirrored; lane dots left-aligned next to the figures -->
+                        <Border Grid.Column="7" Classes="cell pins" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.TotalPins, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="8" Classes="cell dim" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.Misses, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="9" Classes="cell" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.ClearingPins, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="10" Classes="cell" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.FullPins, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="11" Classes="cell dim" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.Throws, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="12" Classes="cell name guest" Classes.substitute="{Binding Guest.HasSubstitute}">
+                            <DockPanel>
+                                <ItemsControl DockPanel.Dock="Left" Classes="laneDots" IsVisible="{Binding !Guest.IsEmpty}"
+                                              ItemsSource="{Binding Guest.Lanes}" ItemTemplate="{StaticResource LaneDot}" />
+                                <Panel>
+                                    <themes:ShrinkToFit IsVisible="{Binding !Guest.IsEmpty}"><TextBlock Text="{Binding Guest.Name}" /></themes:ShrinkToFit>
+                                    <TextBlock Classes="notFilled" Text="{i18n:Resx LiveScoreView.NotFilled}" IsVisible="{Binding Guest.IsEmpty}" />
+                                </Panel>
+                            </DockPanel>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

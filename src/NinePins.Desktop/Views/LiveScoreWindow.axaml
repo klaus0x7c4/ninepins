@@ -1,0 +1,39 @@
+<!--
+  Window of the live score for a projector or a second monitor (ADR-0022): a normal, resizable window the user moves
+  to the projector and maximizes (Q103). The view always fills the window and scales with it (Q101); settings are
+  in the context menu, so nothing to operate is visible (Q105). Light by default, independent of the main window.
+-->
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:NinePins.Desktop.ViewModels"
+        xmlns:views="using:NinePins.Desktop.Views"
+        xmlns:i18n="using:NinePins.Desktop.I18n"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="720"
+        x:Class="NinePins.Desktop.Views.LiveScoreWindow"
+        x:DataType="vm:LiveScoreViewModel"
+        Icon="/Assets/ninepins.ico"
+        Title="{i18n:Resx KeyBinding={Binding WindowTitle}}"
+        Width="1280" Height="720"
+        MinWidth="480" MinHeight="270"
+        RequestedThemeVariant="{Binding IsDarkLook, Converter={x:Static views:LiveScoreWindow.ThemeVariantOf}}"
+        Background="{DynamicResource NpLiveBackgroundBrush}">
+
+    <!-- the panel has a background, so a right click anywhere opens the menu -->
+    <Panel x:Name="Host" Background="{DynamicResource NpLiveBackgroundBrush}">
+        <Panel.ContextMenu>
+            <ContextMenu>
+                <MenuItem Header="{i18n:Resx LiveScoreWindow.LightLook}" ToggleType="Radio" GroupName="Look"
+                          IsChecked="{Binding IsLightLook, Mode=TwoWay}" />
+                <MenuItem Header="{i18n:Resx LiveScoreWindow.DarkLook}" ToggleType="Radio" GroupName="Look"
+                          IsChecked="{Binding IsDarkLook, Mode=TwoWay}" />
+            </ContextMenu>
+        </Panel.ContextMenu>
+
+        <!-- scaled by the code-behind to the reference size of the view (1600 × 900) -->
+        <LayoutTransformControl x:Name="Scaler">
+            <ContentControl Content="{Binding}" />
+        </LayoutTransformControl>
+    </Panel>
+</Window>

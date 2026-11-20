@@ -203,9 +203,29 @@ UI decisions: ADR-0020, mockup `docs/design/m5-mockup.html`; questions Q84–Q94
   previous page) after a confirmation
 - ☑ Abort a match (Q94): state `Aborted` in `MatchReportState` (no migration needed: the state is stored as a number without a constraint), `MatchReport.Abort()`, read-only like a finished report (`ValidationError.MatchReportAborted`), reopen without counting a correction, not deletable; shown in the list with the finished reports, marked *aborted*: *Abort match* in the area *Finish* after a confirmation (*Continue playing* / *Abort match*; with empty remarks also *Enter reason*, which puts the cursor into the remarks); input that is not stored prevents it; the area shows the score at the abort, set points, pins and the lanes entered, the score bar "Score at the abort", a banner above the areas *Reopen*; the tab and the list show *aborted*, the report opens in the area *Finish*
 
-## M5b – Live score window (may also move to a later version)
-- ☐ Second window for a projector / second large monitor showing the live score
-- ☐ Window placement on a selected screen, full-screen mode
+## M5b – Live score window
+Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); questions Q95–Q105.
+- ☑ Second window for a projector / second large monitor showing the live score of a match report,
+  updated on every input; read-only
+- ☑ Button *Live score* on the report page opens the window for this report; if it is already open
+  for this report, it is brought to the front (Q102)
+- ☑ One window per report, title bar names the match; deleting a report closes its window, finishing
+  or aborting keeps it open with the final score / score at the abort (Q104)
+- ☑ 120 throws: host and guest mirrored (name · throws · misses · set 1–4 · SP · MP · pins), sets
+  and duel MP colored won/draw/lost in color-blind safe colors (blue/grey/orange, Q96)
+- ☑ 100/200 throws: name · throws · full · clearing · misses · total, mirrored, dots for the lanes
+  played (Q98)
+- ☑ Team band (MP or total pins), info line, team totals, pin difference, additional MP, lanes played
+  (Q95); only as many rows as players per team, substitutes as "Name 1 / Name 2", empty positions
+  *not filled* (Q99)
+- ☑ Club logos at the outer edges of the team band on a light plate (Q107)
+- ☑ Column *throws* always shown, from the entered lanes until the lane system is connected (Q97)
+- ☑ Light look by default, dark look designed along and selectable in the context menu of the window
+  (Q100, Q105)
+- ☑ The view fills the window and scales with its size, no letterboxing (Q101)
+- ☑ The window opens on the screen of the main window; the user moves it to the projector and
+  maximizes it – a normal window, no separate full-screen mode (Q103)
+- ☐ Later, with the application settings file: open on the screen where it was closed last (Q103)
 
 ## M6 – PDF export
 - ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players)

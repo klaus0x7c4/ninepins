@@ -1,4 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
+using CommunityToolkit.Mvvm.Input;
 using NinePins.Contracts.MatchReports;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
@@ -22,6 +23,8 @@ public sealed partial class MatchReportViewModel : PageViewModel
     private readonly Database _database;
     private readonly IDialogService _dialogs;
     private readonly NavigationService _navigation;
+    private readonly MatchReportNotifier _notifier;
+    private readonly ILiveScoreWindows _liveScoreWindows;
     // in the order of the tabs
     private readonly IReadOnlyList<MatchReportAreaViewModel> _areas;
     // the report was deleted on this page: it is left without asking for input that is not stored
@@ -31,6 +34,8 @@ public sealed partial class MatchReportViewModel : PageViewModel
         Database database,
         IDialogService dialogs,
         NavigationService navigation,
+        MatchReportNotifier notifier,
+        ILiveScoreWindows liveScoreWindows,
         GameDataViewModel game,
         LineUpViewModel lineUp,
         ResultsViewModel results,
@@ -39,6 +44,8 @@ public sealed partial class MatchReportViewModel : PageViewModel
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(notifier);
+        ArgumentNullException.ThrowIfNull(liveScoreWindows);
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(lineUp);
         ArgumentNullException.ThrowIfNull(results);
@@ -47,6 +54,8 @@ public sealed partial class MatchReportViewModel : PageViewModel
         _database = database;
         _dialogs = dialogs;
         _navigation = navigation;
+        _notifier = notifier;
+        _liveScoreWindows = liveScoreWindows;
         Game = game;
         LineUp = lineUp;
         Results = results;
@@ -55,7 +64,12 @@ public sealed partial class MatchReportViewModel : PageViewModel
         foreach (var area in _areas)
         {
             // the area that changed the report has shown it already
-            area.ReportChanged += (_, report) => ShowReport(report, except: area);
+            area.ReportChanged += (_, report) =>
+            {
+                ShowReport(report, except: area);
+                // the live score windows show the stored report (ADR-0022)
+                _notifier.NotifyChanged(report.Id);
+            };
         }
         Results.LineUpRequested += (_, _) => SelectedArea = MatchReportArea.LineUp;
         Finish.AreaRequested += (_, area) => SelectedArea = area;
@@ -63,6 +77,7 @@ public sealed partial class MatchReportViewModel : PageViewModel
         Finish.Deleted += async (_, _) =>
         {
             _isDeleted = true;
+            _notifier.NotifyDeleted(ReportId);
             await _navigation.GoBackAsync();
         };
     }
@@ -167,6 +182,13 @@ public sealed partial class MatchReportViewModel : PageViewModel
         }
         return true;
     }
+
+    /// <summary>
+    /// opens the live score window of this report for a projector, or brings it to the front (Q102); available in
+    /// every state of the report
+    /// </summary>
+    [RelayCommand]
+    private void ShowLiveScore() => _liveScoreWindows.Show(ReportId);
 
     /// <summary>
     /// the areas with input that is not stored, in the order of the tabs

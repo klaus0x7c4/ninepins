@@ -33,7 +33,7 @@ internal static class TestPages
         return new MasterDataViewModel(
             () => new PlayersViewModel(database, shownDialogs, new ImageImporter(), TimeProvider.System),
             () => new TeamsViewModel(database, shownDialogs, new NoopLocalizer(), TimeProvider.System),
-            () => new ClubsViewModel(database, shownDialogs, new ImageImporter(), TimeProvider.System),
+            () => new ClubsViewModel(database, shownDialogs, new ImageImporter(), new MatchReportNotifier(), TimeProvider.System),
             () => new LeaguesViewModel(database, shownDialogs, new NoopLocalizer(), TimeProvider.System),
             () => new SeasonsViewModel(database, shownDialogs, TimeProvider.System),
             () => new AssociationsViewModel(database, shownDialogs),
@@ -76,19 +76,21 @@ internal static class TestPages
     }
 
     public static MatchReportsViewModel CreateMatchReports(NavigationService navigation, Database database, IDialogService? dialogs = null,
-        TimeProvider? time = null)
+        TimeProvider? time = null, MatchReportNotifier? notifier = null)
     {
+        var reportNotifier = notifier ?? new MatchReportNotifier();
         return new MatchReportsViewModel(
             database,
             dialogs ?? new FakeDialogs(),
             navigation,
-            () => CreateMatchReport(database, dialogs, time, navigation),
+            reportNotifier,
+            () => CreateMatchReport(database, dialogs, time, navigation, reportNotifier),
             time ?? TimeProvider.System,
             NullLogger<MatchReportsViewModel>.Instance);
     }
 
     public static MatchReportViewModel CreateMatchReport(Database database, IDialogService? dialogs = null, TimeProvider? time = null,
-        NavigationService? navigation = null)
+        NavigationService? navigation = null, MatchReportNotifier? notifier = null, ILiveScoreWindows? liveScoreWindows = null)
     {
         var shownDialogs = dialogs ?? new FakeDialogs();
         var today = time ?? TimeProvider.System;
@@ -96,6 +98,8 @@ internal static class TestPages
             database,
             shownDialogs,
             navigation ?? new NavigationService(),
+            notifier ?? new MatchReportNotifier(),
+            liveScoreWindows ?? new FakeLiveScoreWindows(),
             new GameDataViewModel(database, shownDialogs, today, NullLogger<GameDataViewModel>.Instance),
             new LineUpViewModel(database, shownDialogs, today, NullLogger<LineUpViewModel>.Instance),
             new ResultsViewModel(database, today, NullLogger<ResultsViewModel>.Instance),
@@ -116,6 +120,16 @@ internal static class TestPages
             navigation,
             NullLogger<AboutViewModel>.Instance);
     }
+}
+
+/// <summary>
+/// remembers the reports whose live score window was requested instead of opening windows
+/// </summary>
+internal sealed class FakeLiveScoreWindows : ILiveScoreWindows
+{
+    public List<Guid> Shown { get; } = [];
+
+    public void Show(Guid reportId) => Shown.Add(reportId);
 }
 
 /// <summary>

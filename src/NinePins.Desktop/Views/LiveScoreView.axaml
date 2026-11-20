@@ -1,0 +1,519 @@
+<!--
+  Live score of a match report for a projector (ADR-0022, docs/design/m5b-mockup.html): team band with the club logos, info line, the
+  players (one table view per kind of game system), team totals, legend. Designed for 1600 × 900 device-independent
+  pixels (1 unit of the mockup = 16 px); LiveScoreWindow scales it to the window. Read-only, no visible controls.
+  Colors only from the NpLive* brushes (Themes/Colors.axaml), the window chooses light or dark (Q100).
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:views="using:NinePins.Desktop.Views"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="1600" d:DesignHeight="900"
+             x:Class="NinePins.Desktop.Views.LiveScoreView"
+             x:DataType="vm:LiveScoreViewModel"
+             FontFamily="{DynamicResource NpDisplayFont}"
+             FontWeight="SemiBold"
+             FontFeatures="+tnum"
+             Foreground="{DynamicResource NpLiveInkBrush}"
+             Background="{DynamicResource NpLiveBackgroundBrush}">
+
+    <UserControl.Styles>
+        <!-- team band -->
+        <Style Selector="Border.band">
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="ClipToBounds" Value="True" />
+            <Setter Property="MinHeight" Value="131" />
+        </Style>
+        <Style Selector="Border.team">
+            <Setter Property="Padding" Value="26,10" />
+        </Style>
+        <!-- with a club logo at the outer edge (Q107) -->
+        <Style Selector="Border.host.withLogo">
+            <Setter Property="Padding" Value="13,11,26,11" />
+        </Style>
+        <Style Selector="Border.guest.withLogo">
+            <Setter Property="Padding" Value="26,11,13,11" />
+        </Style>
+        <!-- the logo keeps its height, its width follows the logo up to 1.6 × the height; it is never cropped -->
+        <Style Selector="Border.logoPlate">
+            <Setter Property="Background" Value="{DynamicResource NpLiveLogoPlateBrush}" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Padding" Value="7" />
+            <Setter Property="Height" Value="109" />
+            <Setter Property="MinWidth" Value="109" />
+            <Setter Property="MaxWidth" Value="174" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.host">
+            <Setter Property="Background" Value="{DynamicResource NpLiveHostBrush}" />
+        </Style>
+        <Style Selector="Border.guest">
+            <Setter Property="Background" Value="{DynamicResource NpLiveGuestBrush}" />
+        </Style>
+        <Style Selector="TextBlock.teamLabel">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="LetterSpacing" Value="2" />
+            <Setter Property="Opacity" Value="0.8" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveTeamInkBrush}" />
+        </Style>
+        <Style Selector="TextBlock.teamName">
+            <Setter Property="FontSize" Value="50" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveTeamInkBrush}" />
+        </Style>
+        <Style Selector="Border.result">
+            <Setter Property="Background" Value="{DynamicResource NpLiveMiddleBrush}" />
+            <Setter Property="Padding" Value="48,6" />
+            <Setter Property="MinWidth" Value="272" />
+        </Style>
+        <Style Selector="Border.result TextBlock, Border.middle TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMiddleInkBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.resultScore">
+            <Setter Property="FontSize" Value="70" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.smallCaps">
+            <Setter Property="FontSize" Value="16" />
+            <Setter Property="LetterSpacing" Value="2" />
+            <Setter Property="Opacity" Value="0.75" />
+        </Style>
+
+        <!-- info line with the state pill -->
+        <Style Selector="TextBlock.info">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+        </Style>
+        <Style Selector="Border.pill">
+            <Setter Property="CornerRadius" Value="99" />
+            <Setter Property="Padding" Value="14,2" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Background" Value="{DynamicResource NpLiveInkBrush}" />
+        </Style>
+        <Style Selector="Border.pill TextBlock">
+            <Setter Property="FontSize" Value="17.6" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="LetterSpacing" Value="1" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveBackgroundBrush}" />
+        </Style>
+        <Style Selector="Border.pill.live">
+            <Setter Property="Background" Value="{DynamicResource NpLiveLostBrush}" />
+        </Style>
+        <Style Selector="Border.pill.live TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveLostInkBrush}" />
+        </Style>
+        <Style Selector="Ellipse.liveDot">
+            <Setter Property="Width" Value="11" />
+            <Setter Property="Height" Value="11" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Fill" Value="{DynamicResource NpLiveLostInkBrush}" />
+            <Style.Animations>
+                <Animation Duration="0:0:1.6" IterationCount="Infinite">
+                    <KeyFrame Cue="0%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                    <KeyFrame Cue="50%"><Setter Property="Opacity" Value="0.25" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="Opacity" Value="1" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+
+        <!-- players (LiveScore120TableView, LiveScoreTotalPinsTableView) -->
+        <Style Selector="Grid.liveRow">
+            <Setter Property="ColumnSpacing" Value="3.5" />
+            <Setter Property="Margin" Value="0,0,0,3.5" />
+        </Style>
+        <Style Selector="Border.head">
+            <Setter Property="Padding" Value="3,5" />
+        </Style>
+        <Style Selector="Border.head TextBlock">
+            <Setter Property="FontSize" Value="17.6" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveTeamInkBrush}" />
+        </Style>
+        <Style Selector="Border.head.name">
+            <Setter Property="Padding" Value="13,5" />
+        </Style>
+        <Style Selector="Border.head.name TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="LetterSpacing" Value="2" />
+        </Style>
+        <Style Selector="Border.head.guest.name TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border.cell">
+            <Setter Property="Height" Value="64" />
+            <Setter Property="Padding" Value="3,0" />
+            <Setter Property="Background" Value="{DynamicResource NpLivePanelBrush}" />
+        </Style>
+        <Style Selector="Grid.six Border.cell">
+            <Setter Property="Height" Value="49" />
+        </Style>
+        <Style Selector="Border.cell TextBlock">
+            <Setter Property="FontSize" Value="31" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Grid.six Border.cell TextBlock">
+            <Setter Property="FontSize" Value="25.6" />
+        </Style>
+        <Style Selector="Border.cell.name">
+            <Setter Property="Padding" Value="13,0" />
+        </Style>
+        <Style Selector="Border.cell.name TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <!-- the cell has the team background only in the header -->
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveInkBrush}" />
+        </Style>
+        <Style Selector="Border.cell.name.guest TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <!-- a long name is shrunk to at most 70 %, only then trimmed (Q106) -->
+        <Style Selector="Border.cell.name themes|ShrinkToFit">
+            <Setter Property="HorizontalAlignment" Value="Left" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.cell.name.guest themes|ShrinkToFit">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="Border.cell.name.host, Border.cell.name.guest">
+            <Setter Property="Background" Value="{DynamicResource NpLivePanelBrush}" />
+        </Style>
+        <Style Selector="Border.cell.name.substitute TextBlock">
+            <Setter Property="FontSize" Value="25" />
+        </Style>
+        <Style Selector="Grid.six Border.cell.name.substitute TextBlock">
+            <Setter Property="FontSize" Value="20.5" />
+        </Style>
+        <Style Selector="Border.cell TextBlock.notFilled">
+            <Setter Property="FontStyle" Value="Italic" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveEmptyInkBrush}" />
+        </Style>
+        <!-- throws and misses are secondary: smaller, so three digits fit the narrow columns -->
+        <Style Selector="Border.cell.dim TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="FontSize" Value="24" />
+        </Style>
+        <Style Selector="Grid.six Border.cell.dim TextBlock">
+            <Setter Property="FontSize" Value="20" />
+        </Style>
+        <Style Selector="Border.cell.pins TextBlock">
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <!-- set not played yet, position without a player -->
+        <Style Selector="Border.cell.notPlayed">
+            <Setter Property="Background" Value="{DynamicResource NpLiveEmptyBrush}" />
+        </Style>
+        <Style Selector="Border.cell.notPlayed TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveEmptyInkBrush}" />
+        </Style>
+        <!-- the set of the opponent is still missing: neutral with a frame (Q96) -->
+        <Style Selector="Border.cell.opponentMissing">
+            <Setter Property="BorderBrush" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="BorderThickness" Value="2.4" />
+        </Style>
+        <Style Selector="Border.cell.won">
+            <Setter Property="Background" Value="{DynamicResource NpLiveWonBrush}" />
+        </Style>
+        <Style Selector="Border.cell.won TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveWonInkBrush}" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="Border.cell.draw">
+            <Setter Property="Background" Value="{DynamicResource NpLiveDrawBrush}" />
+        </Style>
+        <Style Selector="Border.cell.draw TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveDrawInkBrush}" />
+        </Style>
+        <Style Selector="Border.cell.lost">
+            <Setter Property="Background" Value="{DynamicResource NpLiveLostBrush}" />
+        </Style>
+        <Style Selector="Border.cell.lost TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveLostInkBrush}" />
+        </Style>
+        <!-- match points of an undecided duel: "–" on the panel, not the grey of a set not played -->
+        <Style Selector="views|LiveScoreCellView.matchPoints Border.cell.notPlayed">
+            <Setter Property="Background" Value="{DynamicResource NpLivePanelBrush}" />
+        </Style>
+        <Style Selector="views|LiveScoreCellView.matchPoints Border.cell.notPlayed TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
+        </Style>
+        <!-- lane dots of the 100/200 systems (Q98) -->
+        <Style Selector="ItemsControl.laneDots">
+            <Setter Property="VerticalAlignment" Value="Center" />
+            <Setter Property="Margin" Value="10,0" />
+            <Setter Property="ItemsPanel">
+                <ItemsPanelTemplate>
+                    <StackPanel Orientation="Horizontal" Spacing="5" />
+                </ItemsPanelTemplate>
+            </Setter>
+        </Style>
+        <Style Selector="Ellipse.laneDot">
+            <Setter Property="Width" Value="10" />
+            <Setter Property="Height" Value="10" />
+            <Setter Property="Fill" Value="{DynamicResource NpLiveEmptyBrush}" />
+            <Setter Property="Stroke" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="StrokeThickness" Value="1.6" />
+        </Style>
+        <Style Selector="Ellipse.laneDot.entered">
+            <Setter Property="Fill" Value="{DynamicResource NpLiveInkBrush}" />
+            <Setter Property="StrokeThickness" Value="0" />
+        </Style>
+
+        <!-- team totals -->
+        <Style Selector="Border.teamCard">
+            <Setter Property="Background" Value="{DynamicResource NpLivePanelBrush}" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="ClipToBounds" Value="True" />
+        </Style>
+        <Style Selector="Border.cardHeader">
+            <Setter Property="Padding" Value="19,7" />
+        </Style>
+        <Style Selector="Border.cardHeader TextBlock">
+            <Setter Property="FontSize" Value="21.6" />
+            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveTeamInkBrush}" />
+        </Style>
+        <Style Selector="Border.cardHeader.guest TextBlock">
+            <Setter Property="HorizontalAlignment" Value="Right" />
+        </Style>
+        <Style Selector="TextBlock.statValue">
+            <Setter Property="FontSize" Value="48" />
+            <Setter Property="FontWeight" Value="Bold" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="TextBlock.statLabel">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="LetterSpacing" Value="2" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.middle">
+            <Setter Property="Background" Value="{DynamicResource NpLiveMiddleBrush}" />
+            <Setter Property="CornerRadius" Value="13" />
+            <Setter Property="Padding" Value="16,10" />
+        </Style>
+        <Style Selector="TextBlock.middleValue">
+            <Setter Property="FontSize" Value="64" />
+            <Setter Property="FontWeight" Value="Bold" />
+        </Style>
+        <Style Selector="TextBlock.middleLine">
+            <Setter Property="FontSize" Value="20" />
+            <Setter Property="Opacity" Value="0.9" />
+            <Setter Property="TextWrapping" Value="Wrap" />
+        </Style>
+
+        <!-- legend -->
+        <Style Selector="TextBlock.legend">
+            <Setter Property="FontSize" Value="17" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.key">
+            <Setter Property="Width" Value="32" />
+            <Setter Property="Height" Value="21" />
+            <Setter Property="CornerRadius" Value="3" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="Border.key.won">
+            <Setter Property="Background" Value="{DynamicResource NpLiveWonBrush}" />
+        </Style>
+        <Style Selector="Border.key.draw">
+            <Setter Property="Background" Value="{DynamicResource NpLiveDrawBrush}" />
+        </Style>
+        <Style Selector="Border.key.lost">
+            <Setter Property="Background" Value="{DynamicResource NpLiveLostBrush}" />
+        </Style>
+        <!-- the two neutral keys get a darker frame, so they stand out from the background (Q96) -->
+        <Style Selector="Border.key.opponentMissing">
+            <Setter Property="Background" Value="{DynamicResource NpLivePanelBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NpLiveMutedBrush}" />
+            <Setter Property="BorderThickness" Value="2.4" />
+        </Style>
+        <Style Selector="Border.key.notPlayed">
+            <Setter Property="Background" Value="{DynamicResource NpLiveEmptyBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource NpLiveEmptyInkBrush}" />
+            <Setter Property="BorderThickness" Value="2.4" />
+        </Style>
+        <Style Selector="Border.key.notPlayed TextBlock">
+            <Setter Property="FontSize" Value="15" />
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveEmptyInkBrush}" />
+            <Setter Property="HorizontalAlignment" Value="Center" />
+            <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+    </UserControl.Styles>
+
+    <Grid Classes.six="{Binding HasSixPlayers}" RowDefinitions="Auto,Auto,Auto,*,Auto" RowSpacing="14" Margin="26,21,26,16">
+        <!-- team band: host | score | guest -->
+        <Border Classes="band">
+            <Grid ColumnDefinitions="*,Auto,*">
+                <Border Classes="team host" Classes.withLogo="{Binding HostLogo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid ColumnDefinitions="Auto,*">
+                        <Border Classes="logoPlate" Margin="0,0,22,0" IsVisible="{Binding HostLogo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Image Source="{Binding HostLogo, Converter={x:Static views:ImageConverters.FromBytes}}" Stretch="Uniform" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Classes="teamLabel" Text="{i18n:Resx LiveScoreView.Host}" />
+                            <themes:ShrinkToFit HorizontalAlignment="Left"><TextBlock Classes="teamName" Text="{Binding Host.Name, FallbackValue=''}" /></themes:ShrinkToFit>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+                <Border Grid.Column="1" Classes="result">
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Classes="resultScore" Text="{i18n:Resx KeyBinding={Binding Score}}" />
+                        <TextBlock Classes="smallCaps" Text="{i18n:Resx KeyBinding={Binding ScoreLabel}}" />
+                    </StackPanel>
+                </Border>
+                <Border Grid.Column="2" Classes="team guest" Classes.withLogo="{Binding GuestLogo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    <Grid ColumnDefinitions="*,Auto">
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Classes="teamLabel" HorizontalAlignment="Right" Text="{i18n:Resx LiveScoreView.Guest}" />
+                            <themes:ShrinkToFit HorizontalAlignment="Right"><TextBlock Classes="teamName" HorizontalAlignment="Right" Text="{Binding Guest.Name, FallbackValue=''}" /></themes:ShrinkToFit>
+                        </StackPanel>
+                        <Border Grid.Column="1" Classes="logoPlate" Margin="22,0,0,0" IsVisible="{Binding GuestLogo, Converter={x:Static ObjectConverters.IsNotNull}}">
+                            <Image Source="{Binding GuestLogo, Converter={x:Static views:ImageConverters.FromBytes}}" Stretch="Uniform" />
+                        </Border>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+
+        <!-- info line: state, date, start, venue, league, match day, game system -->
+        <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="19" HorizontalAlignment="Center">
+            <Border Classes="pill" Classes.live="{Binding IsLive}">
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Ellipse Classes="liveDot" IsVisible="{Binding IsLive}" />
+                    <TextBlock Text="{i18n:Resx KeyBinding={Binding State}}" />
+                </StackPanel>
+            </Border>
+            <TextBlock Classes="info" Text="{i18n:Resx KeyBinding={Binding Info}}" />
+        </StackPanel>
+
+        <!-- players in the layout of the game system; the view is found by the ViewLocator -->
+        <ContentControl Grid.Row="2" Content="{Binding Table}" />
+
+        <!-- team totals, in the middle total pins / difference; they take the spare height -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,1.2*,*" ColumnSpacing="16">
+            <Border Classes="teamCard">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="cardHeader host">
+                        <TextBlock Text="{Binding Host.Name, FallbackValue=''}" />
+                    </Border>
+                    <UniformGrid Rows="1" VerticalAlignment="Center" Margin="13,6">
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Host.FullPins, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPinsLabel}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Host.ClearingPins, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPinsLabel}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Host.Misses, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.MissesLabel}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasSetPoints}">
+                            <TextBlock Classes="statValue" Text="{Binding Host.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPointsLabel}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </DockPanel>
+            </Border>
+
+            <Border Grid.Column="1" Classes="middle">
+                <Panel VerticalAlignment="Center">
+                    <!-- 120 throws: total pins, difference, additional MP, sets played -->
+                    <StackPanel Spacing="4" IsVisible="{Binding HasSetPoints}">
+                        <TextBlock Classes="smallCaps" Text="{i18n:Resx LiveScoreView.TotalPins}" />
+                        <TextBlock Classes="middleValue" Text="{i18n:Resx KeyBinding={Binding TotalPins}}" />
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding DifferenceText}}"
+                                   IsVisible="{Binding DifferenceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding AdditionalMatchPoints}}" />
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding LanesPlayed}}" />
+                    </StackPanel>
+                    <!-- 100/200 throws: the pins are the score, so the difference is large -->
+                    <StackPanel Spacing="4" IsVisible="{Binding !HasSetPoints}">
+                        <TextBlock Classes="smallCaps" Text="{i18n:Resx LiveScoreView.Difference}" />
+                        <TextBlock Classes="middleValue" Text="{i18n:Resx KeyBinding={Binding Difference}}" />
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding DifferenceText}}"
+                                   IsVisible="{Binding DifferenceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding LanesPlayed}}" />
+                    </StackPanel>
+                </Panel>
+            </Border>
+
+            <Border Grid.Column="2" Classes="teamCard">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="cardHeader guest">
+                        <TextBlock Text="{Binding Guest.Name, FallbackValue=''}" />
+                    </Border>
+                    <UniformGrid Rows="1" VerticalAlignment="Center" Margin="13,6">
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Guest.FullPins, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPinsLabel}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Guest.ClearingPins, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPinsLabel}" />
+                        </StackPanel>
+                        <StackPanel>
+                            <TextBlock Classes="statValue" Text="{Binding Guest.Misses, FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.MissesLabel}" />
+                        </StackPanel>
+                        <StackPanel IsVisible="{Binding HasSetPoints}">
+                            <TextBlock Classes="statValue" Text="{Binding Guest.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPointsLabel}" />
+                        </StackPanel>
+                    </UniformGrid>
+                </DockPanel>
+            </Border>
+        </Grid>
+
+        <!-- legend and time of the last update -->
+        <DockPanel Grid.Row="4">
+            <TextBlock DockPanel.Dock="Right" Classes="legend" Text="{i18n:Resx KeyBinding={Binding UpdatedAt}}" />
+            <Panel>
+                <StackPanel Orientation="Horizontal" Spacing="19" IsVisible="{Binding HasSetPoints}">
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="key won" />
+                        <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.Won}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="key draw" />
+                        <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.Draw}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="key lost" />
+                        <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.Lost}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="key opponentMissing" />
+                        <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.OpponentMissing}" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="6">
+                        <Border Classes="key notPlayed">
+                            <TextBlock Text="–" />
+                        </Border>
+                        <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.Open}" />
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Spacing="6" IsVisible="{Binding !HasSetPoints}">
+                    <StackPanel Orientation="Horizontal" Spacing="5" VerticalAlignment="Center">
+                        <Ellipse Classes="laneDot entered" />
+                        <Ellipse Classes="laneDot" />
+                    </StackPanel>
+                    <TextBlock Classes="legend" Text="{i18n:Resx LiveScoreView.LaneDots}" />
+                </StackPanel>
+            </Panel>
+        </DockPanel>
+    </Grid>
+</UserControl>

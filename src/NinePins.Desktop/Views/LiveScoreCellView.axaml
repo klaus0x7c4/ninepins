@@ -1,0 +1,17 @@
+<!-- a colored cell of the live score window: total pins of a set or match points of a duel with its display
+     state (Q96); the colors are in the styles of LiveScoreView -->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             x:Class="NinePins.Desktop.Views.LiveScoreCellView"
+             x:DataType="vm:LiveScoreCell">
+    <Border Classes="cell"
+            Classes.won="{Binding IsWon}"
+            Classes.draw="{Binding IsDraw}"
+            Classes.lost="{Binding IsLost}"
+            Classes.opponentMissing="{Binding IsOpponentMissing}"
+            Classes.notPlayed="{Binding IsNotPlayed}">
+        <!-- "–" is a placeholder for a missing figure, not a text to translate -->
+        <TextBlock Text="{Binding Value, StringFormat='{}{0:0.#}', TargetNullValue='–'}" />
+    </Border>
+</UserControl>

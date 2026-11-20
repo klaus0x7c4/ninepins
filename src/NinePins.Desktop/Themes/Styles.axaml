@@ -662,6 +662,29 @@
     <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />
   </Style>
 
+  <!-- "Live score" at the right end of the tab strip of the report page (ADR-0022) -->
+  <Style Selector="Button.liveScore">
+    <Setter Property="HorizontalAlignment" Value="Right" />
+    <Setter Property="VerticalAlignment" Value="Top" />
+    <Setter Property="Margin" Value="0,8,28,0" />
+    <Setter Property="Padding" Value="12,6" />
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpLineBrush}" />
+    <Setter Property="BorderThickness" Value="1" />
+    <Setter Property="CornerRadius" Value="8" />
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
+  <Style Selector="Button.liveScore:pointerover /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpSurfaceBrush}" />
+    <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
+  </Style>
+  <Style Selector="Button.liveScore themes|LineIcon">
+    <Setter Property="Width" Value="18" />
+    <Setter Property="Height" Value="18" />
+    <Setter Property="StrokeThickness" Value="2" />
+  </Style>
+
   <!-- score bar of the report page (ADR-0020, docs/design/m5-mockup.html) -->
   <Style Selector="Border.scoreBar">
     <Setter Property="Padding" Value="22,12" />

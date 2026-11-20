@@ -12,6 +12,7 @@ namespace NinePins.Tests.Desktop;
 public class ClubsViewModelTests : DatabaseTestBase
 {
     private readonly FakeDialogs _dialogs = new();
+    private readonly MatchReportNotifier _notifier = new();
     private readonly NoopLocalizer _localizer = new();
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2027, 3, 14, 10, 0, 0, TimeSpan.FromHours(1)));
 
@@ -44,6 +45,20 @@ public class ClubsViewModelTests : DatabaseTestBase
         Assert.All(category.Items, item => Assert.Null(item.Subtitle));
         Assert.Equal("KSV Musterstadt", Form(category).Name);
         Assert.Equal("ClubForm.Search", category.SearchPlaceholder.Get(_localizer));
+    }
+
+    [Fact]
+    public async Task CanLeaveAsync_ClubSaved_ClubChangedNotified()
+    {
+        var notified = 0;
+        _notifier.ClubChanged += (_, _) => notified++;
+        var category = Open();
+        await category.NewCommand.ExecuteAsync(null);
+        Form(category).Name = "KSV Musterstadt";
+
+        Assert.True(await category.CanLeaveAsync());
+
+        Assert.Equal(1, notified);
     }
 
     [Fact]
@@ -177,7 +192,7 @@ public class ClubsViewModelTests : DatabaseTestBase
 
     private ClubsViewModel Open()
     {
-        var category = new ClubsViewModel(Database, _dialogs, new ImageImporter(), _time);
+        var category = new ClubsViewModel(Database, _dialogs, new ImageImporter(), _notifier, _time);
         category.Load();
         return category;
     }

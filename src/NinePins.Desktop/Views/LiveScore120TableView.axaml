@@ -1,0 +1,99 @@
+<!--
+  Players of the live score window in the 120 throws system (ADR-0022, Q95): name · throws · misses · set 1–4 · SP ·
+  MP · pins, on the guest side in reverse order. Header and rows use the same column widths (star sizes in the
+  proportions of the mockup), so the columns line up; the styles are in LiveScoreView.
+-->
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:views="using:NinePins.Desktop.Views"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             x:Class="NinePins.Desktop.Views.LiveScore120TableView"
+             x:DataType="vm:LiveScore120TableViewModel">
+    <StackPanel Classes="liveTable">
+        <Grid Classes="liveRow header"
+              ColumnDefinitions="15*,3.6*,3.8*,4.4*,4.4*,4.4*,4.4*,3.6*,3.6*,4.8*,1*,4.8*,3.6*,3.6*,4.4*,4.4*,4.4*,4.4*,3.8*,3.6*,15*">
+            <Border Grid.Column="0" Classes="head host name"><TextBlock Text="{i18n:Resx LiveScoreView.Host}" /></Border>
+            <Border Grid.Column="1" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Throws}" /></Border>
+            <Border Grid.Column="2" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Misses}" /></Border>
+            <Border Grid.Column="3" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Set1}" /></Border>
+            <Border Grid.Column="4" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Set2}" /></Border>
+            <Border Grid.Column="5" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Set3}" /></Border>
+            <Border Grid.Column="6" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Set4}" /></Border>
+            <Border Grid.Column="7" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.SetPoints}" /></Border>
+            <Border Grid.Column="8" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.MatchPoints}" /></Border>
+            <Border Grid.Column="9" Classes="head host"><TextBlock Text="{i18n:Resx LiveScoreView.Pins}" /></Border>
+
+            <Border Grid.Column="11" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Pins}" /></Border>
+            <Border Grid.Column="12" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.MatchPoints}" /></Border>
+            <Border Grid.Column="13" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.SetPoints}" /></Border>
+            <Border Grid.Column="14" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Set4}" /></Border>
+            <Border Grid.Column="15" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Set3}" /></Border>
+            <Border Grid.Column="16" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Set2}" /></Border>
+            <Border Grid.Column="17" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Set1}" /></Border>
+            <Border Grid.Column="18" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Misses}" /></Border>
+            <Border Grid.Column="19" Classes="head guest"><TextBlock Text="{i18n:Resx LiveScoreView.Throws}" /></Border>
+            <Border Grid.Column="20" Classes="head guest name"><TextBlock Text="{i18n:Resx LiveScoreView.Guest}" /></Border>
+        </Grid>
+
+        <ItemsControl ItemsSource="{Binding Rows}">
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="vm:LiveScoreRow">
+                    <Grid Classes="liveRow"
+                          ColumnDefinitions="15*,3.6*,3.8*,4.4*,4.4*,4.4*,4.4*,3.6*,3.6*,4.8*,1*,4.8*,3.6*,3.6*,4.4*,4.4*,4.4*,4.4*,3.8*,3.6*,15*">
+                        <!-- host, left to right -->
+                        <Border Grid.Column="0" Classes="cell name host" Classes.substitute="{Binding Host.HasSubstitute}">
+                            <Panel>
+                                <themes:ShrinkToFit IsVisible="{Binding !Host.IsEmpty}"><TextBlock Text="{Binding Host.Name}" /></themes:ShrinkToFit>
+                                <TextBlock Classes="notFilled" Text="{i18n:Resx LiveScoreView.NotFilled}" IsVisible="{Binding Host.IsEmpty}" />
+                            </Panel>
+                        </Border>
+                        <Border Grid.Column="1" Classes="cell dim" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.Throws, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="2" Classes="cell dim" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.Misses, TargetNullValue='–'}" />
+                        </Border>
+                        <views:LiveScoreCellView Grid.Column="3" DataContext="{Binding Host.Lanes[0]}" />
+                        <views:LiveScoreCellView Grid.Column="4" DataContext="{Binding Host.Lanes[1]}" />
+                        <views:LiveScoreCellView Grid.Column="5" DataContext="{Binding Host.Lanes[2]}" />
+                        <views:LiveScoreCellView Grid.Column="6" DataContext="{Binding Host.Lanes[3]}" />
+                        <Border Grid.Column="7" Classes="cell" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.SetPoints, StringFormat='{}{0:0.#}', TargetNullValue='–'}" />
+                        </Border>
+                        <views:LiveScoreCellView Grid.Column="8" Classes="matchPoints" DataContext="{Binding Host.MatchPoints}" />
+                        <Border Grid.Column="9" Classes="cell pins" Classes.notPlayed="{Binding Host.IsEmpty}">
+                            <TextBlock Text="{Binding Host.TotalPins, TargetNullValue='–'}" />
+                        </Border>
+
+                        <!-- guest, mirrored -->
+                        <Border Grid.Column="11" Classes="cell pins" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.TotalPins, TargetNullValue='–'}" />
+                        </Border>
+                        <views:LiveScoreCellView Grid.Column="12" Classes="matchPoints" DataContext="{Binding Guest.MatchPoints}" />
+                        <Border Grid.Column="13" Classes="cell" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.SetPoints, StringFormat='{}{0:0.#}', TargetNullValue='–'}" />
+                        </Border>
+                        <views:LiveScoreCellView Grid.Column="14" DataContext="{Binding Guest.Lanes[3]}" />
+                        <views:LiveScoreCellView Grid.Column="15" DataContext="{Binding Guest.Lanes[2]}" />
+                        <views:LiveScoreCellView Grid.Column="16" DataContext="{Binding Guest.Lanes[1]}" />
+                        <views:LiveScoreCellView Grid.Column="17" DataContext="{Binding Guest.Lanes[0]}" />
+                        <Border Grid.Column="18" Classes="cell dim" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.Misses, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="19" Classes="cell dim" Classes.notPlayed="{Binding Guest.IsEmpty}">
+                            <TextBlock Text="{Binding Guest.Throws, TargetNullValue='–'}" />
+                        </Border>
+                        <Border Grid.Column="20" Classes="cell name guest" Classes.substitute="{Binding Guest.HasSubstitute}">
+                            <Panel>
+                                <themes:ShrinkToFit IsVisible="{Binding !Guest.IsEmpty}"><TextBlock Text="{Binding Guest.Name}" /></themes:ShrinkToFit>
+                                <TextBlock Classes="notFilled" Text="{i18n:Resx LiveScoreView.NotFilled}" IsVisible="{Binding Guest.IsEmpty}" />
+                            </Panel>
+                        </Border>
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+    </StackPanel>
+</UserControl>

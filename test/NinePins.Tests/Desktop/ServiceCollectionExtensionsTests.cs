@@ -35,6 +35,17 @@ public class ServiceCollectionExtensionsTests
         Assert.Equal(TestPaths.DatabaseFile, provider.GetRequiredService<Database>().DataSource);
     }
 
+    [Fact]
+    public void AddNinePinsDesktop_LiveScore_OneNotifierAndNewViewModelPerWindow()
+    {
+        using var provider = BuildProvider();
+
+        Assert.Same(provider.GetRequiredService<MatchReportNotifier>(), provider.GetRequiredService<MatchReportNotifier>());
+        Assert.Same(provider.GetRequiredService<ILiveScoreWindows>(), provider.GetRequiredService<ILiveScoreWindows>());
+        var create = provider.GetRequiredService<Func<LiveScoreViewModel>>();
+        Assert.NotSame(create(), create());
+    }
+
     private static ServiceProvider BuildProvider()
     {
         return new ServiceCollection()

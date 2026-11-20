@@ -16,11 +16,15 @@ public sealed class ClubsViewModel : MasterDataCategoryViewModel
     private static readonly ILocalizable SearchPlaceholderText = new Localized("ClubForm.Search");
 
     private readonly ClubFormViewModel _form;
+    private readonly MatchReportNotifier _notifier;
 
-    public ClubsViewModel(Database database, IDialogService dialogs, ImageImporter importer, TimeProvider time)
+    public ClubsViewModel(Database database, IDialogService dialogs, ImageImporter importer, MatchReportNotifier notifier, TimeProvider time)
         : base(database, dialogs, time)
     {
+        ArgumentNullException.ThrowIfNull(notifier);
+
         _form = new ClubFormViewModel(dialogs, importer);
+        _notifier = notifier;
     }
 
     public override ILocalizable SearchPlaceholder => SearchPlaceholderText;
@@ -45,7 +49,12 @@ public sealed class ClubsViewModel : MasterDataCategoryViewModel
 
     protected override IReadOnlyList<ILocalizable> ValidateForm() => _form.Validate();
 
-    protected override void AcceptFormChanges() => _form.AcceptChanges();
+    protected override void AcceptFormChanges()
+    {
+        _form.AcceptChanges();
+        // an open live score window shows the new logo (Q107)
+        _notifier.NotifyClubChanged();
+    }
 
     protected override Guid SaveForm(ISession session, Guid? id)
     {

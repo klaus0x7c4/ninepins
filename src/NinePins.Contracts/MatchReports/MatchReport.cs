@@ -467,6 +467,15 @@ public class MatchReport : Entity
     }
 
     /// <summary>
+    /// entered lanes of the positions with a player, and the lanes these positions play in all
+    /// </summary>
+    public virtual (int Entered, int Total) LaneProgress()
+    {
+        var positions = Teams.SelectMany(team => team.Positions).Where(position => !position.IsEmpty).ToList();
+        return (positions.Sum(position => position.Lanes.Count), positions.Count * Rules.LaneCount);
+    }
+
+    /// <summary>
     /// what is missing to finish the report (Q61): complete results, start and end time, the names of
     /// both team captains
     /// </summary>

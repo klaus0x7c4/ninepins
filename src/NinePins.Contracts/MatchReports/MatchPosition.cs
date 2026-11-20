@@ -58,6 +58,11 @@ public class MatchPosition : Entity
     public virtual IReadOnlyList<MatchLane> Lanes => [.. _lanes.OrderBy(l => l.Number)];
 
     /// <summary>
+    /// throws of the entered lanes, e.g. 60 after two lanes of the 120 throws system
+    /// </summary>
+    public virtual int Throws => _lanes.Count * MatchTeam.Report.Rules.ThrowsPerLane;
+
+    /// <summary>
     /// sets (or replaces) the player starting on the position
     /// </summary>
     /// <remarks><c>ageGroups</c>: all stored age groups; the age group of the player in the season of the

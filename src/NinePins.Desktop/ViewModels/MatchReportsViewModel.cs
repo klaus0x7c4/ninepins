@@ -23,6 +23,7 @@ public sealed partial class MatchReportsViewModel : PageViewModel
     private readonly Database _database;
     private readonly IDialogService _dialogs;
     private readonly NavigationService _navigation;
+    private readonly MatchReportNotifier _notifier;
     private readonly Func<MatchReportViewModel> _reportPage;
     private readonly TimeProvider _time;
     private readonly ILogger<MatchReportsViewModel> _log;
@@ -33,6 +34,7 @@ public sealed partial class MatchReportsViewModel : PageViewModel
         Database database,
         IDialogService dialogs,
         NavigationService navigation,
+        MatchReportNotifier notifier,
         Func<MatchReportViewModel> reportPage,
         TimeProvider time,
         ILogger<MatchReportsViewModel> log)
@@ -40,6 +42,7 @@ public sealed partial class MatchReportsViewModel : PageViewModel
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(dialogs);
         ArgumentNullException.ThrowIfNull(navigation);
+        ArgumentNullException.ThrowIfNull(notifier);
         ArgumentNullException.ThrowIfNull(reportPage);
         ArgumentNullException.ThrowIfNull(time);
         ArgumentNullException.ThrowIfNull(log);
@@ -47,6 +50,7 @@ public sealed partial class MatchReportsViewModel : PageViewModel
         _database = database;
         _dialogs = dialogs;
         _navigation = navigation;
+        _notifier = notifier;
         _reportPage = reportPage;
         _time = time;
         _log = log;
@@ -122,6 +126,7 @@ public sealed partial class MatchReportsViewModel : PageViewModel
             return;
         }
 
+        var deleted = false;
         using (var session = _database.OpenSession())
         using (var transaction = session.BeginTransaction())
         {
@@ -130,8 +135,14 @@ public sealed partial class MatchReportsViewModel : PageViewModel
             {
                 session.Delete(report);
                 transaction.Commit();
+                deleted = true;
                 _log.LogInformation("Match report {Id} deleted", item.Id);
             }
+        }
+        if (deleted)
+        {
+            // closes its live score window (Q104)
+            _notifier.NotifyDeleted(item.Id);
         }
         Load();
     }

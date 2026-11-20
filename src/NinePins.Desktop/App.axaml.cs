@@ -1,5 +1,6 @@
 using System.Globalization;
 using Avalonia;
+using Avalonia.Controls;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Converters;
 using Avalonia.Markup.Xaml;
@@ -32,6 +33,9 @@ public partial class App : Application
                 .AddNinePinsDesktop(AppPaths.Current)
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
             desktop.Exit += (_, _) => _services.Dispose();
+            // closing the main window also closes the live score windows instead of keeping the app running
+            // invisibly (ADR-0022)
+            desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
 
             // must be set before any XAML using the Resx markup extension is loaded, also for the error window
             InitializeLocalization(_services.GetRequiredService<ILocalizer>());

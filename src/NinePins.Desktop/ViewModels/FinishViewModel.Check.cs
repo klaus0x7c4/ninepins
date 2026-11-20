@@ -394,9 +394,8 @@ public sealed partial class FinishViewModel
                 ? new Localized("MatchReportsView.MatchPointsResult", hostSetPointsAtAbort, score.Guest.SetPoints)
                 : null;
             Pins = new Localized("MatchReportsView.PinsResult", score.Host.Totals.TotalPins, score.Guest.Totals.TotalPins);
-            var positions = report.Teams.SelectMany(team => team.Positions).Where(position => !position.IsEmpty).ToList();
-            AbortedProgress = new Localized($"FinishView.LanesEntered.{report.GameSystem}",
-                positions.Sum(position => position.Lanes.Count), positions.Count * report.Rules.LaneCount);
+            var (entered, total) = report.LaneProgress();
+            AbortedProgress = new Localized($"FinishView.LanesEntered.{report.GameSystem}", entered, total);
         }
     }
 

@@ -30,3 +30,4 @@ We record significant architecture and technology decisions as ADRs
 | [0019](0019-portable-mode.md) | Portable mode and location of the data folder | Accepted |
 | [0020](0020-match-report-ui.md) | Match report UI: report page, immediate saving, result entry and dialogs | Accepted |
 | [0021](0021-avalonia-build-telemetry-opt-out.md) | Opt out of Avalonia's build-time telemetry | Accepted |
+| [0022](0022-live-score-window.md) | Live score window: one window per report, updates from the stored report, scaling to the window | Accepted |

@@ -35,6 +35,32 @@
       <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#5A6873" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#5A6873" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#5A6873" />
+
+      <!-- live score window (ADR-0022, docs/design/m5b-mockup.html); the window chooses its own look (Q100).
+           Text on the team, middle and set colors is large and bold (3:1 needed): host 6.5:1, guest 9.1:1,
+           won 5.9:1, draw 9.9:1, lost 4.4:1; text on the panel 16:1, muted 5.7:1 -->
+      <SolidColorBrush x:Key="NpLiveBackgroundBrush" Color="#E4E9EE" />
+      <SolidColorBrush x:Key="NpLivePanelBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveInkBrush" Color="#16212A" />
+      <SolidColorBrush x:Key="NpLiveMutedBrush" Color="#5A6873" />
+      <!-- team colors of the app: host petrol (accent), guest slate -->
+      <SolidColorBrush x:Key="NpLiveHostBrush" Color="#0B6873" />
+      <SolidColorBrush x:Key="NpLiveGuestBrush" Color="#3B4A57" />
+      <SolidColorBrush x:Key="NpLiveTeamInkBrush" Color="#FFFFFF" />
+      <!-- plate behind a club logo, so dark or transparent logos stay readable on the team colors (Q107) -->
+      <SolidColorBrush x:Key="NpLiveLogoPlateBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveMiddleBrush" Color="#16212A" />
+      <SolidColorBrush x:Key="NpLiveMiddleInkBrush" Color="#FFFFFF" />
+      <!-- a set not played yet; "–" on it 3.5:1 (darker than the mockup, which had 2.4:1) -->
+      <SolidColorBrush x:Key="NpLiveEmptyBrush" Color="#DCE3E9" />
+      <SolidColorBrush x:Key="NpLiveEmptyInkBrush" Color="#6B7883" />
+      <!-- sets: won blue, draw grey, lost orange – readable with red-green color blindness (Q96) -->
+      <SolidColorBrush x:Key="NpLiveWonBrush" Color="#2463B8" />
+      <SolidColorBrush x:Key="NpLiveWonInkBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveDrawBrush" Color="#C3CAD1" />
+      <SolidColorBrush x:Key="NpLiveDrawInkBrush" Color="#16212A" />
+      <SolidColorBrush x:Key="NpLiveLostBrush" Color="#C25A00" />
+      <SolidColorBrush x:Key="NpLiveLostInkBrush" Color="#FFFFFF" />
     </ResourceDictionary>
     <ResourceDictionary x:Key="Dark">
       <SolidColorBrush x:Key="NpPageBrush" Color="#131A1F" />
@@ -59,6 +85,27 @@
       <SolidColorBrush x:Key="TextControlPlaceholderForeground" Color="#98A7B2" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundPointerOver" Color="#98A7B2" />
       <SolidColorBrush x:Key="TextControlPlaceholderForegroundFocused" Color="#98A7B2" />
+
+      <!-- live score window: host 5.6:1, guest 8.3:1, won 4.4:1, draw 5.6:1, lost 3.6:1 (large bold text);
+           text on the panel 13:1, muted 6.4:1, "–" on a set not played 4.2:1 -->
+      <SolidColorBrush x:Key="NpLiveBackgroundBrush" Color="#0C1115" />
+      <SolidColorBrush x:Key="NpLivePanelBrush" Color="#1A242B" />
+      <SolidColorBrush x:Key="NpLiveInkBrush" Color="#E5ECF1" />
+      <SolidColorBrush x:Key="NpLiveMutedBrush" Color="#98A7B2" />
+      <SolidColorBrush x:Key="NpLiveHostBrush" Color="#13737E" />
+      <SolidColorBrush x:Key="NpLiveGuestBrush" Color="#3F505D" />
+      <SolidColorBrush x:Key="NpLiveTeamInkBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveLogoPlateBrush" Color="#E9EEF2" />
+      <SolidColorBrush x:Key="NpLiveMiddleBrush" Color="#E5ECF1" />
+      <SolidColorBrush x:Key="NpLiveMiddleInkBrush" Color="#0C1115" />
+      <SolidColorBrush x:Key="NpLiveEmptyBrush" Color="#222E36" />
+      <SolidColorBrush x:Key="NpLiveEmptyInkBrush" Color="#808F99" />
+      <SolidColorBrush x:Key="NpLiveWonBrush" Color="#3478D1" />
+      <SolidColorBrush x:Key="NpLiveWonInkBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveDrawBrush" Color="#5D6A74" />
+      <SolidColorBrush x:Key="NpLiveDrawInkBrush" Color="#FFFFFF" />
+      <SolidColorBrush x:Key="NpLiveLostBrush" Color="#D2690E" />
+      <SolidColorBrush x:Key="NpLiveLostInkBrush" Color="#FFFFFF" />
     </ResourceDictionary>
   </ResourceDictionary.ThemeDictionaries>
 

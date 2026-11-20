@@ -87,7 +87,17 @@
         </DockPanel>
     </Border>
 
-    <!-- numbered areas as tabs (ADR-0020) -->
+    <!-- numbered areas as tabs (ADR-0020); "Live score" at the right end of the tab strip, in every state of the
+         report (Q102) -->
+    <Panel>
+    <Button Classes="liveScore" ZIndex="1"
+            Command="{Binding ShowLiveScoreCommand}"
+            ToolTip.Tip="{i18n:Resx MatchReportView.LiveScore.Tooltip}">
+        <StackPanel Orientation="Horizontal" Spacing="8">
+            <themes:LineIcon Data="{StaticResource Icon.LiveScore}" />
+            <TextBlock Text="{i18n:Resx MatchReportView.LiveScore}" VerticalAlignment="Center" />
+        </StackPanel>
+    </Button>
     <TabControl Classes="reportAreas" SelectedIndex="{Binding SelectedAreaIndex}">
         <TabItem AutomationProperties.Name="{i18n:Resx MatchReportView.AreaGame}">
             <TabItem.Header>
@@ -181,5 +191,6 @@
             <ContentControl Content="{Binding Finish}" />
         </TabItem>
     </TabControl>
+    </Panel>
     </DockPanel>
 </UserControl>
