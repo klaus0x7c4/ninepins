@@ -2,23 +2,23 @@
   {
     "name": "Avalonia UI",
     "kind": "Library",
-    "version": "12.1.6",
+    "version": "12.2.1",
     "license": "MIT",
     "url": "https://avaloniaui.net",
     "licenseFile": "Avalonia-MIT.txt",
     "packages": [
-      "Avalonia/12.1.6",
-      "Avalonia.Desktop/12.1.6",
-      "Avalonia.FreeDesktop/12.1.6",
-      "Avalonia.FreeDesktop.AtSpi/12.1.6",
-      "Avalonia.HarfBuzz/12.1.6",
-      "Avalonia.Native/12.1.6",
-      "Avalonia.Remote.Protocol/12.1.6",
-      "Avalonia.Skia/12.1.6",
-      "Avalonia.Themes.Fluent/12.1.6",
-      "Avalonia.Wayland/12.1.6",
-      "Avalonia.Win32/12.1.6",
-      "Avalonia.X11/12.1.6"
+      "Avalonia/12.2.1",
+      "Avalonia.Desktop/12.2.1",
+      "Avalonia.FreeDesktop/12.2.1",
+      "Avalonia.FreeDesktop.AtSpi/12.2.1",
+      "Avalonia.HarfBuzz/12.2.1",
+      "Avalonia.Native/12.2.1",
+      "Avalonia.Remote.Protocol/12.2.1",
+      "Avalonia.Skia/12.2.1",
+      "Avalonia.Themes.Fluent/12.2.1",
+      "Avalonia.Wayland/12.2.1",
+      "Avalonia.Win32/12.2.1",
+      "Avalonia.X11/12.2.1"
     ]
   },
   {
@@ -33,11 +33,11 @@
   {
     "name": "MicroCom.Runtime",
     "kind": "Library",
-    "version": "0.11.6",
+    "version": "0.11.7",
     "license": "MIT",
     "url": "https://github.com/kekekeks/MicroCom",
     "licenseFile": "MicroCom-MIT.txt",
-    "packages": [ "MicroCom.Runtime/0.11.6" ]
+    "packages": [ "MicroCom.Runtime/0.11.7" ]
   },
   {
     "name": "NWayland",
@@ -221,11 +221,11 @@
   {
     "name": "Serilog",
     "kind": "Library",
-    "version": "4.4.0",
+    "version": "4.4.2",
     "license": "Apache-2.0",
     "url": "https://serilog.net",
     "licenseFile": "Apache-2.0.txt",
-    "packages": [ "Serilog/4.4.0" ]
+    "packages": [ "Serilog/4.4.2" ]
   },
   {
     "name": "Serilog.Extensions.Logging",
@@ -239,11 +239,11 @@
   {
     "name": "Serilog.Sinks.Debug",
     "kind": "Library",
-    "version": "3.0.0",
+    "version": "3.0.1",
     "license": "Apache-2.0",
     "url": "https://github.com/serilog/serilog-sinks-debug",
     "licenseFile": "Apache-2.0.txt",
-    "packages": [ "Serilog.Sinks.Debug/3.0.0" ]
+    "packages": [ "Serilog.Sinks.Debug/3.0.1" ]
   },
   {
     "name": "Serilog.Sinks.File",
