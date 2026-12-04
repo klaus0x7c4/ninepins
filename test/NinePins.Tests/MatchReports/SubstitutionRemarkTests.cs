@@ -10,6 +10,12 @@ public class SubstitutionRemarkTests
         Assert.Equal("Erika Beispiel für Max Mustermann ab Wurf 61.", SubstitutionRemark.Format("Erika Beispiel", "Max Mustermann", 61));
     }
 
+    [Fact]
+    public void FormatWarmUp_Names_InDerEinspielzeit()
+    {
+        Assert.Equal("Erika Beispiel für Max Mustermann in der Einspielzeit.", SubstitutionRemark.FormatWarmUp("Erika Beispiel", "Max Mustermann"));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

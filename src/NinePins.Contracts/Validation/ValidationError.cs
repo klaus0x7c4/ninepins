@@ -148,4 +148,6 @@ public enum ValidationError
     MatchReportDateRequired = 67,
     /// <summary>the match report is aborted (Q94); it has to be reopened to change it</summary>
     MatchReportAborted = 68,
+    /// <summary>league: the allowed substitutions per team are not between 0 and the players per team (Q108)</summary>
+    SubstitutionsOutOfRange = 69,
 }

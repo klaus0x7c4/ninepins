@@ -37,6 +37,7 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 - **Checklist template** for the match reports (ordered yes/no items, Q60); a new report copies the
   template of the league's association. The UI fills a new association with the default items
   (M4).
+- **Mark stand-ins** `[E]`/`[OE]` (default off, Q112): only then the player selection offers the markers.
 
 ### Images (club logo, player photo)
 - Stored **in the database** (backed up together with all other data, Q46).
@@ -85,6 +86,9 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 - **Category** as in the Excel tool (Q47): senior women, senior men, women, men, youth female,
   youth male, mixed. Not an age group, because age groups are gender-specific and mixed leagues exist.
 - Allowed players per team: 120 throws 4 or 6, 100 throws 4 or 6, 200 throws 6.
+- **Allowed substitutions per team** (Q108, `League.MaxSubstitutionsPerTeam`): defaulted from the players per team
+  (6 → 2, 4 → 1), changeable for exceptions (youth, *VMM Senioren*: 2 with 4 players); only used
+  for the warning `TooManySubstitutions`; copied into a new report (`MatchReport.MaxSubstitutionsPerTeam`).
 - The participating teams follow from the team registrations. The division (*Staffel*) is part of
   the name (no separate attribute for now).
 
@@ -209,7 +213,7 @@ former U18).
   → the checklist must be configurable, not hard-coded: a checklist template per association,
   defaulted with the Excel items; the report copies the item texts with their values (Q60).
   Attachments (*Anlagen*) are left out for now.
-- Remarks (free text, also holds the substitution info "B for A from throw N", Q58)
+- Remarks (free text, also holds the substitution info "B for A from throw N" and a second substitute replacing the first one, Q58)
 - Names: host team captain, referee (free text), guest team captain
 - Lifecycle: in progress → finished (or aborted, see below). A **finished report can be reopened**, e.g. to correct a typo
   or to print it again. Changes after finishing are not tracked (for now); the report only counts

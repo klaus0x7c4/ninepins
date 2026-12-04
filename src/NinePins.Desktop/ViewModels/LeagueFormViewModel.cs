@@ -13,7 +13,7 @@ namespace NinePins.Desktop.ViewModels;
 
 /// <summary>
 /// form of a league: name, season, association, category, default match type (Q86), game system with the
-/// players per team and whether all club players are eligible (Q82), and the registered teams (Q73; their playing rights are edited at the
+/// players per team, the allowed substitutions (Q108) and whether all club players are eligible (Q82), and the registered teams (Q73; their playing rights are edited at the
 /// team). The season is chosen for a new league only, it cannot be
 /// changed afterwards. The input is checked by the rules of <see cref="League"/> itself (ADR-0011).
 /// </summary>
@@ -90,6 +90,12 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     [ObservableProperty]
     public partial int PlayersPerTeam { get; set; } = DefaultPlayersPerTeam;
 
+    /// <summary>
+    /// allowed substitutions per team, only for the warning (Q108); reset to the default when the players change
+    /// </summary>
+    [ObservableProperty]
+    public partial int MaxSubstitutionsPerTeam { get; set; } = League.DefaultMaxSubstitutionsPerTeam(DefaultPlayersPerTeam);
+
     [ObservableProperty]
     public partial bool AllClubPlayersEligible { get; set; }
 
@@ -129,10 +135,18 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     [ObservableProperty]
     public partial ILocalizable? PlayersPerTeamError { get; private set; }
 
+    [ObservableProperty]
+    public partial ILocalizable? MaxSubstitutionsPerTeamError { get; private set; }
+
     /// <summary>
     /// the numbers of players the chosen game system allows, e.g. only 6 with 200 throws
     /// </summary>
     public IReadOnlyList<int> PlayersPerTeamChoices => GameSystemRules.For(GameSystem.RequiredValue).SupportedPlayersPerTeam;
+
+    /// <summary>
+    /// 0 to the players per team
+    /// </summary>
+    public IReadOnlyList<int> SubstitutionChoices => [.. Enumerable.Range(0, PlayersPerTeam + 1)];
 
     /// <summary>
     /// header of the form: the name, "New league" while none is entered
@@ -172,6 +186,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         MatchType = Choice<MatchKind>.For(league.MatchType);
         GameSystem = Choice<GameSystem>.For(league.GameSystem);
         PlayersPerTeam = league.PlayersPerTeam;
+        MaxSubstitutionsPerTeam = league.MaxSubstitutionsPerTeam;
         AllClubPlayersEligible = league.AllClubPlayersEligible;
         IsNew = false;
         ClearErrors();
@@ -206,6 +221,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         MatchType = Choice<MatchKind>.For(MatchKind.LeagueMatch);
         GameSystem = Choice<GameSystem>.For(Contracts.GameSystem.Throws120);
         PlayersPerTeam = DefaultPlayersPerTeam;
+        MaxSubstitutionsPerTeam = League.DefaultMaxSubstitutionsPerTeam(DefaultPlayersPerTeam);
         AllClubPlayersEligible = false;
         IsNew = true;
         ClearErrors();
@@ -231,8 +247,13 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         SeasonError = Season is null ? ValidationError.LeagueSeasonRequired.ToLocalizable() : null;
         AssociationError = Association is null ? ValidationError.LeagueAssociationRequired.ToLocalizable() : null;
         PlayersPerTeamError = ValidationTexts.Check(() => probe.SetGameSystem(GameSystem.RequiredValue, PlayersPerTeam));
+        // checked against the players per team of the probe, so only if they were valid
+        MaxSubstitutionsPerTeamError = PlayersPerTeamError is null
+            ? ValidationTexts.Check(() => probe.MaxSubstitutionsPerTeam = MaxSubstitutionsPerTeam)
+            : null;
 
-        return new[] { NameError, SeasonError, AssociationError, PlayersPerTeamError }.OfType<ILocalizable>().ToList();
+        return new[] { NameError, SeasonError, AssociationError, PlayersPerTeamError, MaxSubstitutionsPerTeamError }
+            .OfType<ILocalizable>().ToList();
     }
 
     /// <summary>
@@ -246,6 +267,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         {
             AllClubPlayersEligible = AllClubPlayersEligible,
             MatchType = MatchType.RequiredValue,
+            MaxSubstitutionsPerTeam = MaxSubstitutionsPerTeam,
         };
     }
 
@@ -262,6 +284,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         league.Category = Category.RequiredValue;
         league.MatchType = MatchType.RequiredValue;
         league.SetGameSystem(GameSystem.RequiredValue, PlayersPerTeam);
+        league.MaxSubstitutionsPerTeam = MaxSubstitutionsPerTeam;
         league.AllClubPlayersEligible = AllClubPlayersEligible;
     }
 
@@ -311,7 +334,16 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
 
     partial void OnAssociationChanged(EntityChoice? value) => AssociationError = null;
 
-    partial void OnPlayersPerTeamChanged(int value) => PlayersPerTeamError = null;
+    partial void OnPlayersPerTeamChanged(int value)
+    {
+        PlayersPerTeamError = null;
+        // choices first, then the selection: a ComboBox may clear its selection when its items are replaced
+        OnPropertyChanged(nameof(SubstitutionChoices));
+        MaxSubstitutionsPerTeam = League.DefaultMaxSubstitutionsPerTeam(value);
+        OnPropertyChanged(nameof(MaxSubstitutionsPerTeam));
+    }
+
+    partial void OnMaxSubstitutionsPerTeamChanged(int value) => MaxSubstitutionsPerTeamError = null;
 
     partial void OnGameSystemChanging(Choice<GameSystem> value)
     {
@@ -383,6 +415,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         SeasonError = null;
         AssociationError = null;
         PlayersPerTeamError = null;
+        MaxSubstitutionsPerTeamError = null;
     }
 
     /// <summary>
@@ -396,6 +429,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         MatchType.Value,
         GameSystem.Value,
         PlayersPerTeam,
+        MaxSubstitutionsPerTeam,
         AllClubPlayersEligible,
         string.Join(",", RegisteredTeams.Select(row => row.Team.Id).Order()));
 
@@ -407,6 +441,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         MatchKind? MatchType,
         GameSystem? GameSystem,
         int PlayersPerTeam,
+        int MaxSubstitutionsPerTeam,
         bool AllClubPlayersEligible,
         string TeamIds);
 }

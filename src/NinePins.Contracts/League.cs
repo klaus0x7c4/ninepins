@@ -15,6 +15,7 @@ public class League : Entity
 
     private string _name = string.Empty;
     private LeagueCategory _category;
+    private int _maxSubstitutionsPerTeam;
     private MatchKind _matchType = MatchKind.LeagueMatch;
     // always set by the public constructor; the protected one is only used by NHibernate, which sets it
     private Association _association = null!;
@@ -75,6 +76,25 @@ public class League : Entity
     public virtual int PlayersPerTeam { get; protected set; }
 
     /// <summary>
+    /// allowed substitutions per team, only used for the warning <see cref="WarningCode.TooManySubstitutions"/>
+    /// (Q108); defaulted from the players per team (<see cref="DefaultMaxSubstitutionsPerTeam"/>), changeable
+    /// for exceptions, e.g. youth with 4 players: 2
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.SubstitutionsOutOfRange"/></exception>
+    public virtual int MaxSubstitutionsPerTeam
+    {
+        get => _maxSubstitutionsPerTeam;
+        set
+        {
+            if (value < 0 || value > PlayersPerTeam)
+            {
+                throw new DomainValidationException(ValidationError.SubstitutionsOutOfRange, value, PlayersPerTeam);
+            }
+            _maxSubstitutionsPerTeam = value;
+        }
+    }
+
+    /// <summary>
     /// every player of a club may play for its teams without a playing right of the registration, e.g. in a
     /// cup or a friendly match (Q82); players of other clubs still need a playing right
     /// </summary>
@@ -92,7 +112,8 @@ public class League : Entity
 
     /// <summary>
     /// sets the game system together with the number of players per team, as only certain
-    /// combinations are allowed (e.g. 200 throws: always 6 players)
+    /// combinations are allowed (e.g. 200 throws: always 6 players); another number of players resets
+    /// <see cref="MaxSubstitutionsPerTeam"/> to its default
     /// </summary>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.PlayersPerTeamNotSupported"/></exception>
     public virtual void SetGameSystem(GameSystem gameSystem, int playersPerTeam)
@@ -104,6 +125,15 @@ public class League : Entity
         }
 
         GameSystem = gameSystem;
-        PlayersPerTeam = playersPerTeam;
+        if (PlayersPerTeam != playersPerTeam)
+        {
+            PlayersPerTeam = playersPerTeam;
+            MaxSubstitutionsPerTeam = DefaultMaxSubstitutionsPerTeam(playersPerTeam);
+        }
     }
+
+    /// <summary>
+    /// 4 players → 1 substitution, 6 players → 2, in all game systems (DKBC SpO B 3.9, TKV Dfbst. 2.4.5.2)
+    /// </summary>
+    public static int DefaultMaxSubstitutionsPerTeam(int playersPerTeam) => playersPerTeam > 4 ? 2 : 1;
 }

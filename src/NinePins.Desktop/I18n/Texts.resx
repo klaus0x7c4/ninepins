@@ -109,7 +109,7 @@
     <value>The name must not be longer than {0} characters.</value>
   </data>
   <data name="ValidationError.PassNumberTooLong" xml:space="preserve">
-    <value>The pass number must not be longer than {0} characters.</value>
+    <value>The player ID must not be longer than {0} characters.</value>
   </data>
   <data name="ValidationError.PinMaterialTooLong" xml:space="preserve">
     <value>The pin material must not be longer than {0} characters.</value>
@@ -135,6 +135,9 @@
   <data name="ValidationError.PlayersPerTeamNotSupported" xml:space="preserve">
     <value>This game system is not played with {0} players per team (possible: {1}).</value>
   </data>
+  <data name="ValidationError.SubstitutionsOutOfRange" xml:space="preserve">
+    <value>The allowed substitutions must be between 0 and the players per team ({1}).</value>
+  </data>
   <data name="ValidationError.SeasonEndNotAfterStart" xml:space="preserve">
     <value>The end of the season must be after its start.</value>
   </data>
@@ -142,7 +145,7 @@
     <value>The year must be between {0} and {1}.</value>
   </data>
   <data name="ValidationError.PassNumberInUse" xml:space="preserve">
-    <value>Another player already has this pass number.</value>
+    <value>Another player already has this player ID.</value>
   </data>
   <data name="ValidationError.VenueAlreadyExists" xml:space="preserve">
     <value>A venue has already been entered. Only one venue is possible per installation; please edit the existing one.</value>
@@ -269,6 +272,9 @@
   </data>
   <data name="LineUpRole.Substitute" xml:space="preserve">
     <value>Substitute</value>
+  </data>
+  <data name="StandInMarker.Unmarked" xml:space="preserve">
+    <value>Stand-in without marker</value>
   </data>
   <data name="StandInMarker.FromOtherTeam" xml:space="preserve">
     <value>[E] from a lower or other team</value>
@@ -648,6 +654,12 @@
   <data name="AssociationForm.ChecklistHint" xml:space="preserve">
     <value>Yes/no questions on every new match report of this association, in this order.</value>
   </data>
+  <data name="AssociationForm.MarkStandIns" xml:space="preserve">
+    <value>Mark stand-ins ([E] / [OE])</value>
+  </data>
+  <data name="AssociationForm.MarkStandInsHint" xml:space="preserve">
+    <value>Players from another team of the club are marked on the match report, e.g. "Max Muster [E]" (from a lower team or the seniors) or "Max Muster [OE]" (from the next higher team). Only switch on if the association requires the marker.</value>
+  </data>
   <data name="AssociationForm.ChecklistItem" xml:space="preserve">
     <value>Checklist item</value>
   </data>
@@ -852,6 +864,12 @@
   <data name="LeagueForm.PlayersPerTeam" xml:space="preserve">
     <value>Players per team</value>
   </data>
+  <data name="LeagueForm.MaxSubstitutionsPerTeam" xml:space="preserve">
+    <value>Substitutions per team</value>
+  </data>
+  <data name="LeagueForm.MaxSubstitutionsPerTeamHint" xml:space="preserve">
+    <value>Only for the warning on too many substitutions. Usually 2 with 6 players and 1 with 4 players; exceptions e.g. in youth leagues.</value>
+  </data>
   <data name="LeagueForm.PlayersPerTeamCount.One" xml:space="preserve">
     <value>{0} player</value>
   </data>
@@ -913,7 +931,7 @@
     <value>No age group matches for the season {0}.</value>
   </data>
   <data name="PlayerForm.PassNumber" xml:space="preserve">
-    <value>Pass number</value>
+    <value>Player ID</value>
   </data>
   <data name="PlayerForm.PassNumberHint" xml:space="preserve">
     <value>Optional, but unique.</value>
@@ -1279,10 +1297,10 @@
     <value>Guest</value>
   </data>
   <data name="MatchReportView.PassNumber" xml:space="preserve">
-    <value>Pass {0}</value>
+    <value>Player ID {0}</value>
   </data>
   <data name="MatchReportView.NoPassNumber" xml:space="preserve">
-    <value>no pass number</value>
+    <value>no player ID</value>
   </data>
   <data name="MatchReportView.BirthMonth" xml:space="preserve">
     <value>{0:MM/yyyy}</value>
@@ -1339,7 +1357,7 @@
     <value>Substitute for {0}</value>
   </data>
   <data name="PlayerSelectionView.SearchPlaceholder" xml:space="preserve">
-    <value>Name or pass number</value>
+    <value>Name or player ID</value>
   </data>
   <data name="PlayerSelectionView.FromThrow" xml:space="preserve">
     <value>From throw</value>
@@ -1349,6 +1367,12 @@
   </data>
   <data name="PlayerSelectionView.AppendRemark" xml:space="preserve">
     <value>Write “… für {0} ab Wurf …” into the remarks</value>
+  </data>
+  <data name="PlayerSelectionView.AppendWarmUpRemark" xml:space="preserve">
+    <value>Write “… für {0} in der Einspielzeit” into the remarks</value>
+  </data>
+  <data name="PlayerSelectionView.InWarmUp" xml:space="preserve">
+    <value>During the warm-up</value>
   </data>
   <data name="PlayerSelectionView.PlayersWithPlayingRight" xml:space="preserve">
     <value>With playing right in {0}</value>
@@ -1364,6 +1388,9 @@
   </data>
   <data name="PlayerSelectionView.AsStandIn" xml:space="preserve">
     <value>as [E]</value>
+  </data>
+  <data name="PlayerSelectionView.Choose" xml:space="preserve">
+    <value>choose</value>
   </data>
   <data name="PlayerSelectionView.AsHigherStandIn" xml:space="preserve">
     <value>as [OE]</value>

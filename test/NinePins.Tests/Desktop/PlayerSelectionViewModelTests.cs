@@ -105,6 +105,16 @@ public class PlayerSelectionViewModelTests
     }
 
     [Fact]
+    public async Task ChooseAsUnmarkedStandInCommand_Player_ClosesAsUnmarkedStandIn()
+    {
+        var selection = Create();
+
+        selection.ChooseAsUnmarkedStandInCommand.Execute(Karl);
+
+        Assert.Equal(StandInMarker.Unmarked, (await selection.Result)?.StandIn);
+    }
+
+    [Fact]
     public async Task ChooseAsHigherStandInCommand_Player_ClosesWithMarkerOE()
     {
         var selection = Create();
@@ -124,6 +134,20 @@ public class PlayerSelectionViewModelTests
 
         Assert.True(selection.IsSubstitute);
         Assert.Equal(new PlayerSelection(Karl.Id, null, 61, true), await selection.Result);
+    }
+
+    [Fact]
+    public async Task ChooseCommand_SubstituteInWarmUp_ResultWithRemarkWithoutThrow()
+    {
+        var selection = Create(replacedPlayerName: "Max Mustermann");
+        selection.FromThrow = 1;
+        selection.InWarmUp = true;
+
+        selection.ChooseCommand.Execute(Karl);
+
+        Assert.Null(selection.FromThrow);
+        Assert.Equal("PlayerSelectionView.AppendWarmUpRemark", selection.AppendRemarkLabel?.Get(new NoopLocalizer()));
+        Assert.Equal(new PlayerSelection(Karl.Id, null, null, true, InWarmUp: true), await selection.Result);
     }
 
     [Fact]

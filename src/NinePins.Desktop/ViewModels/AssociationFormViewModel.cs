@@ -42,6 +42,12 @@ public sealed partial class AssociationFormViewModel : ViewModelBase, IMasterDat
     [NotifyPropertyChangedFor(nameof(SubHeading))]
     public partial string? Abbreviation { get; set; }
 
+    /// <summary>
+    /// stand-ins are marked [E] / [OE] (Q112)
+    /// </summary>
+    [ObservableProperty]
+    public partial bool MarkStandIns { get; set; }
+
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Heading), nameof(SubHeading))]
     public partial bool IsNew { get; private set; }
@@ -79,6 +85,7 @@ public sealed partial class AssociationFormViewModel : ViewModelBase, IMasterDat
     {
         Name = association?.Name;
         Abbreviation = association?.Abbreviation;
+        MarkStandIns = association?.MarkStandIns ?? false;
         Checklist.Clear();
         _addedItems.Clear();
         var items = association is null
@@ -126,7 +133,7 @@ public sealed partial class AssociationFormViewModel : ViewModelBase, IMasterDat
     }
 
     /// <summary>
-    /// copies the input into <paramref name="association"/>: name, abbreviation and the checklist with
+    /// copies the input into <paramref name="association"/>: name, abbreviation, stand-in marker and the checklist with
     /// added, changed, removed and moved items; <see cref="Validate"/> must have succeeded
     /// </summary>
     public void ApplyTo(Association association)
@@ -135,6 +142,7 @@ public sealed partial class AssociationFormViewModel : ViewModelBase, IMasterDat
 
         association.Name = Name!;
         association.Abbreviation = Abbreviation;
+        association.MarkStandIns = MarkStandIns;
 
         var rowIds = Checklist.Select(row => row.Id).OfType<Guid>().ToHashSet();
         foreach (var removed in association.ChecklistItems.Where(item => !rowIds.Contains(item.Id)).ToList())
@@ -218,10 +226,11 @@ public sealed partial class AssociationFormViewModel : ViewModelBase, IMasterDat
     private FormValues CurrentValues() => new(
         Normalize(Name),
         Normalize(Abbreviation),
+        MarkStandIns,
         string.Join("\n", Checklist.Select(row => $"{row.Id}|{Normalize(row.Text)}")));
 
     private static string? Normalize(string? text) => string.IsNullOrWhiteSpace(text) ? null : text.Trim();
 
     /// <param name="Checklist">id and text of every item in order</param>
-    private sealed record FormValues(string? Name, string? Abbreviation, string Checklist);
+    private sealed record FormValues(string? Name, string? Abbreviation, bool MarkStandIns, string Checklist);
 }

@@ -47,6 +47,12 @@ public class Association : Entity
     }
 
     /// <summary>
+    /// stand-ins from other teams of the club are marked [E] / [OE] on the reports (Q31, Q112); off by default,
+    /// the TKV no longer requires the marker
+    /// </summary>
+    public virtual bool MarkStandIns { get; set; }
+
+    /// <summary>
     /// checklist template for the match reports, ordered by <see cref="ChecklistTemplateItem.Number"/>
     /// (Q60); a new association is filled with the default items by the UI (texts in the language
     /// of the reports)

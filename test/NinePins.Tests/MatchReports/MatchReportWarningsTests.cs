@@ -198,6 +198,18 @@ public class MatchReportWarningsTests
     }
 
     [Fact]
+    public void Find_SubstitutionsWithinLeagueSetting_NoWarning()
+    {
+        _data.League.MaxSubstitutionsPerTeam = 2;
+        var report = _data.CreateReportWithLineUp();
+        report.HostTeam.GetPosition(1).SetSubstitute(_data.HostPlayers[4], _data.AgeGroups);
+        report.HostTeam.GetPosition(2).SetSubstitute(new Player("Ersatz", "Heim", new DateOnly(1990, 1, 1), Gender.Male, _data.HostClub),
+            _data.AgeGroups, StandInMarker.FromOtherTeam);
+
+        Assert.Empty(MatchReportWarnings.Find(report, Today));
+    }
+
+    [Fact]
     public void Find_OneSubstitution_NoWarning()
     {
         var report = _data.CreateReportWithLineUp();
@@ -248,6 +260,17 @@ public class MatchReportWarningsTests
         var report = _data.CreateReport();
         var otherTeamPlayer = new Player("Ersatz", "Gast", new DateOnly(1990, 1, 1), Gender.Male, _data.GuestClub);
         report.GuestTeam.GetPosition(2).SetPlayer(otherTeamPlayer, _data.AgeGroups, StandInMarker.FromHigherTeam);
+
+        Assert.Empty(MatchReportWarnings.Find(report, Today));
+    }
+
+    [Fact]
+    public void Find_UnmarkedStandInWithoutPlayingRight_NoWarning()
+    {
+        // the association does not mark stand-ins (Q112)
+        var report = _data.CreateReport();
+        var otherTeamPlayer = new Player("Ersatz", "Gast", new DateOnly(1990, 1, 1), Gender.Male, _data.GuestClub);
+        report.GuestTeam.GetPosition(2).SetPlayer(otherTeamPlayer, _data.AgeGroups, StandInMarker.Unmarked);
 
         Assert.Empty(MatchReportWarnings.Find(report, Today));
     }

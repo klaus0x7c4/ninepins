@@ -64,6 +64,24 @@ public class LeaguesViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Load_LeagueWithOwnMaxSubstitutions_FormShowsStoredValueUnchanged()
+    {
+        // the players per team reset the substitutions to their default while loading, the stored value must win
+        var season = TestData.Season(2026);
+        var association = TestData.Association();
+        var league = new League("Jugendliga", season, association, LeagueCategory.YouthMale, GameSystem.Throws120, 4)
+        {
+            MaxSubstitutionsPerTeam = 2,
+        };
+        Save(season, association, league);
+
+        var form = Form(Open());
+
+        Assert.Equal(2, form.MaxSubstitutionsPerTeam);
+        Assert.False(form.HasChanges);
+    }
+
+    [Fact]
     public async Task NewCommand_SeasonsExist_CurrentSeasonPreselectedAndUnchanged()
     {
         Save(TestData.Season(2025), TestData.Season(2026), TestData.Season(2027), TestData.Association());
@@ -139,6 +157,24 @@ public class LeaguesViewModelTests : DatabaseTestBase
         Assert.Equal((other.Id, GameSystem.Throws100, 4), (league.Association.Id, league.GameSystem, league.PlayersPerTeam));
     }
 
+    [Fact]
+    public async Task CanLeaveAsync_MaxSubstitutionsChanged_Saved()
+    {
+        var season = TestData.Season(2026);
+        var association = TestData.Association();
+        Save(season, association, League("Kreisliga", season, association));
+        var category = Open();
+        var form = Form(category);
+
+        form.PlayersPerTeam = 4;
+        Assert.Equal(1, form.MaxSubstitutionsPerTeam);
+        Assert.Equal([0, 1, 2, 3, 4], form.SubstitutionChoices);
+        form.MaxSubstitutionsPerTeam = 2;
+
+        Assert.True(await category.CanLeaveAsync());
+        Assert.Equal(2, Load("Kreisliga").MaxSubstitutionsPerTeam);
+    }
+
     [Theory]
     [InlineData(GameSystem.Throws100, 4, 4)]
     [InlineData(GameSystem.Throws200, 4, 6)]
@@ -150,6 +186,30 @@ public class LeaguesViewModelTests : DatabaseTestBase
 
         Assert.Equal(expected, form.PlayersPerTeam);
         Assert.Contains(expected, form.PlayersPerTeamChoices);
+    }
+
+    [Fact]
+    public void Validate_MaxSubstitutionsAbovePlayers_ErrorAtTheField()
+    {
+        var form = new LeagueFormViewModel(_dialogs) { PlayersPerTeam = 4, MaxSubstitutionsPerTeam = 5 };
+
+        var errors = form.Validate();
+
+        Assert.NotNull(form.MaxSubstitutionsPerTeamError);
+        Assert.Contains(form.MaxSubstitutionsPerTeamError, errors);
+    }
+
+    [Fact]
+    public void PlayersPerTeam_Changed_ChoicesBeforeSelectionNotified()
+    {
+        var form = new LeagueFormViewModel(_dialogs) { PlayersPerTeam = 6 };
+        var changed = new List<string?>();
+        form.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+
+        form.PlayersPerTeam = 4;
+
+        Assert.Equal(nameof(form.MaxSubstitutionsPerTeam), changed.Last(name => name is nameof(form.SubstitutionChoices) or nameof(form.MaxSubstitutionsPerTeam)));
+        Assert.Equal(1, form.MaxSubstitutionsPerTeam);
     }
 
     [Fact]

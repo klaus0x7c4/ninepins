@@ -8,10 +8,11 @@ namespace NinePins.Desktop.ViewModels;
 
 /// <summary>
 /// dialog to choose the player or the substitute of a position (ADR-0020): the players with a playing right in
-/// the league (or of the club if all club players are eligible), stand-ins from other teams of the club as
-/// [E] / [OE] (Q31) and, after a search of at least two letters, all other players, which only gives a warning
+/// the league (or of the club if all club players are eligible), stand-ins from other teams of the club (as
+/// [E] / [OE] if the association marks them, Q31, Q112) and, after a search of at least two letters, all other players, which only gives a warning
 /// (Q59). Players already in the line-up are shown but cannot be chosen. For a substitute the first throw can be
-/// entered, which suggests the remark "B für A ab Wurf N." (Q88). The result is null if the user cancels.
+/// entered, which suggests the remark "B für A ab Wurf N." (Q88), or the substitution marked as during the warm-up, which
+/// suggests "B für A in der Einspielzeit." (Q109). The result is null if the user cancels.
 /// </summary>
 public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSelection?>
 {
@@ -33,13 +34,15 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
     /// player of the position</param>
     /// <param name="throwsPerPlayer">throws of a player in the game system, the highest first throw of a
     /// substitute</param>
+    /// <param name="markStandIns">a stand-in is chosen as [E] or [OE]; false: chosen without a marker (Q112)</param>
     public PlayerSelectionViewModel(
         ILocalizable heading,
         string subheading,
         ILocalizable eligibleLabel,
         IReadOnlyList<PlayerCandidate> candidates,
         string? replacedPlayerName,
-        int throwsPerPlayer)
+        int throwsPerPlayer,
+        bool markStandIns = false)
     {
         ArgumentNullException.ThrowIfNull(heading);
         ArgumentNullException.ThrowIfNull(subheading);
@@ -53,6 +56,7 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
         _candidates = candidates;
         ReplacedPlayerName = replacedPlayerName;
         MaxFromThrow = throwsPerPlayer;
+        MarkStandIns = markStandIns;
         Filter();
     }
 
@@ -70,6 +74,11 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
     public bool IsSubstitute => ReplacedPlayerName is not null;
 
     /// <summary>
+    /// the association marks stand-ins: buttons [E] / [OE] instead of one button to choose (Q112)
+    /// </summary>
+    public bool MarkStandIns { get; }
+
+    /// <summary>
     /// lowest first throw of a substitute, as decimal for the NumericUpDown control
     /// </summary>
     public static decimal MinimumFromThrow => MinFromThrow;
@@ -82,11 +91,12 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
     public int MaxFromThrow { get; }
 
     /// <summary>
-    /// label of the check box: "… für A ab Wurf … in die Bemerkungen schreiben"
+    /// label of the check box: "… für A ab Wurf … in die Bemerkungen schreiben", or "… in der Einspielzeit" during the
+    /// warm-up
     /// </summary>
     public ILocalizable? AppendRemarkLabel => ReplacedPlayerName is null
         ? null
-        : new Localized("PlayerSelectionView.AppendRemark", ReplacedPlayerName);
+        : new Localized(InWarmUp ? "PlayerSelectionView.AppendWarmUpRemark" : "PlayerSelectionView.AppendRemark", ReplacedPlayerName);
 
     /// <summary>
     /// name or pass number
@@ -124,11 +134,18 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
     [ObservableProperty]
     public partial decimal? FromThrow { get; set; }
 
+    /// <summary>
+    /// substitute only: substituted during the warm-up (Q109); clears the first throw, which is not used then
+    /// </summary>
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(AppendRemarkLabel))]
+    public partial bool InWarmUp { get; set; }
+
     [ObservableProperty]
     public partial ILocalizable? FromThrowError { get; private set; }
 
     /// <summary>
-    /// substitute only: append "B für A ab Wurf N." to the remarks if the first throw is entered (Q88)
+    /// substitute only: append the remark if the first throw is entered (Q88) or during the warm-up (Q109)
     /// </summary>
     [ObservableProperty]
     public partial bool AppendRemark { get; set; } = true;
@@ -137,10 +154,26 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
 
     partial void OnFromThrowChanged(decimal? value) => FromThrowError = null;
 
+    partial void OnInWarmUpChanged(bool value)
+    {
+        FromThrowError = null;
+        if (value)
+        {
+            FromThrow = null;
+        }
+    }
+
     partial void OnEligiblePlayersChanged(IReadOnlyList<PlayerCandidate> value) => OnPropertyChanged(nameof(HasNoEligiblePlayers));
 
     [RelayCommand]
     private void Choose(PlayerCandidate candidate) => Select(candidate, null);
+
+    /// <summary>
+    /// chooses a stand-in without a marker, if the association does not mark stand-ins (Q112); still a stand-in,
+    /// so a missing playing right in this league is no warning
+    /// </summary>
+    [RelayCommand]
+    private void ChooseAsUnmarkedStandIn(PlayerCandidate candidate) => Select(candidate, StandInMarker.Unmarked);
 
     /// <summary>
     /// chooses a stand-in from a lower or another team, [E]
@@ -166,7 +199,8 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
         }
 
         int? fromThrow = null;
-        if (IsSubstitute && FromThrow is { } value)
+        var inWarmUp = IsSubstitute && InWarmUp;
+        if (IsSubstitute && !inWarmUp && FromThrow is { } value)
         {
             if (value != decimal.Truncate(value) || value < MinFromThrow || value > MaxFromThrow)
             {
@@ -176,7 +210,7 @@ public sealed partial class PlayerSelectionViewModel : DialogViewModel<PlayerSel
             fromThrow = (int)value;
         }
 
-        Close(new PlayerSelection(candidate.Id, standIn, fromThrow, fromThrow is not null && AppendRemark));
+        Close(new PlayerSelection(candidate.Id, standIn, fromThrow, (fromThrow is not null || inWarmUp) && AppendRemark, inWarmUp));
     }
 
     private void Filter()

@@ -34,6 +34,31 @@ public class MatchReportTests
         Assert.Equal(4, report.LaneCount);
     }
 
+    [Theory]
+    [InlineData(4, 3)]
+    [InlineData(6, 2)]
+    public void MaxSubstitutionsPerTeam_PlayersPerTeam_LeagueSettingOnlyForTheLeaguePlayers(int playersPerTeam, int expected)
+    {
+        // the league is played with 4 players and allows 3 substitutions; a report with 6 players gets the default
+        _data.League.MaxSubstitutionsPerTeam = 3;
+        var report = new MatchReport(_data.League, GameSystem.Throws120, playersPerTeam, _data.HostTeam, _data.GuestTeam,
+            MatchReportTestData.MatchDate);
+
+        Assert.Equal(expected, report.MaxSubstitutionsPerTeam);
+    }
+
+    [Fact]
+    public void MaxSubstitutionsPerTeam_LeagueChangedAfterwards_ReportKeepsCopy()
+    {
+        var report = new MatchReport(_data.League, GameSystem.Throws120, _data.League.PlayersPerTeam, _data.HostTeam,
+            _data.GuestTeam, MatchReportTestData.MatchDate);
+        var copied = report.MaxSubstitutionsPerTeam;
+
+        _data.League.MaxSubstitutionsPerTeam = copied + 1;
+
+        Assert.Equal(copied, report.MaxSubstitutionsPerTeam);
+    }
+
     [Fact]
     public void Constructor_Teams_HostAndGuestWithEmptyPositions()
     {

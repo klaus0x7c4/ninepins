@@ -37,7 +37,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Vereinslogo | club logo | |
 | Spielerfoto / Passfoto | player photo | Passport-style photo of a player |
 | Spieler/in | player | |
-| Passnummer | pass number | Player license number; code: `Player.PassNumber` (optional, unique) |
+| Passnummer | pass number | Former name of the *Spieler-ID* (see there); code: `Player.PassNumber` (optional, unique) |
 | Saison | season | e.g. "2026/2027" |
 | Liga / Klasse | league | Also cups and friendly matches ("TKV-Pokal", "Freundschaftsspiel"), so every match report has a league (Q82) |
 | Altersgruppe / Altersklasse | age group | e.g. U14, U19, Seniors |
@@ -49,7 +49,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Endstand | final score | |
 | Auswechslung | substitution | Replacing a player during the match |
 | Auswechselspieler (Awsp.) | substitute | Player coming in during the match; may be from the same team |
-| Ersatzspieler | stand-in player *(tbd)* | Player from another team of the club helping out in this match; marked `[E]` (from a lower/other team) or `[OE]` (from a higher team). Not the same as a substitute! |
+| Ersatzspieler | stand-in player *(tbd)* | Player from another team of the club helping out in this match; marked `[E]` (from a lower/senior team) or `[OE]` (from the next higher team) per TKV Dfbst. 2.9.1 – only if the association marks stand-ins (`Association.MarkStandIns`, default off, Q112). Not the same as a substitute! |
 | Startplatz | position | Place in the line-up of a team (1 to 4 or 6); duels are played between the same positions; code: `MatchPosition` |
 | Mannschaftsführer | team captain | Signs the match report; code: `MatchTeam.CaptainName` |
 | Spieltag | match day | Round number within the schedule |
@@ -60,7 +60,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Gastspielgenehmigung | guest playing permit | Player of another club registered in a team; code: `PlayingRight.IsGuestPlayer` |
 | Geschlecht | gender | Female / male; code: `Gender` |
 | Kategorie (Liga) | league category | Women, men, seniors, youth, mixed; code: `LeagueCategory` |
-| Spieler-ID / Pass-Nr. | player ID | Same as pass number (renamed in the Excel tool) |
+| Spieler-ID / Pass-Nr. | player ID | Same as pass number: since 01.01.2026 there are no passes, the six-digit *Spieler-ID* is the former pass number (Q51). UI term *Spieler-ID* / *player ID*, code `Player.PassNumber` |
 | Staffel | division *(tbd)* | Parallel group within a league class, e.g. "Staffel II" |
 | Staffelleiter / Spielleiter | league manager *(tbd)* | Prepares schedule and player lists |
 | Spielart | match type | League match, cup match, international match, club match; code: enum `MatchKind` (property `MatchReport.MatchType`) |

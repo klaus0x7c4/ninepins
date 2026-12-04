@@ -17,7 +17,7 @@
                        IsVisible="{Binding SubHeading, Converter={x:Static ObjectConverters.IsNotNull}}" />
         </StackPanel>
 
-        <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto">
+        <Grid Classes="form" ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
             <StackPanel Grid.ColumnSpan="2" Classes="field">
                 <StackPanel Orientation="Horizontal">
                     <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Name}" />
@@ -134,6 +134,18 @@
                           AutomationProperties.Name="{i18n:Resx LeagueForm.PlayersPerTeam}" />
                 <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding PlayersPerTeamError}}"
                            IsVisible="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" Grid.Column="1" Classes="field">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.MaxSubstitutionsPerTeam}" />
+                <ComboBox ItemsSource="{Binding SubstitutionChoices}"
+                          SelectedItem="{Binding MaxSubstitutionsPerTeam}"
+                          HorizontalAlignment="Stretch"
+                          Classes.invalid="{Binding MaxSubstitutionsPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                          AutomationProperties.Name="{i18n:Resx LeagueForm.MaxSubstitutionsPerTeam}" />
+                <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding MaxSubstitutionsPerTeamError}}"
+                           IsVisible="{Binding MaxSubstitutionsPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                <TextBlock Classes="fieldHint" Text="{i18n:Resx LeagueForm.MaxSubstitutionsPerTeamHint}" />
             </StackPanel>
         </Grid>
 

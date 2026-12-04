@@ -18,7 +18,7 @@ internal sealed class Throws120GameSystem : GameSystemRules
 
     public override WarningLimits DefaultWarningLimits { get; } = new(
         MinTotalPinsPerLane: 70, MaxTotalPinsPerLane: 180, MaxFullPinsPerLane: 120, MaxClearingPinsPerLane: 75,
-        MaxMissesPerLane: 10, WarningLimits.DefaultMaxDurationFactor, WarningLimits.DefaultMaxSubstitutionsPerTeam);
+        MaxMissesPerLane: 10, WarningLimits.DefaultMaxDurationFactor);
 
     private protected override MatchScore ScoreMatch(TeamLanes host, TeamLanes guest)
     {

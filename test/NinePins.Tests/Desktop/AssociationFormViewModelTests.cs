@@ -26,4 +26,19 @@ public class AssociationFormViewModelTests
         Assert.Equal(association.ChecklistItems.Single(item => item.Text == "Protest").Id, row.Id);
         Assert.False(form.HasChanges);
     }
+
+    [Fact]
+    public void ApplyTo_MarkStandInsSwitchedOn_AssociationMarksStandIns()
+    {
+        var association = new Association("Testkegelverband");
+        var form = new AssociationFormViewModel();
+        form.Load(association);
+        Assert.False(form.MarkStandIns);
+
+        form.MarkStandIns = true;
+        Assert.True(form.HasChanges);
+        form.ApplyTo(association);
+
+        Assert.True(association.MarkStandIns);
+    }
 }

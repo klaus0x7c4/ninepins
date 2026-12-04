@@ -43,6 +43,14 @@
             </StackPanel>
         </Grid>
 
+        <!-- stand-in marker [E] / [OE] on the reports (Q112) -->
+        <StackPanel Classes="field">
+            <CheckBox IsChecked="{Binding MarkStandIns}">
+                <TextBlock Text="{i18n:Resx AssociationForm.MarkStandIns}" TextWrapping="Wrap" />
+            </CheckBox>
+            <TextBlock Classes="fieldHint" Text="{i18n:Resx AssociationForm.MarkStandInsHint}" TextWrapping="Wrap" />
+        </StackPanel>
+
         <!-- checklist: yes/no questions of the match report, in this order -->
         <Border Classes="section">
             <StackPanel Spacing="10">

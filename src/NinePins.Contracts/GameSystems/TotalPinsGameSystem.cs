@@ -17,7 +17,7 @@ internal abstract class TotalPinsGameSystem : GameSystemRules
     /// </summary>
     public override WarningLimits DefaultWarningLimits { get; } = new(
         MinTotalPinsPerLane: 120, MaxTotalPinsPerLane: 280, MaxFullPinsPerLane: 190, MaxClearingPinsPerLane: 110,
-        MaxMissesPerLane: 15, WarningLimits.DefaultMaxDurationFactor, WarningLimits.DefaultMaxSubstitutionsPerTeam);
+        MaxMissesPerLane: 15, WarningLimits.DefaultMaxDurationFactor);
 
     private protected override MatchScore ScoreMatch(TeamLanes host, TeamLanes guest)
     {

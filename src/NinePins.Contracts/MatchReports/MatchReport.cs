@@ -91,6 +91,7 @@ public class MatchReport : Entity
         _league = league;
         _leagueName = league.Name;
         _leagueCategory = league.Category;
+        MaxSubstitutionsPerTeam = MaxSubstitutionsFor(league, playersPerTeam);
         CopyAssociationData(league.Association);
     }
 
@@ -160,6 +161,13 @@ public class MatchReport : Entity
     public virtual GameSystemRules Rules => GameSystemRules.For(GameSystem);
 
     /// <summary>
+    /// allowed substitutions per team (Q108): copied from the league's setting, or the default if the report has
+    /// other players per team than its league (e.g. a friendly with 4 players); copied, so a later change of the
+    /// league does not change the warnings of finished reports
+    /// </summary>
+    public virtual int MaxSubstitutionsPerTeam { get; protected set; }
+
+    /// <summary>
     /// language of the printed report, e.g. "de-DE" (Q41)
     /// </summary>
     public virtual string CultureName { get; protected set; }
@@ -196,6 +204,7 @@ public class MatchReport : Entity
             _league = value;
             _leagueName = value.Name;
             _leagueCategory = value.Category;
+            MaxSubstitutionsPerTeam = MaxSubstitutionsFor(value, PlayersPerTeam);
             if (associationChanged)
             {
                 CopyAssociationData(value.Association);
@@ -577,6 +586,7 @@ public class MatchReport : Entity
         }
         _leagueName = _league.Name;
         _leagueCategory = _league.Category;
+        MaxSubstitutionsPerTeam = MaxSubstitutionsFor(_league, PlayersPerTeam);
         var groups = ageGroups as IReadOnlyCollection<AgeGroup> ?? [.. ageGroups];
         var season = AgeGroupSeason;
         foreach (var team in _teams)
@@ -584,6 +594,10 @@ public class MatchReport : Entity
             team.RefreshMasterData(groups, season);
         }
     }
+
+    private static int MaxSubstitutionsFor(League league, int playersPerTeam) => playersPerTeam == league.PlayersPerTeam
+        ? league.MaxSubstitutionsPerTeam
+        : League.DefaultMaxSubstitutionsPerTeam(playersPerTeam);
 
     /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
     protected virtual void CheckInProgress()

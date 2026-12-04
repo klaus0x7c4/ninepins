@@ -33,6 +33,46 @@ public class LeagueTests
         Assert.Equal(playersPerTeam, exception.Arguments[0]);
     }
 
+    [Theory]
+    [InlineData(4, 1)]
+    [InlineData(6, 2)]
+    public void Constructor_PlayersPerTeam_DefaultMaxSubstitutions(int playersPerTeam, int expected)
+    {
+        var league = new League("Kreisliga", TestData.Season(), TestData.Association(), LeagueCategory.Men, GameSystem.Throws120, playersPerTeam);
+
+        Assert.Equal(expected, league.MaxSubstitutionsPerTeam);
+    }
+
+    [Fact]
+    public void SetGameSystem_OtherPlayersPerTeam_ResetsMaxSubstitutions()
+    {
+        var league = new League("Jugendliga", TestData.Season(), TestData.Association(), LeagueCategory.YouthMale, GameSystem.Throws120, 4)
+        {
+            MaxSubstitutionsPerTeam = 2,
+        };
+
+        league.SetGameSystem(GameSystem.Throws100, 4);
+        Assert.Equal(2, league.MaxSubstitutionsPerTeam);
+
+        league.SetGameSystem(GameSystem.Throws100, 6);
+        Assert.Equal(2, league.MaxSubstitutionsPerTeam);
+
+        league.SetGameSystem(GameSystem.Throws100, 4);
+        Assert.Equal(1, league.MaxSubstitutionsPerTeam);
+    }
+
+    [Theory]
+    [InlineData(-1)]
+    [InlineData(5)]
+    public void MaxSubstitutionsPerTeam_OutOfRange_ThrowsSubstitutionsOutOfRange(int value)
+    {
+        var league = new League("Kreisliga", TestData.Season(), TestData.Association(), LeagueCategory.Men, GameSystem.Throws120, 4);
+
+        var exception = Assert.Throws<DomainValidationException>(() => league.MaxSubstitutionsPerTeam = value);
+
+        Assert.Equal(ValidationError.SubstitutionsOutOfRange, exception.Error);
+    }
+
     [Fact]
     public void SetGameSystem_UnsupportedCombination_KeepsPreviousGameSystem()
     {

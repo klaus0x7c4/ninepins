@@ -1,7 +1,9 @@
 # Competitions and Game Systems
 
 This document captures the domain rules as described by the product owner and as observed in the
-sample reports in [../resources/](../resources/). Statements marked **(open)** are not confirmed
+sample reports in [../resources/](../resources/). It was checked against the DKBC *Sportordnung*
+A/B/C 07/2026 and the TKV *Durchführungsbestimmungen* 2026/27 (summaries and comparison in
+`../resources/Sportordnung/`, git-ignored). Statements marked **(open)** are not confirmed
 yet – see [../planning/open-questions.md](../planning/open-questions.md).
 
 ## Basic rules of a set (lane)
@@ -73,7 +75,9 @@ match points, final score and table points once all results of the match are ent
 
 - 100 throws per player = 2 lanes × 50 throws (25 full + 25 clearing per lane).
 - Playing time: **20 minutes per lane** (50 throws).
-- Typically **4 players** per team, sometimes 6.
+- Typically **4 players** per team, sometimes 6 (TKV men's 100-throw league: 6, senior leagues: 4).
+- A national system: the DKBC rules know only 120 throws, the TKV plays 100 throws on state level
+  (Dfbst. 2.4.4); 200 throws appear in neither, presumably district level only.
 - **No SP/MP.** Only the **team total pins** count; the team with more pins wins.
   Equal totals → draw.
 
@@ -91,6 +95,17 @@ Valid for all game systems:
 - Win → **2 : 0** TP for the winner, **0 : 2** for the loser.
 - Draw (equal MP in the 120 system, equal total pins in the 100/200 systems) → **1 : 1** TP.
 - In the league table the TP of all matches are added up (not part of stage 1).
+- **Table order** (Q71; DKBC SpO C 2.2.6 c, TKV Dfbst. 2.4.5.4, 2.8):
+  - 120 throws: 1. TP plus (descending), 2. TP minus (ascending), 3. MP plus (descending). At the
+    end of the season on equal TP and MP: direct comparison of the teams concerned by 4. TP,
+    5. MP, 6. SP, then 7. average pins of all away matches without the mutual matches.
+  - 100 throws (TKV): on equal points a separate table of the mutual matches; still tied → sum of
+    the away pins against all teams not in that separate table (DKBC SpO B 2.8.3 names a decider
+    match instead; the league's association decides).
+- **No-show** (Q64; DKBC SpO B 2.7, C 2.2.6 d, TKV Dfbst. 2.7): the team present wins (120:
+  0:2 TP, 0 MP, 0 SP for the guilty team; DKBC: 24:0 SP, 8:0 MP, 2:0 TP for 6 players; 100:
+  0:2 SWP). A team short by **more than one player** counts as a no-show. In the TKV the team
+  present need not play.
 
 ## Player ranking within a team
 
@@ -117,11 +132,19 @@ Two different things – do not mix them up:
   The lane results stay on the **position** – they are not split between the two players.
 - The report shows the substitute below the replaced player and a remark like
   "B for A from throw 66".
-- At most **one substitution per position** (Q58).
-- Per team: 4 players → **1** substitution, 6 players → **2** (all game systems). The model does
-  not enforce this limit; the UI shows a hint.
-- A substitution may already happen during the **warm-up** (5 min). It is entered as free text in
-  the remarks and not shown at the position – the substitute is simply the player in the line-up.
+- At most **one substitute per position in the model** (Q58). The rules (DKBC SpO C 2.2.2,
+  TKV Dfbst. 2.4.5.2) also allow the second substitute to replace the first one on the same
+  position; this is **not** stored in the model but written into the remarks
+  ("C für B ab Wurf 85").
+- Allowed substitutions per team (DKBC SpO B 3.9, TKV Dfbst. 2.4.5.2): 4 players → **1**,
+  6 players → **2** (all game systems); exceptions, e.g. youth and the senior club team
+  championship (*VMM Senioren*) allow 2 with 4 players. Therefore the limit is a **league
+  setting** defaulted from the players per team (Q108). The model does not enforce the limit; the
+  UI shows a hint.
+- A substitution during the **warm-up** (5 min), and the exchange of a starter after the line-up
+  was handed in, **count as substitutions** (DKBC SpO B 3.4, C 2.2.1; TKV Dfbst. 2.4.3, 2.4.5.1).
+  They are recorded like any other substitution: the substitute at the position, the remarks say
+  e.g. "B für A in der Einspielzeit" (Q109).
 
 ## Team playing short
 
@@ -139,12 +162,26 @@ Two different things – do not mix them up:
 - A player who is **not registered in this team** but helps out in this match, coming from another
   team of the same club. Stand-ins can be in the line-up or come in as substitutes.
 - Therefore the line-up must allow selecting **players from other teams of the same club**.
-- Marker printed with the name (reference: DKBC rules "Dfbst 2.9.1"):
-  - `[OE]` – player from a **higher** team, e.g. from the 1st men's team playing in the 2nd.
-  - `[E]` – player from a **lower or other** team, e.g. from the 3rd team playing in the 2nd, or a
+- Marker printed with the name (source: TKV *Durchführungsbestimmungen* 2026/27, Dfbst. 2.9.1 –
+  not a DKBC rule):
+  - `[OE]` – player from the **next higher** team, e.g. from the 1st men's team playing in the 2nd.
+  - `[E]` – player from a **lower or senior** team, e.g. from the 3rd team playing in the 2nd, or a
     senior helping out in the men's team.
 - The **user selects** the marker; the app does not derive it (there is no ranking of a club's
   teams).
+- Whether stand-ins are marked is a **setting of the association** (*mark stand-ins*, default off,
+  Q112): a newer TKV decision (not yet in the 2026/27 document) no longer requires the marker.
+- TKV stand-in rules that the app documents but does **not check** (Q110): a player may play
+  **five times** per season as a stand-in in a higher or the next lower team of the same age
+  class, the 6th appearance needs a second playing right (Dfbst. 2.5.1–2.5.9, "higher/lower"
+  follows the Roman numerals of the team names); **at most two players from the next higher
+  team** per match (Dfbst. 2.5.7); in promotion/relegation matches stand-ins only from lower teams
+  (Dfbst. 2.5.11).
+
+### Player without start right (*ohne Wertung*)
+A player without start right may play *without scoring* so that a lane does not stay empty (TKV
+Dfbst. 2.4.1). The result counts for nothing and does not appear on the report or the live score:
+the position stays **empty** and no results are entered – the same as a team playing short (Q111).
 
 ## Warnings for unusual results
 

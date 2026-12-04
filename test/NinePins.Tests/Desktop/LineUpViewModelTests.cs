@@ -119,6 +119,37 @@ public class LineUpViewModelTests : DatabaseTestBase
         Assert.False(shown?.HasNoPlayingRight);
     }
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task ChoosePlayerCommand_Open_SelectionMarksStandInsAsTheAssociation(bool markStandIns)
+    {
+        InTransaction(session => session.Get<Association>(_league.Association.Id).MarkStandIns = markStandIns);
+        var lineUp = Open();
+        _dialogs.DialogAnswer = _ => null;
+
+        await lineUp.ChoosePlayerCommand.ExecuteAsync(Position(lineUp, MatchSide.Host, 1));
+
+        var selection = Assert.IsType<PlayerSelectionViewModel>(Assert.Single(_dialogs.ShownDialogs));
+        Assert.Equal(markStandIns, selection.MarkStandIns);
+    }
+
+    [Fact]
+    public async Task ChoosePlayerCommand_UnmarkedStandIn_StoredWithoutTagAndNoPlayingRightWarning()
+    {
+        // the association does not mark stand-ins (Q112): still a stand-in, so no warning
+        var lineUp = Open();
+        _dialogs.DialogAnswer = _ => new PlayerSelection(_karl.Id, StandInMarker.Unmarked, null, false);
+
+        await lineUp.ChoosePlayerCommand.ExecuteAsync(Position(lineUp, MatchSide.Host, 1));
+
+        Assert.Equal(StandInMarker.Unmarked, LoadReport().HostTeam.GetPosition(1).StartingPlayer?.StandIn);
+        var shown = Position(lineUp, MatchSide.Host, 1).Player;
+        Assert.Null(shown?.StandIn);
+        Assert.Null(shown?.StandInHint);
+        Assert.False(shown?.HasNoPlayingRight);
+    }
+
     [Fact]
     public async Task ChoosePlayerCommand_PlayerOfOtherClub_NoPlayingRightShown()
     {
@@ -174,6 +205,33 @@ public class LineUpViewModelTests : DatabaseTestBase
         Assert.Equal("Bahn 3 ab 14:10 gesperrt.\nErika Beispiel für Max Mustermann ab Wurf 61.", report.Remarks);
         Assert.Equal("LineUpView.RemarkAppended", lineUp.Notice?.Get(_localizer));
         Assert.Equal("Erika Beispiel", Position(lineUp, MatchSide.Host, 1).Substitute?.Name);
+    }
+
+    [Fact]
+    public async Task ChooseSubstituteCommand_InWarmUp_WarmUpRemarkAppended()
+    {
+        SetUpPlayer(1, _max);
+        var lineUp = Open();
+        _dialogs.DialogAnswer = _ => new PlayerSelection(_erika.Id, null, null, true, InWarmUp: true);
+
+        await lineUp.ChooseSubstituteCommand.ExecuteAsync(Position(lineUp, MatchSide.Host, 1));
+
+        var report = LoadReport();
+        Assert.Equal(_erika.Id, report.HostTeam.GetPosition(1).Substitute?.Player.Id);
+        Assert.Equal("Erika Beispiel für Max Mustermann in der Einspielzeit.", report.Remarks);
+    }
+
+    [Fact]
+    public async Task ChooseSubstituteCommand_RemarkWithoutThrowOrWarmUp_RemarksUnchanged()
+    {
+        SetUpPlayer(1, _max);
+        var lineUp = Open();
+        _dialogs.DialogAnswer = _ => new PlayerSelection(_erika.Id, null, null, true);
+
+        await lineUp.ChooseSubstituteCommand.ExecuteAsync(Position(lineUp, MatchSide.Host, 1));
+
+        Assert.Equal(_erika.Id, LoadReport().HostTeam.GetPosition(1).Substitute?.Player.Id);
+        Assert.Null(LoadReport().Remarks);
     }
 
     [Fact]

@@ -33,7 +33,7 @@ public static class PlayerInfoText
     }
 
     /// <summary>
-    /// "[E]" or "[OE]" for a stand-in from another team of the club (Q31); null if none
+    /// "[E]" or "[OE]" for a stand-in from another team of the club (Q31); null if none or unmarked (Q112)
     /// </summary>
     public static string? StandInTag(StandInMarker? marker) => marker switch
     {

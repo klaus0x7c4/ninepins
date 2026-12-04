@@ -87,7 +87,7 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
             .Where(warning => warning.Code == WarningCode.PlayingRightMissing)
             .Select(warning => (warning.Side, warning.Position, warning.Role))
             .ToHashSet();
-        var maxSubstitutions = report.Rules.DefaultWarningLimits.MaxSubstitutionsPerTeam.GetValueOrDefault(report.PlayersPerTeam);
+        var maxSubstitutions = report.MaxSubstitutionsPerTeam;
 
         Teams = [.. report.Teams.OrderBy(team => team.Side).Select(team => new LineUpTeam(
             team.Side,
@@ -172,11 +172,23 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
 
             var replaced = target.StartingPlayer?.FullName;
             var substitute = target.SetSubstitute(player, ageGroups, chosen.StandIn);
-            if (!chosen.AppendRemark || chosen.FromThrow is not { } fromThrow || replaced is null)
+            if (!chosen.AppendRemark || replaced is null)
             {
                 return null;
             }
-            var remark = SubstitutionRemark.Format(substitute.FullName, replaced, fromThrow);
+            string remark;
+            if (chosen.InWarmUp)
+            {
+                remark = SubstitutionRemark.FormatWarmUp(substitute.FullName, replaced);
+            }
+            else if (chosen.FromThrow is { } fromThrow)
+            {
+                remark = SubstitutionRemark.Format(substitute.FullName, replaced, fromThrow);
+            }
+            else
+            {
+                return null;
+            }
             try
             {
                 report.Remarks = SubstitutionRemark.AppendTo(report.Remarks, remark);
@@ -289,7 +301,8 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
             eligibleLabel,
             candidates,
             role == LineUpRole.Substitute ? position.StartingPlayer?.FullName : null,
-            report.Rules.ThrowsPerPlayer);
+            report.Rules.ThrowsPerPlayer,
+            league.Association.MarkStandIns);
     }
 
     /// <summary>
@@ -332,7 +345,7 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
         return new LineUpPlayer(
             entry.FullName,
             PlayerInfoText.StandInTag(entry.StandIn),
-            entry.StandIn is { } marker ? new Localized($"{nameof(StandInMarker)}.{marker}") : null,
+            entry.StandIn is { } marker and not StandInMarker.Unmarked ? new Localized($"{nameof(StandInMarker)}.{marker}") : null,
             PlayerInfoText.Create(entry.PassNumber, entry.BirthDate, entry.AgeGroupName),
             noPlayingRight.Contains((entry.Position.MatchTeam.Side, entry.Position.Number, entry.Role)));
     }

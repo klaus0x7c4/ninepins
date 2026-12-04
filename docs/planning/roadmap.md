@@ -227,7 +227,18 @@ Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); question
   maximizes it – a normal window, no separate full-screen mode (Q103)
 - ☐ Later, with the application settings file: open on the screen where it was closed last (Q103)
 
+## Rule adjustments (review of DKBC SpO 07/2026 and TKV Dfbst. 2026/27, 2026-12-04)
+- ☑ Show the pass number as *Spieler-ID* / *player ID* in UI and report texts (`Texts.resx`,
+  `Texts.de.resx`, glossary); `Player.PassNumber` stays (Q51)
+- ☑ Allowed substitutions per team as a league setting, defaulted from the players per team
+  (6 → 2, 4 → 1), used by the warning `TooManySubstitutions` instead of
+  `WarningLimits.DefaultMaxSubstitutionsPerTeam` (Q108); needs a migration
+- ☑ Record a warm-up substitution as a substitution; the remark suggestion offers
+  "B für A in der Einspielzeit" besides "B für A ab Wurf N" (Q109)
+- ☑ Stand-in marker `[E]`/`[OE]` optional: association setting, default off (Q112)
+
 ## M6 – PDF export
+Before M6: clarify how reports are submitted (Q113: TKV upload, Sportwinner, PDF vs. Excel).
 - ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players)
 - ☐ Layout selection
 - ☐ Export a match report as PDF; finishing a report opens the PDF preview (Q90)

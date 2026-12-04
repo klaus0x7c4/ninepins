@@ -62,10 +62,9 @@ public static class MatchReportWarnings
 
     private static void AddTeamWarnings(MatchReport report, MatchTeam team, WarningLimits limits, List<MatchReportWarning> warnings)
     {
-        if (limits.MaxSubstitutionsPerTeam.TryGetValue(report.PlayersPerTeam, out var maxSubstitutions)
-            && team.SubstitutionCount > maxSubstitutions)
+        if (team.SubstitutionCount > report.MaxSubstitutionsPerTeam)
         {
-            warnings.Add(new(WarningCode.TooManySubstitutions, team.Side, null, null, null, [maxSubstitutions]));
+            warnings.Add(new(WarningCode.TooManySubstitutions, team.Side, null, null, null, [report.MaxSubstitutionsPerTeam]));
         }
 
         // in a cup or friendly match every player of the team's club is eligible (Q82); players of other clubs

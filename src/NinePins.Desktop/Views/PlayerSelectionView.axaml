@@ -26,11 +26,13 @@
                     </TextBox.InnerLeftContent>
                 </TextBox>
 
-                <!-- substitute: first throw and the suggested remark (Q88) -->
-                <StackPanel Orientation="Horizontal" Spacing="18" IsVisible="{Binding IsSubstitute}">
-                    <StackPanel Classes="field">
-                        <TextBlock Classes="fieldLabel" Text="{i18n:Resx PlayerSelectionView.FromThrow}" />
+                <!-- substitute: first throw or during the warm-up, and the suggested remark (Q88, Q109) -->
+                <!-- label above, input and check boxes on one line, error below -->
+                <StackPanel Classes="field" IsVisible="{Binding IsSubstitute}">
+                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx PlayerSelectionView.FromThrow}" />
+                    <StackPanel Orientation="Horizontal" Spacing="18">
                         <NumericUpDown Value="{Binding FromThrow}"
+                                       IsEnabled="{Binding !InWarmUp}"
                                        Minimum="{x:Static vm:PlayerSelectionViewModel.MinimumFromThrow}"
                                        Maximum="{Binding MaximumFromThrow}"
                                        Increment="1"
@@ -38,12 +40,14 @@
                                        Width="140"
                                        Classes.invalid="{Binding FromThrowError, Converter={x:Static ObjectConverters.IsNotNull}}"
                                        AutomationProperties.Name="{i18n:Resx PlayerSelectionView.FromThrow}" />
-                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding FromThrowError}}"
-                                   IsVisible="{Binding FromThrowError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <CheckBox IsChecked="{Binding InWarmUp}" VerticalAlignment="Center"
+                                  Content="{i18n:Resx PlayerSelectionView.InWarmUp}" />
+                        <CheckBox IsChecked="{Binding AppendRemark}" VerticalAlignment="Center">
+                            <TextBlock TextWrapping="Wrap" MaxWidth="420" Text="{i18n:Resx KeyBinding={Binding AppendRemarkLabel}}" />
+                        </CheckBox>
                     </StackPanel>
-                    <CheckBox IsChecked="{Binding AppendRemark}" VerticalAlignment="Center">
-                        <TextBlock TextWrapping="Wrap" MaxWidth="420" Text="{i18n:Resx KeyBinding={Binding AppendRemarkLabel}}" />
-                    </CheckBox>
+                    <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding FromThrowError}}"
+                               IsVisible="{Binding FromThrowError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                 </StackPanel>
             </StackPanel>
 
@@ -77,7 +81,7 @@
                         </ItemsControl.ItemTemplate>
                     </ItemsControl>
 
-                    <!-- stand-ins from other teams of the club, chosen as [E] or [OE] (Q31) -->
+                    <!-- stand-ins from other teams of the club, chosen as [E] or [OE] if the association marks them (Q31, Q112) -->
                     <TextBlock Classes="listGroup" Text="{i18n:Resx PlayerSelectionView.StandIns}"
                                IsVisible="{Binding HasStandInPlayers}" />
                     <ItemsControl ItemsSource="{Binding StandInPlayers}">
@@ -90,11 +94,17 @@
                                         </Border>
                                         <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Spacing="6" VerticalAlignment="Center"
                                                     IsVisible="{Binding IsAvailable}">
+                                            <Button Content="{i18n:Resx PlayerSelectionView.Choose}"
+                                                    Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseAsUnmarkedStandInCommand, FallbackValue={x:Null}}"
+                                                    CommandParameter="{Binding}"
+                                                    IsVisible="{Binding !$parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).MarkStandIns, FallbackValue=False}" />
                                             <Button Content="{i18n:Resx PlayerSelectionView.AsStandIn}"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).MarkStandIns, FallbackValue=False}"
                                                     Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseAsStandInCommand, FallbackValue={x:Null}}"
                                                     CommandParameter="{Binding}"
                                                     ToolTip.Tip="{i18n:Resx StandInMarker.FromOtherTeam}" />
                                             <Button Content="{i18n:Resx PlayerSelectionView.AsHigherStandIn}"
+                                                    IsVisible="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).MarkStandIns, FallbackValue=False}"
                                                     Command="{Binding $parent[ItemsControl].((vm:PlayerSelectionViewModel)DataContext).ChooseAsHigherStandInCommand, FallbackValue={x:Null}}"
                                                     CommandParameter="{Binding}"
                                                     ToolTip.Tip="{i18n:Resx StandInMarker.FromHigherTeam}" />

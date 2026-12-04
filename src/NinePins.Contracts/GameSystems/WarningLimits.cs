@@ -13,24 +13,14 @@ namespace NinePins.Contracts.GameSystems;
 /// <param name="MaxDurationFactor">warning if the match takes longer than this factor × the estimated pure
 /// playing time (<see cref="GameSystemRules.EstimatePlayingTime"/>); shorter than the pure playing time is
 /// always warned</param>
-/// <param name="MaxSubstitutionsPerTeam">allowed substitutions per team by players per team (Q58)</param>
+/// <remarks>the allowed substitutions per team are a setting of the league (League.MaxSubstitutionsPerTeam, Q108)</remarks>
 public sealed record WarningLimits(
     int MinTotalPinsPerLane,
     int MaxTotalPinsPerLane,
     int MaxFullPinsPerLane,
     int MaxClearingPinsPerLane,
     int MaxMissesPerLane,
-    double MaxDurationFactor,
-    IReadOnlyDictionary<int, int> MaxSubstitutionsPerTeam)
+    double MaxDurationFactor)
 {
-    /// <summary>
-    /// 4 players → 1 substitution, 6 players → 2, in all game systems (Q58)
-    /// </summary>
-    public static readonly IReadOnlyDictionary<int, int> DefaultMaxSubstitutionsPerTeam = new Dictionary<int, int>
-    {
-        [4] = 1,
-        [6] = 2,
-    };
-
     public const double DefaultMaxDurationFactor = 2;
 }
