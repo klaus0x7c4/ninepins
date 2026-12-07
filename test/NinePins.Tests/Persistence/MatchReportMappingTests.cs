@@ -100,14 +100,33 @@ public sealed class MatchReportMappingTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Save_FinishedBySuddenVictory_LoadsSuddenVictoriesAndWinner()
+    {
+        var report = MatchReportTestData.CreateSuddenVictoryDraw(_data);
+        report.AddSuddenVictoryRound(20, 20);
+        report.AddSuddenVictoryRound(18, 25);
+        report.Finish();
+        SaveWithMasterData(report);
+
+        using var session = Database.OpenSession();
+        var loaded = session.Get<MatchReport>(report.Id);
+
+        Assert.True(loaded.SuddenVictory);
+        Assert.Equal([(1, 20, 20), (2, 18, 25)], loaded.SuddenVictoryRounds.Select(s => (s.Number, s.HostPins, s.GuestPins)));
+        Assert.Equal(MatchSide.Guest, loaded.SuddenVictoryWinner);
+        Assert.Equal((null, null), (loaded.HostTablePoints, loaded.GuestTablePoints));
+    }
+
+    [Fact]
     public void Delete_Report_DeletesAllParts()
     {
-        var report = MatchReportTestData.CreateSampleReport(_data);
+        var report = MatchReportTestData.CreateSuddenVictoryDraw(_data);
+        report.AddSuddenVictoryRound(20, 23);
         SaveWithMasterData(report);
 
         InTransaction(s => s.Delete(s.Get<MatchReport>(report.Id)));
 
-        Assert.All(new[] { "MatchReport", "MatchTeam", "MatchPosition", "MatchPlayer", "MatchLane", "MatchChecklistItem" },
+        Assert.All(new[] { "MatchReport", "MatchTeam", "MatchPosition", "MatchPlayer", "MatchLane", "MatchChecklistItem", "SuddenVictoryRound" },
             table => Assert.Equal(0, CountRows(table)));
         Assert.Equal(2, CountRows("Team"));
     }

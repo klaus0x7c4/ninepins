@@ -813,6 +813,10 @@
   <Style Selector="TextBox.cell.invalid">
     <Setter Property="Background" Value="{DynamicResource NpDangerSoftBrush}" />
   </Style>
+  <!-- the winner of the deciding round of a Sudden Victory: bold, without another color -->
+  <Style Selector="TextBox.cell.won">
+    <Setter Property="FontWeight" Value="Bold" />
+  </Style>
   <Style Selector="TextBlock.calc">
     <Setter Property="TextAlignment" Value="Right" />
     <Setter Property="Foreground" Value="{DynamicResource NpMutedBrush}" />

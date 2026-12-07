@@ -16,6 +16,7 @@ public class League : Entity
     private string _name = string.Empty;
     private LeagueCategory _category;
     private int _maxSubstitutionsPerTeam;
+    private bool _suddenVictory;
     private MatchKind _matchType = MatchKind.LeagueMatch;
     // always set by the public constructor; the protected one is only used by NHibernate, which sets it
     private Association _association = null!;
@@ -111,20 +112,36 @@ public class League : Entity
     }
 
     /// <summary>
+    /// a draw is decided by a Sudden Victory, e.g. in a cup (*Sudden Victory on a draw*, Q115); copied into a new
+    /// report and changeable there; only in a game system with Sudden Victory (120 throws), default off
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.SuddenVictoryNotSupported"/></exception>
+    public virtual bool SuddenVictory
+    {
+        get => _suddenVictory;
+        set => _suddenVictory = value && !GameSystemRules.For(GameSystem).HasSuddenVictory
+            ? throw new DomainValidationException(ValidationError.SuddenVictoryNotSupported)
+            : value;
+    }
+
+    /// <summary>
     /// sets the game system together with the number of players per team, as only certain
     /// combinations are allowed (e.g. 200 throws: always 6 players); another number of players resets
-    /// <see cref="MaxSubstitutionsPerTeam"/> to its default
+    /// <see cref="MaxSubstitutionsPerTeam"/> to its default, a game system without Sudden Victory turns off
+    /// <see cref="SuddenVictory"/>
     /// </summary>
     /// <exception cref="DomainValidationException"><see cref="ValidationError.PlayersPerTeamNotSupported"/></exception>
     public virtual void SetGameSystem(GameSystem gameSystem, int playersPerTeam)
     {
-        var supported = GameSystemRules.For(Guard.Defined(gameSystem)).SupportedPlayersPerTeam;
+        var rules = GameSystemRules.For(Guard.Defined(gameSystem));
+        var supported = rules.SupportedPlayersPerTeam;
         if (!supported.Contains(playersPerTeam))
         {
             throw new DomainValidationException(ValidationError.PlayersPerTeamNotSupported, playersPerTeam, string.Join(", ", supported));
         }
 
         GameSystem = gameSystem;
+        _suddenVictory &= rules.HasSuddenVictory;
         if (PlayersPerTeam != playersPerTeam)
         {
             PlayersPerTeam = playersPerTeam;

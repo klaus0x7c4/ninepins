@@ -129,6 +129,12 @@ public sealed partial class FinishViewModel
     [ObservableProperty]
     public partial ILocalizable? TablePoints { get; private set; }
 
+    /// <summary>
+    /// a draw decided by Sudden Victory: "25 : 22 · Winner: …" instead of the table points (Q117, Q118)
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? SuddenVictory { get; private set; }
+
     [ObservableProperty]
     public partial ILocalizable? Pins { get; private set; }
 
@@ -370,6 +376,9 @@ public sealed partial class FinishViewModel
         Pins = report is { HostTotalPins: { } hostPins, GuestTotalPins: { } guestPins }
             ? new Localized("MatchReportsView.PinsResult", hostPins, guestPins)
             : null;
+        SuddenVictory = report is { IsFinished: true, SuddenVictoryWinner: { } winner, SuddenVictoryPins: { } pins }
+            ? new Localized("FinishView.SuddenVictoryValue", pins.Host, pins.Guest, report.GetTeam(winner).TeamName)
+            : null;
         Reopened = report.ReopenCount > 0 ? new Localized("FinishView.ReopenedValue", report.ReopenCount) : null;
 
         AbortedScore = null;
@@ -408,14 +417,15 @@ public sealed partial class FinishViewModel
 
     private static MatchReportArea AreaOf(ValidationError error) => error switch
     {
-        ValidationError.ResultsIncomplete => MatchReportArea.Results,
+        ValidationError.ResultsIncomplete or ValidationError.SuddenVictoryRequired => MatchReportArea.Results,
         ValidationError.StartTimeRequired or ValidationError.EndTimeRequired => MatchReportArea.Game,
         _ => MatchReportArea.Finish,
     };
 
     private static MatchReportArea AreaOf(MatchReportWarning warning) => warning switch
     {
-        { Lane: not null } => MatchReportArea.Results,
+        { Lane: not null } or { Code: WarningCode.SuddenVictoryNotNeeded or WarningCode.SuddenVictoryPinsTooHigh }
+            => MatchReportArea.Results,
         { Code: WarningCode.PlayingRightMissing or WarningCode.TooManySubstitutions } => MatchReportArea.LineUp,
         _ => MatchReportArea.Game,
     };

@@ -1,5 +1,6 @@
 using Avalonia.Controls;
 using Avalonia.Controls.Presenters;
+using Avalonia.Data;
 using Avalonia.Input;
 using Avalonia.Interactivity;
 using Avalonia.VisualTree;
@@ -49,19 +50,30 @@ public partial class ResultsView : UserControl
     /// <summary>
     /// the next or previous visible cell in the order of the view, wrapping around at the end
     /// </summary>
+    /// <remarks>
+    /// going forward from the last cell, its value is handed to the view model first: the last lane result can
+    /// make the match a draw, so the card "Sudden Victory" appears and is the next cell (Q118)
+    /// </remarks>
     private TextBox? NextCell(TextBox cell, int direction)
     {
-        var cells = this.GetVisualDescendants()
-            .OfType<TextBox>()
-            .Where(other => other.Classes.Contains("cell") && other.IsEffectivelyVisible && other.IsEffectivelyEnabled)
-            .ToList();
+        var cells = Cells();
         var index = cells.IndexOf(cell);
         if (index < 0)
         {
             return null;
         }
+        if (direction > 0 && index == cells.Count - 1)
+        {
+            BindingOperations.GetBindingExpressionBase(cell, TextBox.TextProperty)?.UpdateSource();
+            UpdateLayout();
+            cells = Cells();
+        }
         return cells[(index + direction + cells.Count) % cells.Count];
     }
+
+    private List<TextBox> Cells() => [.. this.GetVisualDescendants()
+        .OfType<TextBox>()
+        .Where(other => other.Classes.Contains("cell") && other.IsEffectivelyVisible && other.IsEffectivelyEnabled)];
 
     /// <summary>
     /// the cell of the same value (full pins, total pins, misses) in the previous or next lane of the side

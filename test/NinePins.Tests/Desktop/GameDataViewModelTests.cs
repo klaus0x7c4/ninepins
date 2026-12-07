@@ -279,6 +279,18 @@ public class GameDataViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public void SuddenVictory_Changed_Stored()
+    {
+        var game = Open().Game;
+        Assert.True(game.CanHaveSuddenVictory);
+        Assert.False(game.SuddenVictory);
+
+        game.SuddenVictory = true;
+
+        Assert.True(LoadReport().SuddenVictory);
+    }
+
+    [Fact]
     public void MatchNumberAndMatchDay_Changed_Stored()
     {
         var game = Open().Game;

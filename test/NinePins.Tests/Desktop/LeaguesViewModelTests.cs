@@ -126,6 +126,37 @@ public class LeaguesViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task CanLeaveAsync_NewCupWithSuddenVictory_Saved()
+    {
+        Save(TestData.Season(2026), TestData.Association());
+        var category = Open();
+        await category.NewCommand.ExecuteAsync(null);
+        var form = Form(category);
+        Assert.True(form.CanHaveSuddenVictory);
+
+        form.Name = "DKBC-Pokal";
+        form.SuddenVictory = true;
+
+        Assert.True(await category.CanLeaveAsync());
+        Assert.True(Load("DKBC-Pokal").SuddenVictory);
+    }
+
+    [Fact]
+    public async Task GameSystem_WithoutSuddenVictory_SuddenVictoryOff()
+    {
+        Save(TestData.Season(2026), TestData.Association());
+        var category = Open();
+        await category.NewCommand.ExecuteAsync(null);
+        var form = Form(category);
+        form.SuddenVictory = true;
+
+        form.GameSystem = Choice<GameSystem>.For(GameSystem.Throws100);
+
+        Assert.False(form.CanHaveSuddenVictory);
+        Assert.False(form.SuddenVictory);
+    }
+
+    [Fact]
     public async Task CanLeaveAsync_NoSeasonAndNoAssociation_ErrorsAtBoth()
     {
         var category = Open();

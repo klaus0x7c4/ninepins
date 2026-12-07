@@ -136,6 +136,15 @@
                            IsVisible="{Binding PlayersPerTeamError, Converter={x:Static ObjectConverters.IsNotNull}}" />
             </StackPanel>
 
+            <!-- Sudden Victory on a draw, e.g. in a cup (Q115); 120 throws only -->
+            <StackPanel Grid.Row="4" Classes="field" IsVisible="{Binding CanHaveSuddenVictory}">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.Draw}" />
+                <CheckBox IsChecked="{Binding SuddenVictory}">
+                    <TextBlock Text="{i18n:Resx LeagueForm.SuddenVictory}" TextWrapping="Wrap" />
+                </CheckBox>
+                <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx LeagueForm.SuddenVictoryHint}" />
+            </StackPanel>
+
             <StackPanel Grid.Row="4" Grid.Column="1" Classes="field">
                 <TextBlock Classes="fieldLabel" Text="{i18n:Resx LeagueForm.MaxSubstitutionsPerTeam}" />
                 <ComboBox ItemsSource="{Binding SubstitutionChoices}"

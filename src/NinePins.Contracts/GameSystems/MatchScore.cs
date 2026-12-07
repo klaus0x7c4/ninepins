@@ -11,7 +11,19 @@ namespace NinePins.Contracts.GameSystems;
 /// <param name="Host">scoring of the host team</param>
 /// <param name="Guest">scoring of the guest team</param>
 /// <param name="IsComplete">all lane results of both teams are entered</param>
-public sealed record MatchScore(TeamScore Host, TeamScore Guest, bool IsComplete);
+public sealed record MatchScore(TeamScore Host, TeamScore Guest, bool IsComplete)
+{
+    /// <summary>
+    /// the match ended in a draw that a Sudden Victory decides (Q114, Q117): the final score stays, the table
+    /// points are null; set by <see cref="MatchReports.MatchReport.Score"/>
+    /// </summary>
+    public bool IsSuddenVictoryDraw { get; init; }
+
+    /// <summary>
+    /// winner of the match by Sudden Victory; null unless <see cref="IsSuddenVictoryDraw"/> and decided
+    /// </summary>
+    public MatchReports.MatchSide? SuddenVictoryWinner { get; init; }
+}
 
 /// <summary>
 /// scoring of one team of a match

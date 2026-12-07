@@ -168,6 +168,11 @@
                     <TextBlock Classes="fieldLabel" Text="{i18n:Resx MatchReportView.GameSystem}" />
                     <TextBlock Classes="value" Margin="0,6,0,0" Text="{i18n:Resx KeyBinding={Binding GameSystemSummary}}" />
                     <TextBlock Classes="fieldHint" Text="{i18n:Resx GameDataView.GameSystemHint}" />
+                    <!-- copied from the league, changeable for this report (Q115) -->
+                    <CheckBox Margin="0,6,0,0" IsChecked="{Binding SuddenVictory}" IsEnabled="{Binding IsEditable}"
+                              IsVisible="{Binding CanHaveSuddenVictory}">
+                        <TextBlock Text="{i18n:Resx LeagueForm.SuddenVictory}" TextWrapping="Wrap" />
+                    </CheckBox>
                 </StackPanel>
 
                 <StackPanel Grid.Row="3" Grid.Column="2" Classes="field">

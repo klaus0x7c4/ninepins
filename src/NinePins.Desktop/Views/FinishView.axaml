@@ -184,8 +184,15 @@
                                        IsVisible="{Binding SetPoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx FinishView.Pins}" />
                             <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Pins}}" />
-                            <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx FinishView.TablePoints}" />
-                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding TablePoints}}" />
+                            <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx FinishView.TablePoints}"
+                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding TablePoints}}"
+                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNull}}" />
+                            <!-- a draw decided by Sudden Victory has no table points (Q117) -->
+                            <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx Term.SuddenVictory}"
+                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding SuddenVictory}}"
+                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Row="4" Classes="key" Text="{i18n:Resx FinishView.Reopened}"
                                        IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Reopened}}"

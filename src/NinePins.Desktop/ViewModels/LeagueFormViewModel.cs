@@ -84,7 +84,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
     public partial Choice<MatchKind> MatchType { get; set; } = Choice<MatchKind>.For(MatchKind.LeagueMatch);
 
     [ObservableProperty]
-    [NotifyPropertyChangedFor(nameof(PlayersPerTeamChoices))]
+    [NotifyPropertyChangedFor(nameof(PlayersPerTeamChoices), nameof(CanHaveSuddenVictory))]
     public partial Choice<GameSystem> GameSystem { get; set; } = Choice<GameSystem>.For(Contracts.GameSystem.Throws120);
 
     [ObservableProperty]
@@ -98,6 +98,17 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
 
     [ObservableProperty]
     public partial bool AllClubPlayersEligible { get; set; }
+
+    /// <summary>
+    /// a draw is decided by a Sudden Victory, e.g. in a cup (Q115); only with a game system that has one
+    /// </summary>
+    [ObservableProperty]
+    public partial bool SuddenVictory { get; set; }
+
+    /// <summary>
+    /// the chosen game system has a Sudden Victory (120 throws)
+    /// </summary>
+    public bool CanHaveSuddenVictory => GameSystemRules.For(GameSystem.RequiredValue).HasSuddenVictory;
 
     /// <summary>
     /// the teams registered in the league, sorted by name; changes are stored with the league
@@ -188,6 +199,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         PlayersPerTeam = league.PlayersPerTeam;
         MaxSubstitutionsPerTeam = league.MaxSubstitutionsPerTeam;
         AllClubPlayersEligible = league.AllClubPlayersEligible;
+        SuddenVictory = league.SuddenVictory;
         IsNew = false;
         ClearErrors();
         _loadedTeamIds = RegisteredTeams.Select(row => row.Team.Id).ToHashSet();
@@ -223,6 +235,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         PlayersPerTeam = DefaultPlayersPerTeam;
         MaxSubstitutionsPerTeam = League.DefaultMaxSubstitutionsPerTeam(DefaultPlayersPerTeam);
         AllClubPlayersEligible = false;
+        SuddenVictory = false;
         IsNew = true;
         ClearErrors();
         _loadedTeamIds = RegisteredTeams.Select(row => row.Team.Id).ToHashSet();
@@ -268,6 +281,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
             AllClubPlayersEligible = AllClubPlayersEligible,
             MatchType = MatchType.RequiredValue,
             MaxSubstitutionsPerTeam = MaxSubstitutionsPerTeam,
+            SuddenVictory = SuddenVictory,
         };
     }
 
@@ -286,6 +300,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         league.SetGameSystem(GameSystem.RequiredValue, PlayersPerTeam);
         league.MaxSubstitutionsPerTeam = MaxSubstitutionsPerTeam;
         league.AllClubPlayersEligible = AllClubPlayersEligible;
+        league.SuddenVictory = SuddenVictory;
     }
 
     /// <summary>
@@ -353,6 +368,10 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         if (!supported.Contains(PlayersPerTeam))
         {
             PlayersPerTeam = supported[^1];
+        }
+        if (!GameSystemRules.For(value.RequiredValue).HasSuddenVictory)
+        {
+            SuddenVictory = false;
         }
     }
 
@@ -431,6 +450,7 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         PlayersPerTeam,
         MaxSubstitutionsPerTeam,
         AllClubPlayersEligible,
+        SuddenVictory,
         string.Join(",", RegisteredTeams.Select(row => row.Team.Id).Order()));
 
     private sealed record FormValues(
@@ -443,5 +463,6 @@ public sealed partial class LeagueFormViewModel : ViewModelBase, IMasterDataForm
         int PlayersPerTeam,
         int MaxSubstitutionsPerTeam,
         bool AllClubPlayersEligible,
+        bool SuddenVictory,
         string TeamIds);
 }

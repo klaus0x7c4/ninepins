@@ -13,6 +13,11 @@ public abstract class GameSystemRules
     /// </summary>
     public const int PinsPerThrow = 9;
 
+    /// <summary>
+    /// full throws per player in a round of the Sudden Victory (DKBC SpO C 3.5)
+    /// </summary>
+    public const int SuddenVictoryThrowsPerPlayer = 3;
+
     private static readonly IReadOnlyDictionary<GameSystem, GameSystemRules> Rules =
         new GameSystemRules[] { new Throws120GameSystem(), new Throws100GameSystem(), new Throws200GameSystem() }
             .ToDictionary(rules => rules.GameSystem);
@@ -83,6 +88,16 @@ public abstract class GameSystemRules
     /// default limits for warnings on unusual values (Q65)
     /// </summary>
     public abstract WarningLimits DefaultWarningLimits { get; }
+
+    /// <summary>
+    /// a draw of a cup match can be decided by a Sudden Victory (120 throws only, Q114)
+    /// </summary>
+    public virtual bool HasSuddenVictory => false;
+
+    /// <summary>
+    /// the complete match ends in a draw a Sudden Victory decides (Q114); false if the game system has none
+    /// </summary>
+    public virtual bool IsSuddenVictoryDraw(MatchScore score) => false;
 
     public int MaxFullPinsPerLane => FullThrowsPerLane * PinsPerThrow;
 

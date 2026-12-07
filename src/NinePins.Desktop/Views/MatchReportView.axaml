@@ -38,7 +38,9 @@
                     <TextBlock Classes="scoreMain" Text=":" />
                     <TextBlock Classes="scoreMain" Text="{i18n:Resx KeyBinding={Binding ScoreBar.GuestScore}}" />
                 </StackPanel>
-                <TextBlock Classes="scoreStatLabel" HorizontalAlignment="Center"
+                <!-- wraps so a long label (Sudden Victory, winner) leaves room for the team columns at the minimum width -->
+                <TextBlock Classes="scoreStatLabel" HorizontalAlignment="Center" MaxWidth="300"
+                           TextWrapping="Wrap" TextAlignment="Center"
                            Text="{i18n:Resx KeyBinding={Binding ScoreBar.ScoreLabel}}" />
                 <Border Classes="pinDifference" HorizontalAlignment="Center"
                         IsVisible="{Binding ScoreBar.Difference, Converter={x:Static ObjectConverters.IsNotNull}}"

@@ -37,4 +37,10 @@ public enum WarningCode
     /// <summary>the end time is not after the start time, so the match ended on the next day (Q67);
     /// usually a typo, except e.g. for 24-hour bowling</summary>
     MatchEndsNextDay = 13,
+    /// <summary>rounds of a Sudden Victory are entered, but the match is no draw decided by a Sudden Victory (any more),
+    /// e.g. after a lane result was corrected; they can be removed</summary>
+    SuddenVictoryNotNeeded = 14,
+    /// <summary>a round of the Sudden Victory has more pins than a team can score, e.g. after the lane count was lowered;
+    /// argument: the most pins (<see cref="MatchReport.MaxSuddenVictoryRoundPins"/>)</summary>
+    SuddenVictoryPinsTooHigh = 15,
 }

@@ -4,6 +4,8 @@ using NinePins.Contracts.MatchReports;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
+using NinePins.Tests.GameSystems;
+using NinePins.Tests.MatchReports;
 using NinePins.Tests.Model;
 using NinePins.Tests.Persistence;
 
@@ -70,6 +72,24 @@ public class FinishCheckTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Open_DrawWithSuddenVictoryUndecided_SuddenVictoryMissingInResults()
+    {
+        InTransaction(session =>
+        {
+            var report = session.Get<MatchReport>(_reportId);
+            report.SuddenVictory = true;
+            MatchReportTestData.EnterResults(report.HostTeam, ScoringTestData.Sample4PlayersHost);
+            MatchReportTestData.EnterResults(report.GuestTeam, ScoringTestData.Sample4PlayersHost);
+        });
+
+        var finish = Open().Finish;
+
+        Assert.Equal(
+            ("ValidationError.SuddenVictoryRequired", MatchReportArea.Results),
+            (finish.Errors[0].Text.Get(_localizer), finish.Errors[0].Area));
+    }
+
+    [Fact]
     public void GoToCommand_Issue_AreaShown()
     {
         var page = Open();
@@ -128,6 +148,32 @@ public class FinishCheckTests : DatabaseTestBase
         Assert.Equal("FinishView.TablePointsValue", page.Finish.TablePoints?.Get(_localizer));
         Assert.Null(page.Finish.Reopened);
         Assert.Empty(page.Finish.Errors);
+    }
+
+    [Fact]
+    public async Task FinishCommand_DecidedBySuddenVictory_WinnerInsteadOfTablePoints()
+    {
+        Complete();
+        InTransaction(session =>
+        {
+            var report = session.Get<MatchReport>(_reportId);
+            report.SuddenVictory = true;
+            foreach (var position in report.GuestTeam.Positions)
+            {
+                foreach (var lane in Enumerable.Range(1, report.Rules.LaneCount))
+                {
+                    position.SetLaneResult(lane, new LaneResult(100, 150, 1));
+                }
+            }
+            report.AddSuddenVictoryRound(22, 25);
+        });
+        var page = Open();
+
+        await page.Finish.FinishCommand.ExecuteAsync(null);
+
+        Assert.Equal(MatchSide.Guest, LoadReport().SuddenVictoryWinner);
+        Assert.Null(page.Finish.TablePoints);
+        Assert.Equal("FinishView.SuddenVictoryValue", page.Finish.SuddenVictory?.Get(_localizer));
     }
 
     [Fact]

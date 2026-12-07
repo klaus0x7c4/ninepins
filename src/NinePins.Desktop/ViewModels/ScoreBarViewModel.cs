@@ -84,6 +84,8 @@ public sealed partial class ScoreBarViewModel : ViewModelBase
         }
         // aborted: the score at the abort, not a final score (Q94)
         ScoreLabel = report.IsAborted ? new Localized("ScoreBar.AbortedScore")
+            : SuddenVictoryResult(report, score) is { } suddenVictory
+                ? score.SuddenVictoryWinner is null ? suddenVictory : new Localized("ScoreBar.SuddenVictoryScore", suddenVictory)
             : score is { IsComplete: true, Host.TablePoints: { } hostTablePoints, Guest.TablePoints: { } guestTablePoints }
                 ? new Localized("ScoreBar.FinalScore", hostTablePoints, guestTablePoints)
                 : new Localized(HasSetPoints ? "ScoreBar.IntermediateMatchPoints" : "ScoreBar.IntermediatePins");
@@ -95,6 +97,22 @@ public sealed partial class ScoreBarViewModel : ViewModelBase
         HostAdditionalMatchPoints = AdditionalPoints(score.Host.AdditionalMatchPoints);
         GuestAdditionalMatchPoints = AdditionalPoints(score.Guest.AdditionalMatchPoints);
         Difference = ResultsViewModel.DifferenceText(PinDifference.ForTeams(report.HostTeam.GetLaneResults(), report.GuestTeam.GetLaneResults()));
+    }
+
+    /// <summary>
+    /// a draw decided by Sudden Victory (Q118): "Sudden Victory 25 : 22 · Winner: KSV Musterstadt I" (the pins of all
+    /// rounds), "Sudden Victory open" while undecided; null for any other score. Also used by the live score
+    /// window.
+    /// </summary>
+    internal static ILocalizable? SuddenVictoryResult(MatchReport report, MatchScore score)
+    {
+        if (!score.IsSuddenVictoryDraw)
+        {
+            return null;
+        }
+        return score.SuddenVictoryWinner is { } winner && report.SuddenVictoryPins is { } pins
+            ? new Localized("MatchReportView.SuddenVictoryResult", pins.Host, pins.Guest, report.GetTeam(winner).TeamName)
+            : new Localized("MatchReportView.SuddenVictoryOpen");
     }
 
     private static ILocalizable Pins(int pins) => new Localized("MatchReportView.PinsValue", pins);

@@ -60,6 +60,30 @@ public class LiveScoreViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Open_DrawDecidedBySuddenVictory_SuddenVictoryWithPinsOfAllRoundsInsteadOfFinalScore()
+    {
+        var data = new MatchReportTestData();
+        var report = MatchReportTestData.CreateSuddenVictoryDraw(data);
+        report.AddSuddenVictoryRound(20, 20);
+        report.AddSuddenVictoryRound(25, 22);
+
+        var live = Open(Store(report, data));
+
+        Assert.Equal("3 : 3", Text(live.Score));
+        Assert.Equal($"MP · Sudden Victory 45 : 42\nWinner: {Host}", Text(live.ScoreLabel));
+    }
+
+    [Fact]
+    public void Open_DrawUndecided_SuddenVictoryOpen()
+    {
+        var data = new MatchReportTestData();
+
+        var live = Open(Store(MatchReportTestData.CreateSuddenVictoryDraw(data), data));
+
+        Assert.Equal("MP · Draw · Sudden Victory open", Text(live.ScoreLabel));
+    }
+
+    [Fact]
     public void Open_SampleReportComplete_FinalScoreWithOutcomes()
     {
         var reportId = StoreSample();

@@ -1,3 +1,4 @@
+using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using Microsoft.Extensions.Logging;
@@ -42,6 +43,53 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
 
     [ObservableProperty]
     public partial IReadOnlyList<ResultDuel> Duels { get; private set; } = [];
+
+    /// <summary>
+    /// the card "Sudden Victory" below the duels is shown (Q118): the match ended in a draw a Sudden Victory decides,
+    /// or rounds of a Sudden Victory are left from such a draw
+    /// </summary>
+    [ObservableProperty]
+    public partial bool HasSuddenVictory { get; private set; }
+
+    /// <summary>
+    /// one row per stored round of the Sudden Victory and, while the draw is undecided, one for the next one
+    /// </summary>
+    public ObservableCollection<ResultSuddenVictoryRoundRow> SuddenVictoryRounds { get; } = [];
+
+    /// <summary>
+    /// the rounds of the Sudden Victory are left from a draw that no longer exists, e.g. after a lane result was corrected;
+    /// they can be removed
+    /// </summary>
+    [ObservableProperty]
+    public partial bool IsSuddenVictoryLeftOver { get; private set; }
+
+    /// <summary>
+    /// "Winner: KSV Musterstadt I"; null while undecided
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? SuddenVictoryWinner { get; private set; }
+
+    /// <summary>
+    /// a round has more pins than a team can score, e.g. after the lane count was lowered; null if not
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? SuddenVictoryPinsWarning { get; private set; }
+
+    /// <summary>
+    /// the pins of all rounds of the Sudden Victory added up (Q117); null with less than two rounds, where the sum
+    /// would only repeat the first round
+    /// </summary>
+    [ObservableProperty]
+    public partial int? SuddenVictoryHostPins { get; private set; }
+
+    [ObservableProperty]
+    public partial int? SuddenVictoryGuestPins { get; private set; }
+
+    [ObservableProperty]
+    public partial string? HostTeamName { get; private set; }
+
+    [ObservableProperty]
+    public partial string? GuestTeamName { get; private set; }
 
     /// <summary>
     /// at least one position has a player; results need a player on the position (Q85)
@@ -90,7 +138,8 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
     public partial int WarningCount { get; private set; }
 
     /// <summary>
-    /// badge of the area, e.g. "24/32"
+    /// badge of the area, e.g. "24/32"; a draw to decide by Sudden Victory counts as one more, open until decided
+    /// (Q118)
     /// </summary>
     public string Progress => $"{EnteredLanes}/{TotalLanes}";
 
@@ -107,19 +156,22 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
     /// <summary>
     /// input that is not stored: incomplete or invalid lanes
     /// </summary>
-    public override bool HasPendingInput => Rows().Any(row => row.HasPendingInput);
+    public override bool HasPendingInput => Rows().Any(row => row.HasPendingInput) || SuddenVictoryRounds.Any(row => row.HasPendingInput);
 
     /// <summary>
-    /// the lanes with input that is not stored, e.g. "Host 1, 1. Satz: incomplete"
+    /// the lanes and rounds of the Sudden Victory with input that is not stored, e.g. "Host 1, 1. Satz: incomplete"
     /// </summary>
     public override IReadOnlyList<ILocalizable> GetPendingInput()
     {
-        return [.. Rows().Where(row => row.HasPendingInput).Select(row => new Localized(
+        var lanes = Rows().Where(row => row.HasPendingInput).Select(row => new Localized(
             "ResultsView.PendingLane",
             new Localized($"MatchReportView.{row.Side}"),
             row.Position,
             row.Label,
-            row.Error ?? new Localized("ResultsView.Incomplete")))];
+            row.Error ?? new Localized("ResultsView.Incomplete")));
+        var suddenVictories = SuddenVictoryRounds.Where(row => row.HasPendingInput).Select(row => new Localized(
+            "ResultsView.PendingSuddenVictory", row.Label, row.Error ?? new Localized("ResultsView.Incomplete")));
+        return [.. lanes, .. suddenVictories];
     }
 
     public override void DiscardPendingInput()
@@ -146,9 +198,16 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
 
         var score = report.Score();
         var isEditable = report.State == MatchReportState.InProgress;
-        var warnings = MatchReportWarnings.Find(report, _time.GetLocalToday())
-            .Where(warning => warning.Lane is not null)
+        var allWarnings = MatchReportWarnings.Find(report, _time.GetLocalToday());
+        var warnings = allWarnings.Where(warning => warning.Lane is not null).ToList();
+        // the report-level warnings of the Sudden Victory are shown in its card
+        var suddenVictoryWarnings = allWarnings
+            .Where(warning => warning.Code is WarningCode.SuddenVictoryNotNeeded or WarningCode.SuddenVictoryPinsTooHigh)
             .ToList();
+        SuddenVictoryPinsWarning = suddenVictoryWarnings.FirstOrDefault(warning => warning.Code == WarningCode.SuddenVictoryPinsTooHigh)
+            is { } pinsWarning
+            ? new Localized($"{nameof(WarningCode)}.{pinsWarning.Code}", [.. pinsWarning.Arguments])
+            : null;
         IsEditable = isEditable;
         HasPlayers = report.Teams.Any(team => team.Positions.Any(position => !position.IsEmpty));
         foreach (var duel in Duels)
@@ -164,9 +223,121 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
                 ? new Localized("ResultsView.DuelMatchPoints", hostPoints, guestPoints)
                 : null;
         }
-        (EnteredLanes, TotalLanes) = report.LaneProgress();
-        ErrorCount = Rows().Count(row => row.Error is not null);
-        WarningCount = warnings.Count;
+        var (entered, total) = report.LaneProgress();
+        if (score.IsSuddenVictoryDraw)
+        {
+            total++;
+            entered += score.SuddenVictoryWinner is null ? 0 : 1;
+        }
+        (EnteredLanes, TotalLanes) = (entered, total);
+        ShowSuddenVictory(report, score, isEditable, replaceInput);
+        ErrorCount = Rows().Count(row => row.Error is not null) + SuddenVictoryRounds.Count(row => row.Error is not null);
+        WarningCount = warnings.Count + suddenVictoryWarnings.Count;
+    }
+
+    /// <summary>
+    /// the rows of the stored rounds of the Sudden Victory and, while the draw is undecided, a row for the next one;
+    /// the rows are kept, so the focus stays in its field when a round is stored
+    /// </summary>
+    private void ShowSuddenVictory(MatchReport report, MatchScore score, bool isEditable, bool replaceInput)
+    {
+        var stored = report.SuddenVictoryRounds;
+        var isLeftOver = stored.Count > 0 && !score.IsSuddenVictoryDraw;
+        HasSuddenVictory = score.IsSuddenVictoryDraw || isLeftOver;
+        IsSuddenVictoryLeftOver = isLeftOver;
+        HostTeamName = report.HostTeam.TeamName;
+        GuestTeamName = report.GuestTeam.TeamName;
+        SuddenVictoryWinner = score.SuddenVictoryWinner is { } winner
+            ? new Localized("ResultsView.SuddenVictoryWinner", report.GetTeam(winner).TeamName)
+            : null;
+        (SuddenVictoryHostPins, SuddenVictoryGuestPins) = stored.Count > 1 && report.SuddenVictoryPins is { } pins
+            ? (pins.Host, pins.Guest)
+            : ((int?)null, (int?)null);
+
+        var count = stored.Count + (score.IsSuddenVictoryDraw && isEditable && score.SuddenVictoryWinner is null ? 1 : 0);
+        if (replaceInput)
+        {
+            SuddenVictoryRounds.Clear();
+        }
+        // a row with input that is not stored stays while it can still be stored, like the lane rows; only the row of
+        // the next round can be, a row behind it (the round before was removed) would be stored with a lower number
+        var keepPending = isEditable && score is { IsSuddenVictoryDraw: true, SuddenVictoryWinner: null };
+        while (SuddenVictoryRounds.Count > count
+            && !(keepPending && SuddenVictoryRounds.Count == stored.Count + 1 && SuddenVictoryRounds[^1].HasPendingInput))
+        {
+            SuddenVictoryRounds.RemoveAt(SuddenVictoryRounds.Count - 1);
+        }
+        while (SuddenVictoryRounds.Count < count)
+        {
+            SuddenVictoryRounds.Add(new ResultSuddenVictoryRoundRow(SuddenVictoryRounds.Count + 1, OnSuddenVictoryInputChanged));
+        }
+        foreach (var row in SuddenVictoryRounds)
+        {
+            row.Show(row.Number <= stored.Count ? stored[row.Number - 1] : null, isEditable && !isLeftOver, replaceInput);
+        }
+    }
+
+    /// <summary>
+    /// stores a round of the Sudden Victory when both pins are entered; clearing both removes the last one
+    /// </summary>
+    private void OnSuddenVictoryInputChanged(ResultSuddenVictoryRoundRow row)
+    {
+        var pins = row.Evaluate();
+        if (row.HasPendingInput || pins == row.Stored)
+        {
+            ShowStored();
+            return;
+        }
+        if (pins is null && row.Number < SuddenVictoryRounds.Count(other => other.Stored is not null))
+        {
+            row.ShowStoreError(new Localized("ResultsView.SuddenVictoryNotLast"));
+            ShowStored();
+            return;
+        }
+
+        try
+        {
+            Change((_, report) =>
+            {
+                var stored = report.SuddenVictoryRounds;
+                if (pins is not { } entered)
+                {
+                    report.RemoveLastSuddenVictoryRound();
+                }
+                else if (row.Number <= stored.Count)
+                {
+                    report.ChangeSuddenVictoryRound(stored[row.Number - 1], entered.Host, entered.Guest);
+                }
+                else
+                {
+                    report.AddSuddenVictoryRound(entered.Host, entered.Guest);
+                }
+            }, () => _log.LogInformation("Sudden Victory of match report {Id} changed", ReportId));
+        }
+        catch (DomainValidationException exception)
+        {
+            _log.LogWarning("Sudden Victory of match report {Id} not stored: {Error}", ReportId, exception.Error);
+            row.ShowStoreError(exception.ToLocalizable());
+            ShowStored();
+        }
+    }
+
+    /// <summary>
+    /// removes the rounds of the Sudden Victory left from a draw that no longer exists
+    /// </summary>
+    [RelayCommand]
+    private void RemoveSuddenVictoryRounds()
+    {
+        try
+        {
+            Change((_, report) => report.RemoveSuddenVictoryRounds(),
+                () => _log.LogInformation("Sudden Victory of match report {Id} removed", ReportId));
+        }
+        catch (DomainValidationException exception)
+        {
+            _log.LogWarning("Sudden Victory of match report {Id} not removed: {Error}", ReportId, exception.Error);
+            Reload();
+        }
     }
 
     /// <summary>

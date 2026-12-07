@@ -32,6 +32,7 @@ public class MatchReport : Entity
 
     private readonly IList<MatchTeam> _teams = new List<MatchTeam>();
     private readonly IList<MatchChecklistItem> _checklistItems = new List<MatchChecklistItem>();
+    private readonly IList<SuddenVictoryRound> _suddenVictoryRounds = new List<SuddenVictoryRound>();
     // always set by the public constructor; the protected one is only used by NHibernate, which sets it
     private League _league = null!;
     private Association _association = null!;
@@ -52,6 +53,7 @@ public class MatchReport : Entity
     private int? _laneCount;
     private string? _refereeName;
     private string? _remarks;
+    private bool _suddenVictory;
 
     /// <summary>
     /// creates a report in progress with empty line-ups; league name, category, association name and
@@ -92,6 +94,7 @@ public class MatchReport : Entity
         _leagueName = league.Name;
         _leagueCategory = league.Category;
         MaxSubstitutionsPerTeam = MaxSubstitutionsFor(league, playersPerTeam);
+        _suddenVictory = league.SuddenVictory && GameSystemRules.For(gameSystem).HasSuddenVictory;
         CopyAssociationData(league.Association);
     }
 
@@ -168,6 +171,52 @@ public class MatchReport : Entity
     public virtual int MaxSubstitutionsPerTeam { get; protected set; }
 
     /// <summary>
+    /// a draw is decided by a Sudden Victory (Q115): copied from the league when the report is created or the
+    /// league is replaced, changeable for this report (not copied again by <see cref="RefreshMasterData"/>).
+    /// Turning it off keeps the entered <see cref="SuddenVictoryRounds"/>; they are ignored and reported as a warning.
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
+    /// <see cref="ValidationError.SuddenVictoryNotSupported"/></exception>
+    public virtual bool SuddenVictory
+    {
+        get => _suddenVictory;
+        set => _suddenVictory = Change(() => value && !Rules.HasSuddenVictory
+            ? throw new DomainValidationException(ValidationError.SuddenVictoryNotSupported)
+            : value);
+    }
+
+    /// <summary>
+    /// played rounds of the Sudden Victory, ordered by number (Q116)
+    /// </summary>
+    public virtual IReadOnlyList<SuddenVictoryRound> SuddenVictoryRounds => [.. _suddenVictoryRounds.OrderBy(s => s.Number)];
+
+    /// <summary>
+    /// result of the Sudden Victory: the pins of all its rounds added up, as a round on equal pins is continued
+    /// (Q117); null if no round is entered
+    /// </summary>
+    public virtual (int Host, int Guest)? SuddenVictoryPins => _suddenVictoryRounds.Count == 0
+        ? null
+        : (_suddenVictoryRounds.Sum(r => r.HostPins), _suddenVictoryRounds.Sum(r => r.GuestPins));
+
+    /// <summary>
+    /// the most pins a team can score in one round of the Sudden Victory: 3 full throws of each player of the last
+    /// round of the match
+    /// (DKBC SpO C 3.5); a round has at most half as many players as the venue has lanes and the rounds are
+    /// filled evenly (4 players on 6 lanes: 2 + 2, 6 players on 8 lanes: 3 + 3), the largest round counts if they
+    /// cannot be; all players if the lanes are unknown
+    /// </summary>
+    public virtual int MaxSuddenVictoryRoundPins
+    {
+        get
+        {
+            var perRound = LaneCount is { } lanes ? Math.Clamp(lanes / 2, 1, PlayersPerTeam) : PlayersPerTeam;
+            var rounds = (PlayersPerTeam + perRound - 1) / perRound;
+            var players = (PlayersPerTeam + rounds - 1) / rounds;
+            return players * GameSystemRules.SuddenVictoryThrowsPerPlayer * GameSystemRules.PinsPerThrow;
+        }
+    }
+
+    /// <summary>
     /// language of the printed report, e.g. "de-DE" (Q41)
     /// </summary>
     public virtual string CultureName { get; protected set; }
@@ -185,9 +234,9 @@ public class MatchReport : Entity
     public virtual Association Association => _association;
 
     /// <summary>
-    /// every match has a league, cups and friendly matches as well (Q82); setting the league copies its name
-    /// and category, and name and checklist of its association if that differs (answers of the old checklist
-    /// are lost). Game system and players per team stay unchanged (Q54).
+    /// every match has a league, cups and friendly matches as well (Q82); setting the league copies its name,
+    /// category and <see cref="SuddenVictory"/> setting, and name and checklist of its association if that differs
+    /// (answers of the old checklist are lost). Game system and players per team stay unchanged (Q54).
     /// </summary>
     /// <remarks>
     /// the age groups of the players are not determined again; call <see cref="RefreshMasterData"/>
@@ -205,6 +254,7 @@ public class MatchReport : Entity
             _leagueName = value.Name;
             _leagueCategory = value.Category;
             MaxSubstitutionsPerTeam = MaxSubstitutionsFor(value, PlayersPerTeam);
+            _suddenVictory = value.SuddenVictory && Rules.HasSuddenVictory;
             if (associationChanged)
             {
                 CopyAssociationData(value.Association);
@@ -430,6 +480,12 @@ public class MatchReport : Entity
     /// <inheritdoc cref="HostTablePoints"/>
     public virtual int? GuestTablePoints { get; protected set; }
 
+    /// <summary>
+    /// stored result (Q52, Q117): winner of a draw decided by Sudden Victory; null while in progress and for a match
+    /// without Sudden Victory
+    /// </summary>
+    public virtual MatchSide? SuddenVictoryWinner { get; protected set; }
+
     public virtual MatchTeam GetTeam(MatchSide side)
     {
         return _teams.Single(t => t.Side == Guard.Defined(side));
@@ -470,9 +526,103 @@ public class MatchReport : Entity
     /// scoring of the current lane results; positions without a player count with 0 pins (Q57), a team
     /// without any player counts as not entered, so the report cannot be finished
     /// </summary>
+    /// <remarks>
+    /// a draw of a report with <see cref="SuddenVictory"/> has no table points; the winner is the team with more pins in
+    /// all rounds of the Sudden Victory (<see cref="SuddenVictoryPins"/>, Q117)
+    /// </remarks>
     public virtual MatchScore Score()
     {
-        return Rules.Score(HostTeam.GetLaneResults(), GuestTeam.GetLaneResults());
+        var score = Rules.Score(HostTeam.GetLaneResults(), GuestTeam.GetLaneResults());
+        if (!SuddenVictory || !Rules.IsSuddenVictoryDraw(score))
+        {
+            return score;
+        }
+        return score with
+        {
+            Host = score.Host with { TablePoints = null },
+            Guest = score.Guest with { TablePoints = null },
+            IsSuddenVictoryDraw = true,
+            SuddenVictoryWinner = SuddenVictoryPins is { } pins ? SuddenVictoryRound.WinnerOf(pins.Host, pins.Guest) : null,
+        };
+    }
+
+    /// <summary>
+    /// adds the next round of the Sudden Victory; a round on equal pins is continued by another one (Q116)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
+    /// <see cref="ValidationError.SuddenVictoryNotPossible"/> (no Sudden Victory or no draw),
+    /// <see cref="ValidationError.SuddenVictoryAlreadyDecided"/>,
+    /// <see cref="ValidationError.SuddenVictoryPinsOutOfRange"/></exception>
+    public virtual SuddenVictoryRound AddSuddenVictoryRound(int hostPins, int guestPins)
+    {
+        CheckInProgress();
+        if (!Score().IsSuddenVictoryDraw)
+        {
+            throw new DomainValidationException(ValidationError.SuddenVictoryNotPossible);
+        }
+        var rounds = SuddenVictoryRounds;
+        if (rounds.Count > 0 && rounds[^1].Winner is not null)
+        {
+            throw new DomainValidationException(ValidationError.SuddenVictoryAlreadyDecided);
+        }
+        CheckSuddenVictoryPins(hostPins, guestPins);
+
+        var round = new SuddenVictoryRound(this, rounds.Count + 1, hostPins, guestPins);
+        _suddenVictoryRounds.Add(round);
+        return round;
+    }
+
+    /// <summary>
+    /// corrects the pins of a round of the Sudden Victory; a round followed by another must stay equal
+    /// </summary>
+    /// <exception cref="ArgumentException"><paramref name="round"/> is not one of this report</exception>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/>,
+    /// <see cref="ValidationError.SuddenVictoryNotPossible"/> (no Sudden Victory or no draw any more; left-over
+    /// rounds can only be removed), <see cref="ValidationError.SuddenVictoryPinsOutOfRange"/>,
+    /// <see cref="ValidationError.SuddenVictoryMustBeEqual"/></exception>
+    public virtual void ChangeSuddenVictoryRound(SuddenVictoryRound round, int hostPins, int guestPins)
+    {
+        ArgumentNullException.ThrowIfNull(round);
+        CheckInProgress();
+        if (!_suddenVictoryRounds.Contains(round))
+        {
+            throw new ArgumentException("The Sudden Victory round is not one of this match report", nameof(round));
+        }
+        if (!Score().IsSuddenVictoryDraw)
+        {
+            throw new DomainValidationException(ValidationError.SuddenVictoryNotPossible);
+        }
+        CheckSuddenVictoryPins(hostPins, guestPins);
+        if (hostPins != guestPins && round.Number < _suddenVictoryRounds.Count)
+        {
+            throw new DomainValidationException(ValidationError.SuddenVictoryMustBeEqual);
+        }
+        round.Change(hostPins, guestPins);
+    }
+
+    /// <summary>
+    /// removes the last round of the Sudden Victory, e.g. one entered by mistake; nothing happens if there is none
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual void RemoveLastSuddenVictoryRound()
+    {
+        CheckInProgress();
+        var rounds = SuddenVictoryRounds;
+        if (rounds.Count > 0)
+        {
+            _suddenVictoryRounds.Remove(rounds[^1]);
+        }
+    }
+
+    /// <summary>
+    /// removes all rounds of the Sudden Victory, e.g. those left from a draw that no longer exists
+    /// (<see cref="WarningCode.SuddenVictoryNotNeeded"/>)
+    /// </summary>
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
+    public virtual void RemoveSuddenVictoryRounds()
+    {
+        CheckInProgress();
+        _suddenVictoryRounds.Clear();
     }
 
     /// <summary>
@@ -485,8 +635,8 @@ public class MatchReport : Entity
     }
 
     /// <summary>
-    /// what is missing to finish the report (Q61): complete results, start and end time, the names of
-    /// both team captains
+    /// what is missing to finish the report (Q61): complete results, the winner of a Sudden Victory draw (Q118),
+    /// start and end time, the names of both team captains
     /// </summary>
     /// <returns>empty if the report can be finished</returns>
     public virtual IReadOnlyList<ValidationError> GetFinishErrors()
@@ -517,6 +667,7 @@ public class MatchReport : Entity
         GuestMatchPoints = score.Guest.MatchPoints;
         HostTablePoints = score.Host.TablePoints;
         GuestTablePoints = score.Guest.TablePoints;
+        SuddenVictoryWinner = score.SuddenVictoryWinner;
         State = MatchReportState.Finished;
     }
 
@@ -558,6 +709,7 @@ public class MatchReport : Entity
         GuestMatchPoints = null;
         HostTablePoints = null;
         GuestTablePoints = null;
+        SuddenVictoryWinner = null;
     }
 
     /// <summary>
@@ -599,6 +751,16 @@ public class MatchReport : Entity
         ? league.MaxSubstitutionsPerTeam
         : League.DefaultMaxSubstitutionsPerTeam(playersPerTeam);
 
+    /// <exception cref="DomainValidationException"><see cref="ValidationError.SuddenVictoryPinsOutOfRange"/></exception>
+    private void CheckSuddenVictoryPins(int hostPins, int guestPins)
+    {
+        var max = MaxSuddenVictoryRoundPins;
+        if (hostPins < 0 || guestPins < 0 || hostPins > max || guestPins > max)
+        {
+            throw new DomainValidationException(ValidationError.SuddenVictoryPinsOutOfRange, max);
+        }
+    }
+
     /// <exception cref="DomainValidationException"><see cref="ValidationError.MatchReportFinished"/></exception>
     protected virtual void CheckInProgress()
     {
@@ -611,6 +773,10 @@ public class MatchReport : Entity
         if (!score.IsComplete)
         {
             errors.Add(ValidationError.ResultsIncomplete);
+        }
+        if (score is { IsSuddenVictoryDraw: true, SuddenVictoryWinner: null })
+        {
+            errors.Add(ValidationError.SuddenVictoryRequired);
         }
         if (StartTime is null)
         {

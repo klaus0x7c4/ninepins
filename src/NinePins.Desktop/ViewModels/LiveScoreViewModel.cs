@@ -272,7 +272,8 @@ public sealed partial class LiveScoreViewModel : ViewModelBase
             : score.IsComplete || report.IsFinished ? LiveScoreState.Final
             : LiveScoreState.Live;
 
-        var stateLabel = new Localized(State switch
+        // a draw decided by Sudden Victory: its result or "open" instead of "final score" (Q118)
+        var stateLabel = (report.IsAborted ? null : ScoreBarViewModel.SuddenVictoryResult(report, score)) ?? new Localized(State switch
         {
             LiveScoreState.Aborted => "LiveScoreView.AbortedScore",
             LiveScoreState.Final => "LiveScoreView.FinalScore",

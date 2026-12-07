@@ -191,6 +191,18 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
     [ObservableProperty]
     public partial Choice<MatchKind> MatchType { get; set; } = Choice<MatchKind>.For(MatchKind.LeagueMatch);
 
+    /// <summary>
+    /// a draw is decided by a Sudden Victory (Q115); copied from the league, changeable while in progress
+    /// </summary>
+    [ObservableProperty]
+    public partial bool SuddenVictory { get; set; }
+
+    /// <summary>
+    /// the game system of the report has a Sudden Victory (120 throws)
+    /// </summary>
+    [ObservableProperty]
+    public partial bool CanHaveSuddenVictory { get; private set; }
+
     [ObservableProperty]
     public partial string? RefereeName { get; set; }
 
@@ -368,9 +380,12 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
     {
         if (value.Value is { } matchType)
         {
-            StoreUnlessShowing(nameof(MatchType), report => report.MatchType = matchType, _ => { });
+            StoreUnlessShowing(nameof(MatchType), report => report.MatchType = matchType, ShowStoredOnError);
         }
     }
+
+    partial void OnSuddenVictoryChanged(bool value) =>
+        StoreUnlessShowing(nameof(SuddenVictory), report => report.SuddenVictory = value, ShowStoredOnError);
 
     partial void OnRefereeNameChanged(string? value) =>
         StoreUnlessShowing(nameof(RefereeName), report => report.RefereeName = value, error => RefereeNameError = error);
@@ -495,6 +510,8 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
             EndTime = TimeInput.Format(report.EndTime);
         }
         MatchType = Choice<MatchKind>.For(report.MatchType);
+        CanHaveSuddenVictory = report.Rules.HasSuddenVictory;
+        SuddenVictory = report.SuddenVictory;
         if (RefereeNameError is null)
         {
             RefereeName = report.RefereeName;
@@ -652,6 +669,18 @@ public sealed partial class GameDataViewModel : MatchReportAreaViewModel
     /// a change after which the master data should be copied again
     /// </summary>
     private void SuggestRefresh() => IsRefreshSuggested = true;
+
+    /// <summary>
+    /// error handler of a choice without an error text (check box, list): shows the stored value again,
+    /// e.g. after the report was finished elsewhere
+    /// </summary>
+    private void ShowStoredOnError(ILocalizable? error)
+    {
+        if (error is not null)
+        {
+            ShowStored();
+        }
+    }
 
     private IEnumerable<(string Label, ILocalizable Error)> PendingFields()
     {

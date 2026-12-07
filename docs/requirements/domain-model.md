@@ -89,6 +89,8 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 - **Allowed substitutions per team** (Q108, `League.MaxSubstitutionsPerTeam`): defaulted from the players per team
   (6 → 2, 4 → 1), changeable for exceptions (youth, *VMM Senioren*: 2 with 4 players); only used
   for the warning `TooManySubstitutions`; copied into a new report (`MatchReport.MaxSubstitutionsPerTeam`).
+- **Sudden Victory on a draw** (Q115, `League.SuddenVictory`, 120 throws only, default off): e.g. for
+  the DKBC cup; copied into a new report (`MatchReport.SuddenVictory`) and changeable there.
 - The participating teams follow from the team registrations. The division (*Staffel*) is part of
   the name (no separate attribute for now).
 
@@ -207,6 +209,11 @@ former U18).
 - Derived: SP, MP, team totals, additional MP, final score, table points, placements – calculated
   live; when the report is finished, the result (total pins, SP, MP and TP per team) is stored in
   addition; reopening recalculates (Q52).
+- **Sudden Victory** (M5d, Q114–Q118): if the report has Sudden Victory and ends in a draw, one
+  Sudden Victory, recorded as one `SuddenVictoryRound` per played round (number, host pins, guest pins;
+  the pins of all rounds are added up), see
+  [game-systems.md](game-systems.md#sudden-victory-cup-matches). Finishing needs a decided one; the
+  winner is stored with the result (`SuddenVictoryWinner`), the table points stay empty.
 - Checklist items (yes/no), referee OK per team.
   The checklist depends on the association and the layout; the items from the Excel tool are the
   default list (see [excel-tool-analysis.md](excel-tool-analysis.md#checklist-yesno-per-item)).

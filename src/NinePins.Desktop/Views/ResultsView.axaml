@@ -157,6 +157,101 @@
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>
             </ItemsControl>
+
+            <!-- Sudden Victory of a draw (Q116, Q118): the pins per team, one row per round, the sum from the second round -->
+            <Border Classes="duel" IsVisible="{Binding HasSuddenVictory}">
+                <DockPanel>
+                    <Border DockPanel.Dock="Top" Classes="duelHeader">
+                        <DockPanel>
+                            <Border DockPanel.Dock="Right" Classes="chip"
+                                    IsVisible="{Binding SuddenVictoryWinner, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{i18n:Resx KeyBinding={Binding SuddenVictoryWinner}}" />
+                            </Border>
+                            <TextBlock Classes="duelTitle" Text="{i18n:Resx Term.SuddenVictory}" />
+                        </DockPanel>
+                    </Border>
+                    <StackPanel>
+                        <StackPanel Margin="14,8,14,0" Spacing="6">
+                            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx ResultsView.SuddenVictoryLead}"
+                                       IsVisible="{Binding !IsSuddenVictoryLeftOver}" />
+                            <TextBlock Classes="resultMessage warning" TextWrapping="Wrap"
+                                       Text="{i18n:Resx KeyBinding={Binding SuddenVictoryPinsWarning}}"
+                                       IsVisible="{Binding SuddenVictoryPinsWarning, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <StackPanel Spacing="6" IsVisible="{Binding IsSuddenVictoryLeftOver}">
+                                <TextBlock Classes="resultMessage warning" TextWrapping="Wrap"
+                                           Text="{i18n:Resx WarningCode.SuddenVictoryNotNeeded}" />
+                                <Button HorizontalAlignment="Left" Command="{Binding RemoveSuddenVictoryRoundsCommand}"
+                                        IsVisible="{Binding IsEditable}"
+                                        Content="{i18n:Resx ResultsView.RemoveSuddenVictoryRounds}" />
+                            </StackPanel>
+                        </StackPanel>
+                        <!-- each team on its side, as in the duels; one row per round holds both sides, so Enter goes
+                             from the host to the guest pins of the same round -->
+                        <Grid ColumnDefinitions="*,*" RowDefinitions="Auto,Auto,Auto">
+                            <Border Grid.RowSpan="3" Grid.Column="1" Classes="sideDivider" />
+                            <StackPanel Margin="14,6" Spacing="2">
+                                <TextBlock Classes="sideTag" Text="{i18n:Resx MatchSide.Host}" />
+                                <TextBlock FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding HostTeamName}" ToolTip.Tip="{Binding HostTeamName}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Margin="14,6" Spacing="2">
+                                <TextBlock Classes="sideTag" Text="{i18n:Resx MatchSide.Guest}" />
+                                <TextBlock FontWeight="Bold" FontSize="16" TextTrimming="CharacterEllipsis"
+                                           Text="{Binding GuestTeamName}" ToolTip.Tip="{Binding GuestTeamName}" />
+                            </StackPanel>
+                            <ItemsControl Grid.Row="1" Grid.ColumnSpan="2" Classes="lanes" Margin="0,0,0,8"
+                                          ItemsSource="{Binding SuddenVictoryRounds}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="vm:ResultSuddenVictoryRoundRow">
+                                        <Grid ColumnDefinitions="*,*">
+                                            <StackPanel Margin="14,2" Spacing="2">
+                                                <Grid Classes="laneRow" ColumnDefinitions="140,90">
+                                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Label}}" />
+                                                    <TextBox Grid.Column="1" Classes="cell" Tag="0"
+                                                             Text="{Binding HostPins, UpdateSourceTrigger=LostFocus}"
+                                                             IsReadOnly="{Binding !IsEditable}"
+                                                             Classes.invalid="{Binding IsHostInvalid}"
+                                                             Classes.won="{Binding IsHostWinner}"
+                                                             AutomationProperties.Name="{i18n:Resx MatchSide.Host}" />
+                                                </Grid>
+                                                <TextBlock Classes="resultMessage error" TextWrapping="Wrap"
+                                                           IsVisible="{Binding IsHostInvalid}"
+                                                           Text="{i18n:Resx KeyBinding={Binding Error}}" />
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Margin="14,2" Spacing="2">
+                                                <Grid Classes="laneRow" ColumnDefinitions="140,90">
+                                                    <TextBlock Text="{i18n:Resx KeyBinding={Binding Label}}" />
+                                                    <TextBox Grid.Column="1" Classes="cell" Tag="1"
+                                                             Text="{Binding GuestPins, UpdateSourceTrigger=LostFocus}"
+                                                             IsReadOnly="{Binding !IsEditable}"
+                                                             Classes.invalid="{Binding IsGuestInvalid}"
+                                                             Classes.won="{Binding IsGuestWinner}"
+                                                             AutomationProperties.Name="{i18n:Resx MatchSide.Guest}" />
+                                                </Grid>
+                                                <!-- an error of both values (e.g. "must be equal") is shown once, on the host side -->
+                                                <TextBlock Classes="resultMessage error" TextWrapping="Wrap"
+                                                           IsVisible="{Binding IsGuestOnlyInvalid}"
+                                                           Text="{i18n:Resx KeyBinding={Binding Error}}" />
+                                            </StackPanel>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                            <!-- the rounds are added up (Q117) -->
+                            <Grid Grid.Row="2" Classes="laneRow sum" Margin="14,0,14,8" ColumnDefinitions="140,90"
+                                  IsVisible="{Binding SuddenVictoryHostPins, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{i18n:Resx ResultsView.Sum}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SuddenVictoryHostPins}" />
+                            </Grid>
+                            <Grid Grid.Row="2" Grid.Column="1" Classes="laneRow sum" Margin="14,0,14,8" ColumnDefinitions="140,90"
+                                  IsVisible="{Binding SuddenVictoryGuestPins, Converter={x:Static ObjectConverters.IsNotNull}}">
+                                <TextBlock Text="{i18n:Resx ResultsView.Sum}" />
+                                <TextBlock Grid.Column="1" Text="{Binding SuddenVictoryGuestPins}" />
+                            </Grid>
+                        </Grid>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

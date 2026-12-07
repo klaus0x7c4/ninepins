@@ -321,6 +321,12 @@
   <data name="WarningCode.MatchEndsNextDay" xml:space="preserve">
     <value>The end of the match is before its start: did the match end on the next day?</value>
   </data>
+  <data name="WarningCode.SuddenVictoryNotNeeded" xml:space="preserve">
+    <value>A Sudden Victory is entered, but the match is no (longer a) draw with Sudden Victory.</value>
+  </data>
+  <data name="WarningCode.SuddenVictoryPinsTooHigh" xml:space="preserve">
+    <value>A round of the Sudden Victory has more pins than a team can score (at most {0}).</value>
+  </data>
   <data name="Common.Back" xml:space="preserve">
     <value>Back</value>
   </data>
@@ -869,6 +875,15 @@
   </data>
   <data name="LeagueForm.MaxSubstitutionsPerTeamHint" xml:space="preserve">
     <value>Only for the warning on too many substitutions. Usually 2 with 6 players and 1 with 4 players; exceptions e.g. in youth leagues.</value>
+  </data>
+  <data name="LeagueForm.Draw" xml:space="preserve">
+    <value>Draw</value>
+  </data>
+  <data name="LeagueForm.SuddenVictory" xml:space="preserve">
+    <value>Sudden Victory on a draw</value>
+  </data>
+  <data name="LeagueForm.SuddenVictoryHint" xml:space="preserve">
+    <value>E.g. in a cup: on equal MP and SP a Sudden Victory decides. Copied into new match reports and changeable there.</value>
   </data>
   <data name="LeagueForm.PlayersPerTeamCount.One" xml:space="preserve">
     <value>{0} player</value>
@@ -1614,6 +1629,27 @@
   <data name="ResultsView.LaneWarning" xml:space="preserve">
     <value>{0}: {1} Please check.</value>
   </data>
+  <data name="Term.SuddenVictory" xml:space="preserve">
+    <value>Sudden Victory</value>
+  </data>
+  <data name="ResultsView.SuddenVictoryLead" xml:space="preserve">
+    <value>Draw with equal MP and SP: the players of the last round of the match throw 3 full throws each on the lane they played last, the team with the highest total of pins wins. On equal pins they swap lanes with their opponents and play another round, the pins are added up. Warnings of the match do not count, warnings in the Sudden Victory count until its end. No substitution, no change of the coach.</value>
+  </data>
+  <data name="ResultsView.SuddenVictoryRound" xml:space="preserve">
+    <value>Round {0}</value>
+  </data>
+  <data name="ResultsView.SuddenVictoryWinner" xml:space="preserve">
+    <value>Winner: {0}</value>
+  </data>
+  <data name="ResultsView.PendingSuddenVictory" xml:space="preserve">
+    <value>Sudden Victory, {0}: {1}</value>
+  </data>
+  <data name="ResultsView.SuddenVictoryNotLast" xml:space="preserve">
+    <value>Only the last round can be deleted.</value>
+  </data>
+  <data name="ResultsView.RemoveSuddenVictoryRounds" xml:space="preserve">
+    <value>Remove Sudden Victory</value>
+  </data>
   <data name="ResultsView.Incomplete" xml:space="preserve">
     <value>incomplete, stored as soon as full pins, total pins and misses are entered</value>
   </data>
@@ -1842,6 +1878,9 @@
   <data name="FinishView.TablePointsValue" xml:space="preserve">
     <value>{0} : {1}</value>
   </data>
+  <data name="FinishView.SuddenVictoryValue" xml:space="preserve">
+    <value>{0} : {1} · Winner: {2}</value>
+  </data>
   <data name="FinishView.Reopened" xml:space="preserve">
     <value>Reopened</value>
   </data>
@@ -1866,11 +1905,39 @@
   <data name="ValidationError.MatchReportAborted" xml:space="preserve">
     <value>The match report is aborted. Please reopen it to change it.</value>
   </data>
+  <data name="ValidationError.SuddenVictoryNotSupported" xml:space="preserve">
+    <value>Sudden Victory exists only in the 120 throws game system.</value>
+  </data>
+  <data name="ValidationError.SuddenVictoryNotPossible" xml:space="preserve">
+    <value>A Sudden Victory is only played if a match with Sudden Victory ends in a draw (equal MP and SP).</value>
+  </data>
+  <data name="ValidationError.SuddenVictoryAlreadyDecided" xml:space="preserve">
+    <value>The Sudden Victory is already decided.</value>
+  </data>
+  <data name="ValidationError.SuddenVictoryPinsOutOfRange" xml:space="preserve">
+    <value>A team can score 0 to {0} pins in a round of the Sudden Victory.</value>
+  </data>
+  <data name="ValidationError.SuddenVictoryMustBeEqual" xml:space="preserve">
+    <value>This round is followed by another one, so it must be a draw.</value>
+  </data>
+  <data name="ValidationError.SuddenVictoryRequired" xml:space="preserve">
+    <value>The match is a draw and has to be decided by a Sudden Victory.</value>
+  </data>
   <data name="MatchReportView.AbortedBanner" xml:space="preserve">
     <value>The match was aborted, the report is read-only. Reopen it to continue or correct it.</value>
   </data>
   <data name="ScoreBar.AbortedScore" xml:space="preserve">
     <value>Score at the abort</value>
+  </data>
+  <data name="ScoreBar.SuddenVictoryScore" xml:space="preserve">
+    <value>FINAL SCORE · {0}</value>
+  </data>
+  <data name="MatchReportView.SuddenVictoryResult" xml:space="preserve">
+    <value>Sudden Victory {0} : {1}
+Winner: {2}</value>
+  </data>
+  <data name="MatchReportView.SuddenVictoryOpen" xml:space="preserve">
+    <value>Draw · Sudden Victory open</value>
   </data>
   <data name="FinishView.AbortMatch" xml:space="preserve">
     <value>Abort match</value>

@@ -46,6 +46,14 @@ public static class MatchReportWarnings
         {
             warnings.Add(MatchReportWarning.ForReport(WarningCode.MatchEndsNextDay));
         }
+        if (report.SuddenVictoryRounds.Count > 0 && !report.Score().IsSuddenVictoryDraw)
+        {
+            warnings.Add(MatchReportWarning.ForReport(WarningCode.SuddenVictoryNotNeeded));
+        }
+        if (report.SuddenVictoryRounds.Any(s => Math.Max(s.HostPins, s.GuestPins) > report.MaxSuddenVictoryRoundPins))
+        {
+            warnings.Add(MatchReportWarning.ForReport(WarningCode.SuddenVictoryPinsTooHigh, report.MaxSuddenVictoryRoundPins));
+        }
         if (report is { Duration: { } duration, LaneCount: { } laneCount })
         {
             var estimate = report.Rules.EstimatePlayingTime(report.PlayersPerTeam, laneCount);

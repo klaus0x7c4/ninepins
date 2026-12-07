@@ -71,6 +71,31 @@ match points, final score and table points once all results of the match are ent
 - The result texts of the Excel report ("Heimsieg / Auswärtssieg", "nach Mannschaftspunkten")
   are **not needed for now**; showing the TP is sufficient. Can be added later on demand.
 
+#### Sudden Victory (cup matches)
+
+Rules of the DKBC cup (DKBC SpO C 3.5, 6 players); the TKV cup (4 players) plays it with the same
+rules (Q119), the TKV Dfbst. 2.4.5.2 add that no substitution is possible in it.
+- Played only if the league plays with Sudden Victory (setting of the league, Q115) and the match
+  ends with **equal MP and equal SP** (6 players: 4 : 4 MP and 12 : 12 SP; 4 players: 3 : 3 MP and
+  8 : 8 SP, Q114).
+- The players of the **last round** (*Durchgang*) throw **3 full throws each** on the lane they
+  played last: 6 lanes → players 4–6, 4 lanes → players 5 and 6 (in general the last
+  *lanes ÷ 2* positions). The rounds are filled evenly, so a venue with more lanes than needed
+  uses only some of them (4 players on 6 lanes: two rounds of 2 players, 6 players on 8 lanes: two
+  rounds of 3 players). The team with more pins wins.
+- On equal pins the players swap the lanes they played last with their opponents and the Sudden
+  Victory is continued with another **round** (*Durchgang*) until it is decided; the pins of all
+  rounds are **added up**, it stays **one** Sudden Victory (the Excel templates of the pinsetter
+  maker have rows for up to five).
+- No substitution, no change of the coach; warnings of the match do not carry over (all players
+  start without), a warning in the Sudden Victory stays in its further rounds (C 3.5.2 Nr. 3).
+- Recorded per round of the Sudden Victory: the **pins per team** only (Q116); range per round 0 to
+  27 × players of the last round of the match (of the largest round if the players cannot be split
+  evenly).
+- Result (Q117): the final score stays (e.g. 4 : 4 MP, 12 : 12 SP); the Sudden Victory is shown with
+  the pins of all rounds added up, its **winner** wins the match, **no table points** are shown
+  (knock-out cup, no table).
+
 ### 100 throws
 
 - 100 throws per player = 2 lanes × 50 throws (25 full + 25 clearing per lane).
@@ -93,7 +118,9 @@ match points, final score and table points once all results of the match are ent
 
 Valid for all game systems:
 - Win → **2 : 0** TP for the winner, **0 : 2** for the loser.
-- Draw (equal MP in the 120 system, equal total pins in the 100/200 systems) → **1 : 1** TP.
+- Draw (equal MP in the 120 system, equal total pins in the 100/200 systems) → **1 : 1** TP;
+  in a match with Sudden Victory there is no draw and no TP (see
+  [Sudden Victory](#sudden-victory-cup-matches)).
 - In the league table the TP of all matches are added up (not part of stage 1).
 - **Table order** (Q71; DKBC SpO C 2.2.6 c, TKV Dfbst. 2.4.5.4, 2.8):
   - 120 throws: 1. TP plus (descending), 2. TP minus (ascending), 3. MP plus (descending). At the

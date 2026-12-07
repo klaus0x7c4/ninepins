@@ -20,7 +20,8 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
 | Duell | duel | 120 throws: player *n* of the host team against player *n* of the guest team, compared per set (SP) and as a whole (MP) |
 | Paarung | pairing | 100/200 throws: player *n* of the host team and player *n* of the guest team; no points of their own, only the team total counts. No established term in the sports regulations; the UI uses *Paarung* where the 120 system says *Duell* (code: `MatchPosition` with the same number) |
-| Durchgang | round | All players playing on the lanes of the venue at the same time (e.g. 4 players on 4 lanes), in all game systems; used to estimate the match duration |
+| Durchgang | round | All players playing on the lanes of the venue at the same time (e.g. 4 players on 4 lanes), in all game systems; used to estimate the match duration; also a round of the Sudden Victory |
+| Sudden Victory | Sudden Victory | Cup tie-break of the 120 system after equal MP and SP: the players of the last round throw 3 full throws each, the team total decides; on equal pins it is continued with another round (*Durchgang*, "1. Durchgang", "2. Durchgang", …) and the pins of all rounds are added up – it stays one Sudden Victory. Code: `League.SuddenVictory`, `MatchReport.SuddenVictory`, rounds `SuddenVictoryRound` |
 | Spielbericht | match report | The document this application produces |
 | Spiel abbrechen / abgebrochen | abort a match / aborted | State of a report whose match was abandoned (Q94); `MatchReportState.Aborted`, `MatchReport.Abort()` |
 | Spiel | match | A competition event between teams/players |

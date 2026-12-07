@@ -163,6 +163,220 @@ public class ResultsViewModelTests : DatabaseTestBase
     }
 
     [Fact]
+    public void Open_DrawWithoutSuddenVictory_NoCard()
+    {
+        EnterDraw(suddenVictory: false);
+
+        var results = Open().Results;
+
+        Assert.False(results.HasSuddenVictory);
+        Assert.Empty(results.SuddenVictoryRounds);
+        Assert.Equal("32/32", results.Progress);
+    }
+
+    [Fact]
+    public void Open_DrawWithSuddenVictory_CardWithRowAndOpenInBadge()
+    {
+        EnterDraw();
+
+        var page = Open();
+        var results = page.Results;
+
+        Assert.True(results.HasSuddenVictory);
+        Assert.Equal("ResultsView.SuddenVictoryRound", Assert.Single(results.SuddenVictoryRounds).Label.Get(_localizer));
+        Assert.True(results.SuddenVictoryRounds[0].IsEditable);
+        Assert.Equal("32/33", results.Progress);
+        Assert.False(results.IsComplete);
+        Assert.Null(results.SuddenVictoryWinner);
+        Assert.Equal("MatchReportView.SuddenVictoryOpen", page.ScoreBar.ScoreLabel?.Get(_localizer));
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_Equal_StoredAndNextRow()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        var row = results.SuddenVictoryRounds[0];
+
+        row.HostPins = "20";
+        row.GuestPins = "20";
+
+        Assert.Equal([(20, 20)], LoadReport().SuddenVictoryRounds.Select(s => (s.HostPins, s.GuestPins)));
+        Assert.Same(row, results.SuddenVictoryRounds[0]);
+        Assert.Equal(2, results.SuddenVictoryRounds.Count);
+        Assert.Equal("32/33", results.Progress);
+        Assert.Null(results.SuddenVictoryHostPins);
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_Decided_WinnerShownAndComplete()
+    {
+        EnterDraw();
+        var page = Open();
+        var results = page.Results;
+        var row = results.SuddenVictoryRounds[0];
+
+        row.HostPins = "25";
+        row.GuestPins = "22";
+
+        Assert.Single(results.SuddenVictoryRounds);
+        Assert.True(row.IsHostWinner);
+        Assert.Equal("ResultsView.SuddenVictoryWinner", results.SuddenVictoryWinner?.Get(_localizer));
+        Assert.Equal("33/33", results.Progress);
+        Assert.True(results.IsComplete);
+        Assert.Equal("ScoreBar.SuddenVictoryScore", page.ScoreBar.ScoreLabel?.Get(_localizer));
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_SecondRoundDecided_SumOfBothRoundsShown()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        results.SuddenVictoryRounds[0].HostPins = "20";
+        results.SuddenVictoryRounds[0].GuestPins = "20";
+
+        results.SuddenVictoryRounds[1].HostPins = "18";
+        results.SuddenVictoryRounds[1].GuestPins = "25";
+
+        Assert.Equal((38, 45), (results.SuddenVictoryHostPins, results.SuddenVictoryGuestPins));
+        Assert.True(results.SuddenVictoryRounds[1].IsGuestWinner);
+        Assert.True(results.IsComplete);
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_OnlyHostPins_PendingNotStored()
+    {
+        EnterDraw();
+        var results = Open().Results;
+
+        results.SuddenVictoryRounds[0].HostPins = "25";
+
+        Assert.Empty(LoadReport().SuddenVictoryRounds);
+        Assert.True(results.HasPendingInput);
+        Assert.Single(results.GetPendingInput());
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_DecidedByCorrectingLastRound_PendingNextRowRemoved()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        results.SuddenVictoryRounds[0].HostPins = "20";
+        results.SuddenVictoryRounds[0].GuestPins = "20";
+        results.SuddenVictoryRounds[1].HostPins = "25";
+
+        results.SuddenVictoryRounds[0].GuestPins = "22";
+
+        Assert.Single(results.SuddenVictoryRounds);
+        Assert.False(results.HasPendingInput);
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_TooManyPins_ErrorNotStored()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        var row = results.SuddenVictoryRounds[0];
+
+        row.HostPins = "55";
+        row.GuestPins = "20";
+
+        Assert.Empty(LoadReport().SuddenVictoryRounds);
+        Assert.Equal("ValidationError.SuddenVictoryPinsOutOfRange", row.Error?.Get(_localizer));
+        Assert.Equal(1, results.ErrorCount);
+        Assert.Equal("55", row.HostPins);
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_LastCleared_Removed()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        var row = results.SuddenVictoryRounds[0];
+        row.HostPins = "25";
+        row.GuestPins = "22";
+
+        row.HostPins = null;
+        row.GuestPins = null;
+
+        Assert.Empty(LoadReport().SuddenVictoryRounds);
+        Assert.Single(results.SuddenVictoryRounds);
+        Assert.False(results.HasPendingInput);
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_EarlierOneCleared_ErrorNotRemoved()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        var first = results.SuddenVictoryRounds[0];
+        first.HostPins = "20";
+        first.GuestPins = "20";
+        results.SuddenVictoryRounds[1].HostPins = "25";
+        results.SuddenVictoryRounds[1].GuestPins = "22";
+
+        first.HostPins = null;
+        first.GuestPins = null;
+
+        Assert.Equal(2, LoadReport().SuddenVictoryRounds.Count);
+        Assert.Equal("ResultsView.SuddenVictoryNotLast", first.Error?.Get(_localizer));
+    }
+
+    [Fact]
+    public void SuddenVictoryInput_LastClearedWithPendingNextRow_NextRowDiscarded()
+    {
+        EnterDraw();
+        var results = Open().Results;
+        var first = results.SuddenVictoryRounds[0];
+        first.HostPins = "20";
+        first.GuestPins = "20";
+        results.SuddenVictoryRounds[1].HostPins = "25";
+
+        first.HostPins = null;
+        first.GuestPins = null;
+
+        Assert.Empty(LoadReport().SuddenVictoryRounds);
+        Assert.Same(first, Assert.Single(results.SuddenVictoryRounds));
+        Assert.False(results.HasPendingInput);
+    }
+
+    [Fact]
+    public void Open_SuddenVictoryPinsTooHighAfterLaneCountLowered_WarningShownAndCounted()
+    {
+        EnterDraw();
+        InTransaction(session =>
+        {
+            var report = session.Get<MatchReport>(_reportId);
+            report.LaneCount = 4;
+            report.AddSuddenVictoryRound(54, 50);
+            report.LaneCount = 2;
+        });
+
+        var results = Open().Results;
+
+        Assert.Equal("WarningCode.SuddenVictoryPinsTooHigh", results.SuddenVictoryPinsWarning?.Get(_localizer));
+        Assert.Equal(1, results.WarningCount);
+    }
+
+    [Fact]
+    public void RemoveSuddenVictoryRoundsCommand_LeftFromCorrectedResult_Removed()
+    {
+        EnterDraw();
+        var page = Open();
+        var results = page.Results;
+        results.SuddenVictoryRounds[0].HostPins = "25";
+        results.SuddenVictoryRounds[0].GuestPins = "22";
+        Enter(results.Duels[0].Host.Lanes[0], "60", "95", "1");
+        Assert.True(results.IsSuddenVictoryLeftOver);
+        Assert.False(results.SuddenVictoryRounds[0].IsEditable);
+
+        results.RemoveSuddenVictoryRoundsCommand.Execute(null);
+
+        Assert.Empty(LoadReport().SuddenVictoryRounds);
+        Assert.False(results.HasSuddenVictory);
+    }
+
+    [Fact]
     public async Task LeavePage_PendingInputCorrect_StaysInResults()
     {
         var page = Open();
@@ -265,12 +479,27 @@ public class ResultsViewModelTests : DatabaseTestBase
         lane.Misses = misses;
     }
 
+    /// <summary>
+    /// both teams with the results of the sample host team: a draw with 3 : 3 MP and 8 : 8 SP
+    /// </summary>
+    private void EnterDraw(bool suddenVictory = true)
+    {
+        InTransaction(session =>
+        {
+            var report = session.Get<MatchReport>(_reportId);
+            report.SuddenVictory = suddenVictory;
+            MatchReportTestData.EnterResults(report.HostTeam, ScoringTestData.Sample4PlayersHost);
+            MatchReportTestData.EnterResults(report.GuestTeam, ScoringTestData.Sample4PlayersHost);
+        });
+    }
+
     private MatchReport LoadReport()
     {
         using var session = Database.OpenSession();
         var report = session.Get<MatchReport>(_reportId);
         _ = report.Teams.SelectMany(team => team.Positions).SelectMany(position => position.Lanes).ToList();
         _ = report.Teams.SelectMany(team => team.Positions).SelectMany(position => position.Players).ToList();
+        _ = report.SuddenVictoryRounds;
         return report;
     }
 }

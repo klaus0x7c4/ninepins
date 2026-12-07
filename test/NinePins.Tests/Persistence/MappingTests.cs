@@ -29,6 +29,7 @@ public sealed class MappingTests : DatabaseTestBase
         {
             AllClubPlayersEligible = true,
             MatchType = MatchKind.CupMatch,
+            SuddenVictory = true,
         };
         var team = new Team("KSV Musterstadt I", club);
         var registration = team.Register(league);
@@ -51,6 +52,7 @@ public sealed class MappingTests : DatabaseTestBase
         Assert.Equal("TKX", loadedRegistration.League.Association.Abbreviation);
         Assert.True(loadedRegistration.League.AllClubPlayersEligible);
         Assert.Equal(MatchKind.CupMatch, loadedRegistration.League.MatchType);
+        Assert.True(loadedRegistration.League.SuddenVictory);
         Assert.Equal(6, loadedRegistration.League.PlayersPerTeam);
         Assert.Equal(2, loadedRegistration.PlayingRights.Count);
         var loadedPlayer = loadedRegistration.PlayingRights.Single(r => !r.IsGuestPlayer).Player;

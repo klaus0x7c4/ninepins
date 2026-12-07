@@ -112,6 +112,19 @@ internal sealed class MatchReportTestData
         return report;
     }
 
+    /// <summary>
+    /// report of a cup match with Sudden Victory and 4 players that ended in a draw (both teams with the results of
+    /// the host team of the sample report: 3 : 3 MP, 8 : 8 SP), ready to be finished except for the Sudden Victory
+    /// </summary>
+    public static MatchReport CreateSuddenVictoryDraw(MatchReportTestData? data = null)
+    {
+        data ??= new MatchReportTestData();
+        data.League.SuddenVictory = true;
+        var report = CreateSampleReport(data);
+        EnterResults(report.GuestTeam, ScoringTestData.Sample4PlayersHost);
+        return report;
+    }
+
     public static void EnterResults(MatchTeam team, IReadOnlyList<IReadOnlyList<LaneResult?>> results)
     {
         for (var position = 0; position < results.Count; position++)

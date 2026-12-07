@@ -237,9 +237,40 @@ Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); question
   "B für A in der Einspielzeit" besides "B für A ab Wurf N" (Q109)
 - ☑ Stand-in marker `[E]`/`[OE]` optional: association setting, default off (Q112)
 
+## M5d – Sudden Victory (cup matches, 120 throws)
+Rules: DKBC SpO C 3.5 (game-systems.md "Sudden Victory"); decisions Q114–Q119.
+Version 0.5.3 when M5d is done (Q79).
+- ☑ League setting *Sudden Victory on a draw* (`League.SuddenVictory`, only 120 throws, default
+  off), field in the league form; copied into a new report (`MatchReport.SuddenVictory`) and
+  changeable in the area *1 Game* while the report is in progress (Q115)
+- ☑ Domain: entity `SuddenVictoryRound` (number, host pins, guest pins) as a child of the report, one
+  per played round of the one Sudden Victory, the pins added up (`SuddenVictoryPins`);
+  `AddSuddenVictoryRound` / `ChangeSuddenVictoryRound` / `RemoveLastSuddenVictoryRound` (and
+  `RemoveSuddenVictoryRounds` for leftovers). Allowed only if the report has Sudden Victory, all
+  results are entered, MP and SP are equal and every earlier round was equal; pins per round 0 to
+  27 × players of the last round (rounds of at most half the lanes of the venue, filled evenly), all
+  players if unknown (Q116)
+- ☑ Scoring: `MatchScore` gets the Sudden Victory winner; the final score stays (e.g. 4 : 4,
+  12 : 12 SP), table points are empty for a match decided by Sudden Victory and while it is still
+  undecided (Q117); a report with Sudden Victory and a draw counts as complete only with a winner
+- ☑ Finishing: a missing or undecided Sudden Victory is listed under *Still missing*; the winner is
+  stored with the result (`SuddenVictoryWinner`, cleared when reopened, Q52); a Sudden Victory
+  left from a draw that no longer exists (results corrected) is a warning and offered for removal
+- ☑ Persistence: migration (columns at `League` and `MatchReport`, table `SuddenVictoryRound`),
+  round-trip tests
+- ☑ UI area *3 Results*: card *Sudden Victory* below the duels, shown when the report has Sudden
+  Victory, all results are entered and it is a draw; one row per round ("1. Durchgang": host
+  pins, guest pins), the next row appears while it is still equal, the sum from the second round; Enter/Tab run
+  on from the last result field into the card; the tab badge counts it as open until decided (Q118)
+- ☑ Show it in the score bar and in the result of the area *4 Finish* ("4 : 4 · Sudden Victory
+  45 : 42" with the pins of all rounds, winner), and in the live score window (Q118)
+- ☑ Texts German/English, unit tests of domain, scoring and view models
+- ☐ PDF: Sudden Victory block on the report – done with M6 (Q118)
+
 ## M6 – PDF export
 Before M6: clarify how reports are submitted (Q113: TKV upload, Sportwinner, PDF vs. Excel).
-- ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players)
+- ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players), with the
+  Sudden Victory block (M5d)
 - ☐ Layout selection
 - ☐ Export a match report as PDF; finishing a report opens the PDF preview (Q90)
 - ☐ Tally sheet (*Abrechnungsblatt*) as PDF/print, available at any time; positions without a player are printed without a name (Q85)

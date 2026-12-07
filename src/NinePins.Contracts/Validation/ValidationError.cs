@@ -150,4 +150,17 @@ public enum ValidationError
     MatchReportAborted = 68,
     /// <summary>league: the allowed substitutions per team are not between 0 and the players per team (Q108)</summary>
     SubstitutionsOutOfRange = 69,
+    /// <summary>a Sudden Victory is only played in the game systems that have one (120 throws, Q114)</summary>
+    SuddenVictoryNotSupported = 70,
+    /// <summary>a Sudden Victory is only entered if the report has Sudden Victory and all results are entered with
+    /// a draw (equal MP and SP, Q114)</summary>
+    SuddenVictoryNotPossible = 71,
+    /// <summary>the Sudden Victory already has a winner, no further round is played</summary>
+    SuddenVictoryAlreadyDecided = 72,
+    /// <summary>pins of a round of the Sudden Victory below 0 or above the maximum; argument: maximum pins per team</summary>
+    SuddenVictoryPinsOutOfRange = 73,
+    /// <summary>a round of the Sudden Victory followed by another one must have equal pins</summary>
+    SuddenVictoryMustBeEqual = 74,
+    /// <summary>finish: the match ended in a draw and is not yet decided by a Sudden Victory (Q118)</summary>
+    SuddenVictoryRequired = 75,
 }

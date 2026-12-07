@@ -20,6 +20,19 @@ internal sealed class Throws120GameSystem : GameSystemRules
         MinTotalPinsPerLane: 70, MaxTotalPinsPerLane: 180, MaxFullPinsPerLane: 120, MaxClearingPinsPerLane: 75,
         MaxMissesPerLane: 10, WarningLimits.DefaultMaxDurationFactor);
 
+    public override bool HasSuddenVictory => true;
+
+    /// <summary>
+    /// equal MP and equal SP (6 players 4 : 4 / 12 : 12, 4 players 3 : 3 / 8 : 8, DKBC SpO C 3.5, Q114)
+    /// </summary>
+    public override bool IsSuddenVictoryDraw(MatchScore score)
+    {
+        ArgumentNullException.ThrowIfNull(score);
+        return score.IsComplete
+            && score.Host.MatchPoints == score.Guest.MatchPoints
+            && score.Host.SetPoints == score.Guest.SetPoints;
+    }
+
     private protected override MatchScore ScoreMatch(TeamLanes host, TeamLanes guest)
     {
         var hostPositions = new List<PositionScore>();
