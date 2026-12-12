@@ -412,7 +412,7 @@
     <value>About NinePins</value>
   </data>
   <data name="AboutView.Description" xml:space="preserve">
-    <value>Match reports for nine-pin bowling, team competitions</value>
+    <value>Match reports for nine-pin bowling teams</value>
   </data>
   <data name="AboutView.Program" xml:space="preserve">
     <value>Program</value>
