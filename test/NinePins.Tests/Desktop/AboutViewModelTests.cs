@@ -52,6 +52,7 @@ public class AboutViewModelTests
     {
         Assert.False(string.IsNullOrWhiteSpace(AboutViewModel.Author));
         Assert.StartsWith("Copyright", AboutViewModel.Copyright, StringComparison.Ordinal);
+        Assert.Equal("https://github.com/klaus0x7c4/ninepins", AboutViewModel.ProjectUrl);
     }
 
     [Fact]

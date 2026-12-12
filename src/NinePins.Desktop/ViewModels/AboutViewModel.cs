@@ -77,6 +77,9 @@ public sealed partial class AboutViewModel : PageViewModel
     public static string Copyright =>
         typeof(AboutViewModel).Assembly.GetCustomAttribute<AssemblyCopyrightAttribute>()?.Copyright ?? string.Empty;
 
+    public static string ProjectUrl =>
+        typeof(AboutViewModel).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>().FirstOrDefault(a => a.Key == "ProjectUrl")?.Value ?? string.Empty;
+
     public static string License => AppLicense;
 
     public static string Runtime => SupportInfo.Runtime;

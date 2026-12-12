@@ -27,7 +27,7 @@
             <Border Classes="section">
                 <StackPanel Spacing="10">
                     <TextBlock Classes="sectionTitle" Text="{i18n:Resx AboutView.Program}" />
-                    <Grid Classes="keyValue" RowDefinitions="Auto,Auto,Auto,Auto">
+                    <Grid Classes="keyValue" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto" SharedSizeGroup="Key" />
                             <ColumnDefinition />
@@ -50,6 +50,11 @@
 
                         <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx AboutView.Copyright}" />
                         <SelectableTextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{x:Static vm:AboutViewModel.Copyright}" />
+
+                        <TextBlock Grid.Row="4" Classes="key" Text="{i18n:Resx AboutView.ProjectPage}" />
+                        <HyperlinkButton Grid.Row="4" Grid.Column="1" HorizontalAlignment="Left"
+                                         Content="{x:Static vm:AboutViewModel.ProjectUrl}"
+                                         NavigateUri="{x:Static vm:AboutViewModel.ProjectUrl}" />
                     </Grid>
                 </StackPanel>
             </Border>

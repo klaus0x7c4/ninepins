@@ -76,8 +76,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ About page (from the settings and the footer): program, version with commit and build date,
   author, license, support information with *Copy* and *Open* for the data and log folder,
   third-party components from the embedded `ThirdPartyComponents.json`, license texts on a page of
-  their own; tests that the list matches the shipped packages (ADR-0018); the project page follows
-  once it exists
+  their own; tests that the list matches the shipped packages (ADR-0018);
+  the project page is shown from `PackageProjectUrl` in `Directory.Build.props`
 - ☑ First-time setup when no venue exists: step 1 venue, step 2 first association with the default
   checklist (Q81); stored together with the current season and the league "Freundschaftsspiel"
   (Q82) when finished, an interrupted setup starts again
