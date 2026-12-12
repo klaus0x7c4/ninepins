@@ -25,7 +25,7 @@ Start here for context:
 
 - **Language:** the user writes in German. Everything inside the repository (code, comments,
   commit messages, docs, ADRs) is written in **English**. The UI is **multilingual (German and
-  English)**. UI texts are never hard-coded: use the localization infrastructure in
+  English)**. Exception: the user-facing first part of `README.md` is German. UI texts are never hard-coded: use the localization infrastructure in
   `src/NinePins.Desktop/I18n/` (`Resx` markup extension, `ILocalizer`, `ILocalizable`; ADR-0009) –
   do not invent another localization mechanism.
 - **Do not guess.** When requirements, domain rules or technical choices are unclear, ask the user
