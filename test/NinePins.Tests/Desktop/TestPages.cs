@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
@@ -90,7 +91,8 @@ internal static class TestPages
     }
 
     public static MatchReportViewModel CreateMatchReport(Database database, IDialogService? dialogs = null, TimeProvider? time = null,
-        NavigationService? navigation = null, MatchReportNotifier? notifier = null, ILiveScoreWindows? liveScoreWindows = null)
+        NavigationService? navigation = null, MatchReportNotifier? notifier = null, ILiveScoreWindows? liveScoreWindows = null,
+        ILauncherService? launcher = null, AppPaths? paths = null)
     {
         var shownDialogs = dialogs ?? new FakeDialogs();
         var today = time ?? TimeProvider.System;
@@ -103,7 +105,9 @@ internal static class TestPages
             new GameDataViewModel(database, shownDialogs, today, NullLogger<GameDataViewModel>.Instance),
             new LineUpViewModel(database, shownDialogs, today, NullLogger<LineUpViewModel>.Instance),
             new ResultsViewModel(database, today, NullLogger<ResultsViewModel>.Instance),
-            new FinishViewModel(database, shownDialogs, today, NullLogger<FinishViewModel>.Instance));
+            new FinishViewModel(database, shownDialogs,
+                new NinePinsReportDocument(NullLogger<NinePinsReportDocument>.Instance, NullLogger<LocalizerBase>.Instance, Version),
+                launcher ?? new FakeLauncher(), paths ?? Paths, today, NullLogger<FinishViewModel>.Instance));
     }
 
     public static AboutViewModel CreateAbout(
@@ -133,17 +137,25 @@ internal sealed class FakeLiveScoreWindows : ILiveScoreWindows
 }
 
 /// <summary>
-/// remembers the opened folders instead of starting the file manager
+/// remembers the opened folders and files instead of starting a program
 /// </summary>
 internal sealed class FakeLauncher : ILauncherService
 {
     public List<string> OpenedFolders { get; } = [];
+
+    public List<string> OpenedFiles { get; } = [];
 
     public bool Succeeds { get; set; } = true;
 
     public Task<bool> OpenFolderAsync(string path)
     {
         OpenedFolders.Add(path);
+        return Task.FromResult(Succeeds);
+    }
+
+    public Task<bool> OpenFileAsync(string path)
+    {
+        OpenedFiles.Add(path);
         return Task.FromResult(Succeeds);
     }
 }

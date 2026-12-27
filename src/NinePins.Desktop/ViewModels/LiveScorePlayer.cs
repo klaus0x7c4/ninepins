@@ -57,4 +57,7 @@ public sealed record LiveScoreRow(LiveScorePlayer Host, LiveScorePlayer Guest);
 /// a team on the live score window: the name in the team band and its totals below the players
 /// </summary>
 /// <param name="SetPoints">null without set points (100/200 throws)</param>
-public sealed record LiveScoreTeam(string Name, int FullPins, int ClearingPins, int Misses, decimal? SetPoints);
+/// <param name="DuelMatchPoints">
+/// match points of the decided duels, without the additional ones for the team total pins; null in the 100/200 systems
+/// </param>
+public sealed record LiveScoreTeam(string Name, int FullPins, int ClearingPins, int Misses, decimal? SetPoints, decimal? DuelMatchPoints);

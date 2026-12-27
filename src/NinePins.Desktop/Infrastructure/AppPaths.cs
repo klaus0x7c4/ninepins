@@ -50,6 +50,11 @@ public sealed class AppPaths
 
     public string DatabaseFile => Path.Combine(DataDirectory, "ninepins.db");
 
+    /// <summary>
+    /// created PDFs, opened from here in the PDF program of the PC; created when the first one is saved
+    /// </summary>
+    public string DocumentDirectory => Path.Combine(DataDirectory, "documents");
+
     public string LogDirectory => Path.Combine(DataDirectory, "logs");
 
     /// <summary>

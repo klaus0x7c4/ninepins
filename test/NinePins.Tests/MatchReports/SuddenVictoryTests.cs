@@ -106,6 +106,34 @@ public sealed class SuddenVictoryTests
     }
 
     [Fact]
+    public void Score_MoreMatchPoints_WinnerByMatchPoints()
+    {
+        _data.League.SuddenVictory = true;
+        var report = MatchReportTestData.CreateSampleReport(_data);
+
+        Assert.Equal(new MatchWinner(MatchSide.Guest, WinCriterion.MatchPoints), report.Score().Winner);
+    }
+
+    [Fact]
+    public void Score_EqualMatchPointsMoreSetPoints_WinnerBySetPoints()
+    {
+        var report = MatchReportTestData.CreateSetPointsWin(_data);
+
+        var score = report.Score();
+
+        Assert.Equal((3m, 3m, 8.5m, 7.5m), (score.Host.MatchPoints, score.Guest.MatchPoints, score.Host.SetPoints, score.Guest.SetPoints));
+        Assert.False(score.IsSuddenVictoryDraw);
+        Assert.Equal((null, null), (score.Host.TablePoints, score.Guest.TablePoints));
+        Assert.Equal(new MatchWinner(MatchSide.Host, WinCriterion.SetPoints), score.Winner);
+    }
+
+    [Fact]
+    public void Score_MatchWithoutSuddenVictory_NoWinner()
+    {
+        Assert.Null(MatchReportTestData.CreateSampleReport(_data).Score().Winner);
+    }
+
+    [Fact]
     public void Score_ResultsMissing_NoSuddenVictoryDraw()
     {
         _data.League.SuddenVictory = true;

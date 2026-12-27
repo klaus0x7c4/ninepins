@@ -15,7 +15,7 @@ We record significant architecture and technology decisions as ADRs
 | [0004](0004-nhibernate-with-sqlite.md) | Persistence with NHibernate, FluentNHibernate and SQLite | Accepted |
 | [0005](0005-logging-with-serilog.md) | Logging with Serilog | Accepted |
 | [0006](0006-database-migrations-with-fluentmigrator.md) | Database migrations with FluentMigrator | Accepted |
-| [0007](0007-pdf-generation-with-questpdf.md) | PDF generation with QuestPDF | Accepted |
+| [0007](0007-pdf-generation-with-questpdf.md) | PDF generation with QuestPDF | Superseded by 0023 |
 | [0008](0008-dependency-injection.md) | Dependency injection with Microsoft.Extensions.DependencyInjection | Accepted |
 | [0009](0009-localization-with-resx.md) | Localization with resx resources and the Resx markup extension | Accepted |
 | [0010](0010-mit-license.md) | MIT license | Accepted |
@@ -31,3 +31,4 @@ We record significant architecture and technology decisions as ADRs
 | [0020](0020-match-report-ui.md) | Match report UI: report page, immediate saving, result entry and dialogs | Accepted |
 | [0021](0021-avalonia-build-telemetry-opt-out.md) | Opt out of Avalonia's build-time telemetry | Accepted |
 | [0022](0022-live-score-window.md) | Live score window: one window per report, updates from the stored report, scaling to the window | Accepted |
+| [0023](0023-documents-as-xlsx-templates-with-officeimo.md) | Documents as xlsx templates filled with OfficeIMO | Accepted |

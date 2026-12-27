@@ -527,22 +527,32 @@ public class MatchReport : Entity
     /// without any player counts as not entered, so the report cannot be finished
     /// </summary>
     /// <remarks>
-    /// a draw of a report with <see cref="SuddenVictory"/> has no table points; the winner is the team with more pins in
-    /// all rounds of the Sudden Victory (<see cref="SuddenVictoryPins"/>, Q117)
+    /// a report with <see cref="SuddenVictory"/> has a winner and no table points (Q129); the winner of a draw is the team
+    /// with more pins in all rounds of the Sudden Victory (<see cref="SuddenVictoryPins"/>, Q117)
     /// </remarks>
     public virtual MatchScore Score()
     {
         var score = Rules.Score(HostTeam.GetLaneResults(), GuestTeam.GetLaneResults());
-        if (!SuddenVictory || !Rules.IsSuddenVictoryDraw(score))
+        if (!SuddenVictory || !score.IsComplete)
         {
             return score;
         }
+        score = score with { Host = score.Host with { TablePoints = null }, Guest = score.Guest with { TablePoints = null } };
+        if (!Rules.IsSuddenVictoryDraw(score))
+        {
+            return score with
+            {
+                Winner = score.Host.MatchPoints != score.Guest.MatchPoints
+                    ? new MatchWinner(score.Host.MatchPoints > score.Guest.MatchPoints ? MatchSide.Host : MatchSide.Guest, WinCriterion.MatchPoints)
+                    : new MatchWinner(score.Host.SetPoints > score.Guest.SetPoints ? MatchSide.Host : MatchSide.Guest, WinCriterion.SetPoints),
+            };
+        }
+        var winner = SuddenVictoryPins is { } pins ? SuddenVictoryRound.WinnerOf(pins.Host, pins.Guest) : null;
         return score with
         {
-            Host = score.Host with { TablePoints = null },
-            Guest = score.Guest with { TablePoints = null },
             IsSuddenVictoryDraw = true,
-            SuddenVictoryWinner = SuddenVictoryPins is { } pins ? SuddenVictoryRound.WinnerOf(pins.Host, pins.Guest) : null,
+            SuddenVictoryWinner = winner,
+            Winner = winner is { } side ? new MatchWinner(side, WinCriterion.SuddenVictory) : null,
         };
     }
 

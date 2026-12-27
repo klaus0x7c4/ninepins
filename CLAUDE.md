@@ -41,6 +41,7 @@ src/        production projects
   NinePins.NHib/        persistence: NHibernate + FluentNHibernate mappings/conventions, DB migrations
   NinePins.Desktop/     Avalonia UI desktop app (Windows/Linux), MVVM
     Assets/             fonts, icon, third-party license texts (shipped with the app)
+    Documents/          printed documents (ADR-0023), one class per document; Templates/ has the xlsx files
     I18n/               localization (resx texts, Resx markup extension)
     Infrastructure/     services without UI: navigation, dialogs, clipboard/launcher, logging,
                         paths, version, support information, embedded licenses
@@ -82,7 +83,8 @@ dotnet run --project src/NinePins.Desktop
   schema change is a new migration numbered with its creation time `yyyyMMddHHmm`, released
   migrations are never edited; mapping conventions and storage formats (GUIDs/dates as text in
   `UNIQUEIDENTIFIER`/`DATE` columns) in ADR-0014
-- PDF: QuestPDF, one class per exchangeable layout (ADR-0007)
+- Documents (TKV upload file, PDFs): xlsx templates filled with OfficeIMO, PDF rendered from the
+  same workbook, one class per document (ADR-0023)
 - DI: Microsoft.Extensions.DependencyInjection (ADR-0008)
 - Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)
 - Logging: Serilog behind `Microsoft.Extensions.Logging`, size-based rolling files in

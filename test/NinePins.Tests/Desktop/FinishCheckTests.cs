@@ -174,6 +174,29 @@ public class FinishCheckTests : DatabaseTestBase
         Assert.Equal(MatchSide.Guest, LoadReport().SuddenVictoryWinner);
         Assert.Null(page.Finish.TablePoints);
         Assert.Equal("FinishView.SuddenVictoryValue", page.Finish.SuddenVictory?.Get(_localizer));
+        Assert.Equal("WinCriterion.SuddenVictory", page.Finish.Winner?.Get(_localizer));
+    }
+
+    [Fact]
+    public async Task FinishCommand_SuddenVictoryNotNeeded_WinnerInsteadOfTablePoints()
+    {
+        Complete();
+        InTransaction(session =>
+        {
+            var report = session.Get<MatchReport>(_reportId);
+            report.SuddenVictory = true;
+            report.HostTeam.GetPosition(1).SetLaneResult(1, new LaneResult(100, 151, 1));
+            report.GuestTeam.GetPosition(1).SetLaneResult(1, new LaneResult(100, 150, 1));
+        });
+        var page = Open();
+
+        await page.Finish.FinishCommand.ExecuteAsync(null);
+
+        Assert.Null(LoadReport().HostTablePoints);
+        Assert.Null(page.Finish.TablePoints);
+        Assert.Null(page.Finish.SuddenVictory);
+        Assert.Equal("WinCriterion.MatchPoints", page.Finish.Winner?.Get(_localizer));
+        Assert.Equal("ScoreBar.WinnerScore", page.ScoreBar.ScoreLabel?.Get(_localizer));
     }
 
     [Fact]

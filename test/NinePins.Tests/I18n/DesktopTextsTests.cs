@@ -13,6 +13,9 @@ public class DesktopTextsTests
 
     [Theory]
     [InlineData("Common.Ok")]
+    [InlineData("FinishView.PdfFailedTitle")]
+    [InlineData("FinishView.PdfNotWritten")]
+    [InlineData("FinishView.PdfNotOpened")]
     [InlineData("MessageBoxView.Details")]
     [InlineData("MessageBoxView.CopyDetails")]
     [InlineData("MessageBoxView.DetailsCopied")]

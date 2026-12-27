@@ -265,15 +265,65 @@ Version 0.5.3 when M5d is done (Q79).
 - ☑ Show it in the score bar and in the result of the area *4 Finish* ("4 : 4 · Sudden Victory
   45 : 42" with the pins of all rounds, winner), and in the live score window (Q118)
 - ☑ Texts German/English, unit tests of domain, scoring and view models
-- ☐ PDF: Sudden Victory block on the report – done with M6 (Q118)
+- ☑ Winner and what decided it (MP, SP or Sudden Victory) instead of table points in the score bar and the
+  area *4 Finish* for every match with Sudden Victory (Q129)
+- ☐ Sudden Victory block on the report (TKV upload file) – done with M6 (Q118); the NinePins report has it
 
-## M6 – PDF export
-Before M6: clarify how reports are submitted (Q113: TKV upload, Sportwinner, PDF vs. Excel).
-- ☐ Layout mechanism + default layout modelled on the DKB report (4 and 6 players), with the
-  Sudden Victory block (M5d)
-- ☐ Layout selection
-- ☐ Export a match report as PDF; finishing a report opens the PDF preview (Q90)
+## M6 – Documents: NinePins report, association templates and printouts
+Decided: Q113, ADR-0023 (xlsx templates filled with OfficeIMO, PDF rendered from the same workbook;
+spike on branch `spike/officeimo`). Every match has a **NinePins match report** (PDF only, Q126);
+association templates such as the TKV report come in addition. DKBC/Sportwinner left out for now. Questions to the TKV
+support pending (Q125, not blocking).
+Version 0.6.0 (Q79).
+
+Basics:
+- ☑ Add OfficeIMO (`OfficeIMO.Excel`, `OfficeIMO.Excel.Pdf`, 4.0.1, version pinned) and the
+  third-party list entry (OfficeIMO; ADR-0018)
+- ☑ PDFs are written to `documents` in the data folder and opened in the PDF program of the PC, which
+  prints and saves them (no preview in NinePins)
+
+NinePins match report (Q126):
+- ☑ First complete report: 120 throws, 6 players (`NinePinsReportDocument`), opened with *Open as PDF* from
+  the finished report; with substitutes, checklist, remarks, signatures and Sudden Victory
+- ☑ Layout checked and adjusted by the product owner, before it is used for the other templates
+- ☑ 120 throws, 4 players: the same template with the blocks 5 and 6 hidden, as in the report of the TKV
+- ☑ Matches with Sudden Victory: the winner and what decided it instead of the table points (Q129)
+- ☑ NinePins version at the bottom of the page and in the document properties of the PDF
+- ☑ Saved as PDF/A-2u for archiving, as plain PDF if that is not possible (ADR-0023)
+- ☑ Fonts of its own for the PDF (Liberation Sans and Serif), so it looks the same on every PC (ADR-0023)
+- ☑ 100/200 throws (4 or 6 players, 200 throws only 6): one shared template, the 120-throw layout without SP, MP
+  and team total points (Q130)
+- ☑ Cell mapping with tests for every supported combination of game system and players per team;
+  includes substitutes, checklist, remarks, signatures and the Sudden Victory block (Q118)
+- ☐ Save/print as PDF from every finished report, whatever the association; no xlsx export
+- ☐ Finishing a report opens the PDF preview (Q90): the association's report if there is a template for
+  the association and game system, otherwise the NinePins report; the other one stays available from the
+  finished report (Q127)
+
+Association template TKV (120 throws):
+- ☐ Clarify how NinePins recognizes that a TKV template applies (Q128)
+- ☐ TKV report templates for 4 and 6 players (120 throws), made from report files uploaded to the
+  TKV results service and emptied (no personal data; the document properties name the creator and
+  last editor); keep the hidden template marker in `A2` (white text, e.g. `ManuSP-08.03-2026`), the
+  hidden rows of positions 5–6 in the 4-player report and the placement helper columns `AG`/`AH`;
+  embedded resources
+- ☐ Cell mapping of the TKV report: header, line-up with player ID and birth month/year, lanes, sums,
+  SP, MP, placement, table points, checklist, referee OK, remarks, names; value encodings as in the
+  uploaded files (dates as Excel dates, player ID as a number; a lost duel MP `0`, not `0.001`, ADR-0023); tests against the uploaded
+  files; Sudden Victory block of cup matches (M5d, Q118) – where the template has no rows for it yet,
+  to be clarified
+- ☐ Save the upload file (xlsx) when finishing or from the finished report, and open the upload page
+  of the TKV results service (manual upload; accepted risk: verified by a real upload)
+- ☐ PDF of the TKV report for printing and signing
+
+Other printouts:
 - ☐ Tally sheet (*Abrechnungsblatt*) as PDF/print, available at any time; positions without a player are printed without a name (Q85)
+- ☐ Line-up sheet (*Mannschaftsaufstellung*) as PDF/print, signed on paper before the match, so
+  disputes or replays can rely on it: one layout for all associations (based on the TKV and DKBC
+  forms, no logo): league, host, guest, start, date; per team one row per position (players per team)
+  with the players entered so far, always four empty rows for the reserves *E*, coach/attendant with *ADV-Nr.*;
+  time and signature of both teams and of the referee with *ADV-Nr.*; everything not in NinePins is
+  filled in by hand; available in every game system (Q120–Q124)
 
 ## Cross-cutting
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)

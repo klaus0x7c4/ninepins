@@ -827,7 +827,7 @@ function fmtDiff(x){
 function scorebar(R, sc){
   const H = sc.sides.host, G = sc.sides.guest, ru = RULES[R.sys], df = sc.diff;
   const side = (s, T, cls) => `<div class="sb-team ${cls}"><span class="sb-name">${esc(team(T.team).name)}</span>
-    ${ru.sp ? `<span class="sb-stats"><span class="st"><b>${num(s.tot.g)}</b><small>Kegel</small></span><span class="st"><b>${pts(s.tot.sp)}</b><small>SP</small></span>${sc.extra ? `<span class="st"><b>+${sc.extra[cls==='guest'?1:0]}</b><small>MP Kegel</small></span>` : ''}</span>` : ''}</div>`;
+    ${ru.sp ? `<span class="sb-stats"><span class="st"><b>${num(s.tot.g)}</b><small>Kegel</small></span><span class="st"><b>${pts(s.tot.sp)}</b><small>SP</small></span>${sc.extra ? `<span class="st"><b>+${sc.extra[cls==='guest'?1:0]}</b><small>KP</small></span>` : ''}</span>` : ''}</div>`;
   let mid;
   if(ru.sp){ const mp = sc.final || [H.tot.mp, G.tot.mp];
     mid = `<div class="sb-score"><b>${pts(mp[0])}</b><span>:</span><b>${pts(mp[1])}</b></div><div class="sb-lbl">${sc.final ? `Endstand · TP ${sc.tp[0]} : ${sc.tp[1]}` : 'Zwischenstand MP'}</div>`; }

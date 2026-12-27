@@ -17,7 +17,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Bahnanlage | venue | Facility with several lanes (usually 2 or 4, sometimes more 6, 8, ...); code: `Venue`, once per installation |
 | Satz | set | Playing one lane (full throws followed by clearers). In code: *lane* (`MatchLane`, `LaneCount`) for all game systems. Shown numbered in playing order – 120 throws: *1. Satz*, *2. Satz*, …; 100/200 throws: *Bahn 1*, *Bahn 2*, … The physical lane of the venue is not recorded (Q93) |
 | Satzpunkt (SP) | set point | Awarded per lane in the international system |
-| Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel / team result |
+| Mannschaftspunkt (MP) | match point *(tbd)* | Awarded per player duel; the points for the team total pins are called *Kegelpunkte* (see there) |
 | Duell | duel | 120 throws: player *n* of the host team against player *n* of the guest team, compared per set (SP) and as a whole (MP) |
 | Paarung | pairing | 100/200 throws: player *n* of the host team and player *n* of the guest team; no points of their own, only the team total counts. No established term in the sports regulations; the UI uses *Paarung* where the 120 system says *Duell* (code: `MatchPosition` with the same number) |
 | Durchgang | round | All players playing on the lanes of the venue at the same time (e.g. 4 players on 4 lanes), in all game systems; used to estimate the match duration; also a round of the Sudden Victory |
@@ -66,9 +66,9 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Staffelleiter / Spielleiter | league manager *(tbd)* | Prepares schedule and player lists |
 | Spielart | match type | League match, cup match, international match, club match; code: enum `MatchKind` (property `MatchReport.MatchType`) |
 | Tabellenpunkte | table points | Points for the league table (winner 2 : 0) |
-| Kegelpunkte (Zusatz-MP) | additional match points *(tbd)* | 2 MP for the team with more total pins |
+| Kegelpunkt (KP) | additional match point *(tbd)* | The 2 points for the team with more total pins (1 : 1 on equal pins); they count towards the final score like MP. German texts always say *Kegelpunkt(e)*, or *KP* where space is short – never "Zusatz-MP" or "MP Kegel" |
 | Platzierung (Pl.) / Platzziffer (Pz) | placement *(tbd)* | Rank of a player within the team |
-| Endstand | final score | Sum of MP, e.g. 2.0 : 6.0 |
+| Endstand | final score | Sum of MP including the KP, e.g. 2.0 : 6.0 |
 | Heimsieg / Auswärtssieg | home win / away win | |
 | Ergebnisdienst | results service | Online service of the association (e.g. TKV) |
 | Bahnabnahme(-urkunde) | lane certification | Certificate with expiry date |

@@ -1,6 +1,6 @@
 # 0007. PDF generation with QuestPDF
 
-- Status: Accepted
+- Status: Superseded by [0023](0023-documents-as-xlsx-templates-with-officeimo.md)
 - Date: 2026-10-09
 
 ## Context

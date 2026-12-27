@@ -6,6 +6,7 @@ using NHibernate.Linq;
 using NinePins.Contracts;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.NHib;
@@ -21,6 +22,9 @@ namespace NinePins.Desktop.ViewModels;
 public sealed partial class FinishViewModel : MatchReportAreaViewModel
 {
     private readonly IDialogService _dialogs;
+    private readonly NinePinsReportDocument _document;
+    private readonly ILauncherService _launcher;
+    private readonly AppPaths _paths;
     private readonly TimeProvider _time;
     private readonly ILogger<FinishViewModel> _log;
 
@@ -31,14 +35,21 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
     // the names of the registered players by team and league (LoadRegisteredNames)
     private readonly Dictionary<(Guid TeamId, Guid LeagueId), IReadOnlyList<string>> _registeredNames = [];
 
-    public FinishViewModel(Database database, IDialogService dialogs, TimeProvider time, ILogger<FinishViewModel> log)
+    public FinishViewModel(Database database, IDialogService dialogs, NinePinsReportDocument document, ILauncherService launcher,
+        AppPaths paths, TimeProvider time, ILogger<FinishViewModel> log)
         : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(document);
+        ArgumentNullException.ThrowIfNull(launcher);
+        ArgumentNullException.ThrowIfNull(paths);
         ArgumentNullException.ThrowIfNull(time);
         ArgumentNullException.ThrowIfNull(log);
 
         _dialogs = dialogs;
+        _document = document;
+        _launcher = launcher;
+        _paths = paths;
         _time = time;
         _log = log;
     }

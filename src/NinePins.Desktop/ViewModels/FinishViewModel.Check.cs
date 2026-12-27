@@ -4,6 +4,7 @@ using Microsoft.Extensions.Logging;
 using NinePins.Contracts;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 
@@ -130,10 +131,16 @@ public sealed partial class FinishViewModel
     public partial ILocalizable? TablePoints { get; private set; }
 
     /// <summary>
-    /// a draw decided by Sudden Victory: "25 : 22 · Winner: …" instead of the table points (Q117, Q118)
+    /// a draw decided by Sudden Victory: "25 : 22" (Q117, Q118)
     /// </summary>
     [ObservableProperty]
     public partial ILocalizable? SuddenVictory { get; private set; }
+
+    /// <summary>
+    /// "Winner by set points: …" of a match with Sudden Victory, instead of the table points (Q129)
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? Winner { get; private set; }
 
     [ObservableProperty]
     public partial ILocalizable? Pins { get; private set; }
@@ -203,6 +210,41 @@ public sealed partial class FinishViewModel
             await ChangeStateAsync("finished", CannotFinishTitle, report => report.Finish());
         }
     }
+
+    /// <summary>
+    /// creates the match report as PDF from the stored report and opens it in the PDF program of the PC, where it
+    /// can be printed and saved
+    /// </summary>
+    [RelayCommand]
+    private async Task OpenPdfAsync()
+    {
+        string file;
+        try
+        {
+            // the first PDF takes about two seconds
+            file = await Task.Run(() =>
+            {
+                using var session = Database.OpenSession();
+                return _document.SavePdf(LoadReport(session), _paths.DocumentDirectory);
+            });
+        }
+        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
+        {
+            // only the type: the message contains the file name with the teams
+            _log.LogWarning("PDF of match report {Id} not written: {Error}", ReportId, exception.GetType().Name);
+            await ShowPdfFailedAsync(new Localized("FinishView.PdfNotWritten"));
+            return;
+        }
+
+        _log.LogInformation("PDF of match report {Id} created", ReportId);
+        if (!await _launcher.OpenFileAsync(file))
+        {
+            await ShowPdfFailedAsync(new Localized("FinishView.PdfNotOpened", file));
+        }
+    }
+
+    private Task ShowPdfFailedAsync(ILocalizable text) => _dialogs.ShowAsync(new MessageBoxViewModel(
+        MessageBoxKind.Warning, new Localized("FinishView.PdfFailedTitle"), text, [MessageBoxButton.Ok()]));
 
     [RelayCommand]
     private async Task ReopenAsync()
@@ -370,15 +412,17 @@ public sealed partial class FinishViewModel
         SetPoints = report is { HostSetPoints: { } hostSetPoints, GuestSetPoints: { } guestSetPoints }
             ? new Localized("MatchReportsView.MatchPointsResult", hostSetPoints, guestSetPoints)
             : null;
-        TablePoints = report is { HostTablePoints: { } hostTablePoints, GuestTablePoints: { } guestTablePoints }
+        // reports finished before Q129 can have stored table points in spite of the Sudden Victory
+        TablePoints = report is { SuddenVictory: false, HostTablePoints: { } hostTablePoints, GuestTablePoints: { } guestTablePoints }
             ? new Localized("FinishView.TablePointsValue", hostTablePoints, guestTablePoints)
             : null;
         Pins = report is { HostTotalPins: { } hostPins, GuestTotalPins: { } guestPins }
             ? new Localized("MatchReportsView.PinsResult", hostPins, guestPins)
             : null;
-        SuddenVictory = report is { IsFinished: true, SuddenVictoryWinner: { } winner, SuddenVictoryPins: { } pins }
-            ? new Localized("FinishView.SuddenVictoryValue", pins.Host, pins.Guest, report.GetTeam(winner).TeamName)
+        SuddenVictory = report is { IsFinished: true, SuddenVictoryWinner: not null, SuddenVictoryPins: { } pins }
+            ? new Localized("FinishView.SuddenVictoryValue", pins.Host, pins.Guest)
             : null;
+        Winner = report.IsFinished ? ScoreBarViewModel.WinnerText(report, report.Score()) : null;
         Reopened = report.ReopenCount > 0 ? new Localized("FinishView.ReopenedValue", report.ReopenCount) : null;
 
         AbortedScore = null;

@@ -125,6 +125,26 @@ internal sealed class MatchReportTestData
         return report;
     }
 
+    /// <summary>
+    /// report of a cup match with Sudden Victory and 4 players that the host team won by set points: 3 : 3 MP,
+    /// 8.5 : 7.5 SP and equal pins
+    /// </summary>
+    public static MatchReport CreateSetPointsWin(MatchReportTestData? data = null)
+    {
+        var report = CreateSuddenVictoryDraw(data);
+        // the host wins two lanes of the first duel, the guest one lane of the second duel
+        SetLane(report.HostTeam, 1, 1, 151);
+        SetLane(report.GuestTeam, 1, 1, 150);
+        SetLane(report.HostTeam, 1, 2, 151);
+        SetLane(report.GuestTeam, 1, 2, 150);
+        SetLane(report.HostTeam, 2, 1, 150);
+        SetLane(report.GuestTeam, 2, 1, 152);
+        return report;
+
+        static void SetLane(MatchTeam team, int position, int lane, int totalPins) =>
+            team.GetPosition(position).SetLaneResult(lane, new LaneResult(100, totalPins, 1));
+    }
+
     public static void EnterResults(MatchTeam team, IReadOnlyList<IReadOnlyList<LaneResult?>> results)
     {
         for (var position = 0; position < results.Count; position++)

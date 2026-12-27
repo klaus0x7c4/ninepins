@@ -1,0 +1,98 @@
+using NinePins.Desktop.I18n;
+using NinePins.Desktop.Infrastructure;
+using NinePins.Desktop.ViewModels;
+using NinePins.Tests.GameSystems;
+using NinePins.Tests.MatchReports;
+using NinePins.Tests.Persistence;
+
+namespace NinePins.Tests.Desktop;
+
+/// <summary>
+/// opening the PDF of a finished report in the area "Finish"
+/// </summary>
+public sealed class FinishPdfTests : DatabaseTestBase
+{
+    private readonly AppPaths _paths = new(Path.Combine(Path.GetTempPath(), "NinePins.Tests", $"FinishPdf-{Guid.NewGuid():N}"));
+    private readonly FakeDialogs _dialogs = new();
+    private readonly FakeLauncher _launcher = new();
+    private readonly NoopLocalizer _localizer = new();
+
+    [Fact]
+    public async Task OpenPdfCommand_FinishedReport_PdfOpened()
+    {
+        var finish = OpenFinishedReport();
+        try
+        {
+            await finish.OpenPdfCommand.ExecuteAsync(null);
+
+            var file = Assert.Single(_launcher.OpenedFiles);
+            Assert.Equal(_paths.DocumentDirectory, Path.GetDirectoryName(file));
+            Assert.True(File.Exists(file));
+            Assert.Empty(_dialogs.Shown);
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task OpenPdfCommand_NoPdfProgram_MessageWithFile()
+    {
+        _launcher.Succeeds = false;
+        var finish = OpenFinishedReport();
+        try
+        {
+            await finish.OpenPdfCommand.ExecuteAsync(null);
+
+            Assert.Equal("FinishView.PdfNotOpened", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task OpenPdfCommand_FileCannotBeWritten_MessageAndNothingOpened()
+    {
+        var finish = OpenFinishedReport();
+        // a file in place of the data folder: the folder for the PDF cannot be created
+        Directory.CreateDirectory(Path.GetDirectoryName(_paths.DataDirectory)!);
+        await File.WriteAllTextAsync(_paths.DataDirectory, string.Empty, TestContext.Current.CancellationToken);
+        try
+        {
+            await finish.OpenPdfCommand.ExecuteAsync(null);
+
+            Assert.Equal("FinishView.PdfNotWritten", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
+            Assert.Empty(_launcher.OpenedFiles);
+        }
+        finally
+        {
+            File.Delete(_paths.DataDirectory);
+        }
+    }
+
+    private FinishViewModel OpenFinishedReport()
+    {
+        var data = new MatchReportTestData(playersPerTeam: 6);
+        var report = data.CreateReportWithLineUp();
+        MatchReportTestData.EnterResults(report.HostTeam, ScoringTestData.Team(6, 4));
+        MatchReportTestData.EnterResults(report.GuestTeam, ScoringTestData.Team(6, 4));
+        report.StartTime = new TimeOnly(12, 45);
+        report.EndTime = new TimeOnly(16, 10);
+        report.HostTeam.CaptainName = "Mustermann";
+        report.GuestTeam.CaptainName = "Beispiel";
+        report.Finish();
+        Save([data.Association, data.HostClub, data.GuestClub, data.Season, data.League, .. data.HostPlayers, .. data.GuestPlayers,
+            data.HostTeam, data.GuestTeam, report]);
+
+        var navigation = new NavigationService();
+        navigation.Start(TestPages.CreateStart(navigation, Database, _dialogs));
+        var page = TestPages.CreateMatchReport(Database, _dialogs, navigation: navigation, launcher: _launcher, paths: _paths);
+        page.ReportId = report.Id;
+        page.SelectedArea = MatchReportArea.Finish;
+        navigation.NavigateToAsync(page).GetAwaiter().GetResult();
+        return page.Finish;
+    }
+}

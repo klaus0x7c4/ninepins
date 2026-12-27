@@ -197,7 +197,7 @@ table.players{width:100%;table-layout:fixed;border-collapse:separate;border-spac
         <li>Es gibt so viele Zeilen, wie die Mannschaften Spieler haben (4 oder 6). Ein Ersatzspieler steht als „Name 1 / Name 2“ in derselben Zeile; eine unbesetzte Position bleibt mit „nicht besetzt“ stehen.</li>
         <li>Mannschaftsfarben aus der App: Heim im Petrol der App, Gast in Schiefer.</li>
         <li>Die Spalte <b>Wurf</b> wird immer angezeigt. Bei der Eingabe von Hand zeigt sie die Würfe der eingetragenen Sätze/Bahnen (z. B. 60 nach zwei Sätzen); später kommt der Wert live von der Bahnanlage.</li>
-        <li>Die Differenz zählt wie in der Ergebnisleiste der Eingabe nur Sätze/Bahnen, die auf beiden Seiten eingetragen sind (Q84). Die 2 Zusatz-MP erscheinen erst, wenn alle Ergebnisse da sind.</li>
+        <li>Die Differenz zählt wie in der Ergebnisleiste der Eingabe nur Sätze/Bahnen, die auf beiden Seiten eingetragen sind (Q84). Die 2 Kegelpunkte erscheinen erst, wenn alle Ergebnisse da sind.</li>
       </ul>
     </section>
     <section>
@@ -361,7 +361,7 @@ table.players{width:100%;table-layout:fixed;border-collapse:separate;border-spac
     const unit = is120?'Sätzen':'Bahnen', perLane = is120?'Sätze':'Bahnen';
     let mid;
     if(is120){
-      const extra = s.extra ? (s.extra[0]===1 ? 'Zusatz-MP 1 : 1' : `Zusatz-MP (2) an ${s.extra[0]?HOST:GUEST}`) : 'Zusatz-MP (2) nach dem letzten Satz';
+      const extra = s.extra ? (s.extra[0]===1 ? 'Kegelpunkte 1 : 1' : `Kegelpunkte (2) an ${s.extra[0]?HOST:GUEST}`) : 'Kegelpunkte (2) nach dem letzten Satz';
       mid = `<div class="mid"><small>Kegel gesamt</small><b>${s.tH} : ${s.tG}</b>
         <span>Differenz ${diffTxt}${lead?' für '+lead:''}</span><span>${extra}</span>
         <span>${live?`${s.played} von ${s.total} ${unit} gespielt`:'alle '+s.total+' '+perLane+' gespielt'}</span></div>`;

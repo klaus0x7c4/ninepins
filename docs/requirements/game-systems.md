@@ -64,12 +64,12 @@ match points, final score and table points once all results of the match are ent
 - **Match point (MP) per duel:** the player with more SP wins 1 MP. At **2:2 SP** the player with
   **more total pins** wins the MP; if total pins are also equal, each gets **0.5 MP**.
 - **Additional team MP:** the team with **more total pins gets 2 additional MP**
-  (*"Kegelpunkte"* on the report). Equal team totals → **1 : 1**.
+  (German always *Kegelpunkte*, KP). Equal team totals → **1 : 1**.
 - Total MP per match: 4 players → 4 + 2 = 6, 6 players → 6 + 2 = 8.
 - **Final score** (*Endstand*): sum of MP, e.g. `2.0 : 6.0`. The team with more MP wins.
 - **Table points** (*Tabellenpunkte*, TP): see [below](#table-points).
-- The result texts of the Excel report ("Heimsieg / Auswärtssieg", "nach Mannschaftspunkten")
-  are **not needed for now**; showing the TP is sufficient. Can be added later on demand.
+- The result texts of the Excel report ("Heimsieg / Auswärtssieg") are **not needed for now**; showing
+  the TP is sufficient. Matches with Sudden Victory name the winner instead, see below.
 
 #### Sudden Victory (cup matches)
 
@@ -95,6 +95,9 @@ rules (Q119), the TKV Dfbst. 2.4.5.2 add that no substitution is possible in it.
 - Result (Q117): the final score stays (e.g. 4 : 4 MP, 12 : 12 SP); the Sudden Victory is shown with
   the pins of all rounds added up, its **winner** wins the match, **no table points** are shown
   (knock-out cup, no table).
+- Every match with Sudden Victory has a winner, also if none is needed (Q129): the team with more MP,
+  on equal MP the one with more SP, on equal MP and SP the winner of the Sudden Victory. The report
+  shows *"Sieger nach Mannschaftspunkten / Satzpunkten / Sudden Victory ist \<team\>"* and no table points.
 
 ### 100 throws
 

@@ -86,6 +86,7 @@ public sealed partial class ScoreBarViewModel : ViewModelBase
         ScoreLabel = report.IsAborted ? new Localized("ScoreBar.AbortedScore")
             : SuddenVictoryResult(report, score) is { } suddenVictory
                 ? score.SuddenVictoryWinner is null ? suddenVictory : new Localized("ScoreBar.SuddenVictoryScore", suddenVictory)
+            : WinnerText(report, score) is { } winner ? new Localized("ScoreBar.WinnerScore", winner)
             : score is { IsComplete: true, Host.TablePoints: { } hostTablePoints, Guest.TablePoints: { } guestTablePoints }
                 ? new Localized("ScoreBar.FinalScore", hostTablePoints, guestTablePoints)
                 : new Localized(HasSetPoints ? "ScoreBar.IntermediateMatchPoints" : "ScoreBar.IntermediatePins");
@@ -114,6 +115,14 @@ public sealed partial class ScoreBarViewModel : ViewModelBase
             ? new Localized("MatchReportView.SuddenVictoryResult", pins.Host, pins.Guest, report.GetTeam(winner).TeamName)
             : new Localized("MatchReportView.SuddenVictoryOpen");
     }
+
+    /// <summary>
+    /// "Winner by set points: KSV Musterstadt I" of a match with Sudden Victory (Q129); null for any other match and
+    /// while undecided
+    /// </summary>
+    internal static ILocalizable? WinnerText(MatchReport report, MatchScore score) => score.Winner is { } winner
+        ? new Localized($"WinCriterion.{winner.Criterion}", report.GetTeam(winner.Side).TeamName)
+        : null;
 
     private static ILocalizable Pins(int pins) => new Localized("MatchReportView.PinsValue", pins);
 

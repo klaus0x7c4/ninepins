@@ -275,39 +275,41 @@
             <Setter Property="CornerRadius" Value="13" />
             <Setter Property="ClipToBounds" Value="True" />
         </Style>
-        <Style Selector="Border.cardHeader">
-            <Setter Property="Padding" Value="19,7" />
+        <!-- the team color at the top instead of the name, which stands large in the team band -->
+        <Style Selector="Border.strip">
+            <Setter Property="Height" Value="8" />
         </Style>
-        <Style Selector="Border.cardHeader TextBlock">
-            <Setter Property="FontSize" Value="21.6" />
-            <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            <Setter Property="Foreground" Value="{DynamicResource NpLiveTeamInkBrush}" />
-        </Style>
-        <Style Selector="Border.cardHeader.guest TextBlock">
-            <Setter Property="HorizontalAlignment" Value="Right" />
+        <!-- the row with the points is tinted in the team color -->
+        <Style Selector="Border.tint">
+            <Setter Property="Opacity" Value="0.13" />
         </Style>
         <Style Selector="TextBlock.statValue">
-            <Setter Property="FontSize" Value="48" />
+            <Setter Property="FontSize" Value="70" />
             <Setter Property="FontWeight" Value="Bold" />
             <Setter Property="HorizontalAlignment" Value="Center" />
         </Style>
+        <Style Selector="UniformGrid.points TextBlock.statValue">
+            <Setter Property="FontSize" Value="82" />
+        </Style>
         <Style Selector="TextBlock.statLabel">
-            <Setter Property="FontSize" Value="15" />
-            <Setter Property="LetterSpacing" Value="2" />
+            <Setter Property="FontSize" Value="24" />
             <Setter Property="Foreground" Value="{DynamicResource NpLiveMutedBrush}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
+        </Style>
+        <Style Selector="UniformGrid.points TextBlock.statLabel">
+            <Setter Property="Foreground" Value="{DynamicResource NpLiveInkBrush}" />
         </Style>
         <Style Selector="Border.middle">
             <Setter Property="Background" Value="{DynamicResource NpLiveMiddleBrush}" />
             <Setter Property="CornerRadius" Value="13" />
-            <Setter Property="Padding" Value="16,10" />
+            <Setter Property="Padding" Value="16,4" />
         </Style>
         <Style Selector="TextBlock.middleValue">
-            <Setter Property="FontSize" Value="64" />
+            <Setter Property="FontSize" Value="80" />
             <Setter Property="FontWeight" Value="Bold" />
         </Style>
         <Style Selector="TextBlock.middleLine">
-            <Setter Property="FontSize" Value="20" />
+            <Setter Property="FontSize" Value="22" />
             <Setter Property="Opacity" Value="0.9" />
             <Setter Property="TextWrapping" Value="Wrap" />
         </Style>
@@ -401,30 +403,40 @@
         <!-- players in the layout of the game system; the view is found by the ViewLocator -->
         <ContentControl Grid.Row="2" Content="{Binding Table}" />
 
-        <!-- team totals, in the middle total pins / difference; they take the spare height -->
-        <Grid Grid.Row="3" ColumnDefinitions="*,1.2*,*" ColumnSpacing="16">
+        <!-- team totals (guest mirrored), in the middle total pins / difference; they take the spare height -->
+        <Grid Grid.Row="3" ColumnDefinitions="*,0.86*,*" ColumnSpacing="16">
             <Border Classes="teamCard">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Classes="cardHeader host">
-                        <TextBlock Text="{Binding Host.Name, FallbackValue=''}" />
-                    </Border>
-                    <UniformGrid Rows="1" VerticalAlignment="Center" Margin="13,6">
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Host.FullPins, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPinsLabel}" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Host.ClearingPins, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPinsLabel}" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Host.Misses, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.MissesLabel}" />
-                        </StackPanel>
-                        <StackPanel IsVisible="{Binding HasSetPoints}">
-                            <TextBlock Classes="statValue" Text="{Binding Host.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPointsLabel}" />
-                        </StackPanel>
+                    <Border DockPanel.Dock="Top" Classes="strip host" />
+                    <!-- one or two rows of equal height: without points the pins take the whole card -->
+                    <UniformGrid Columns="1">
+                        <UniformGrid Rows="1" VerticalAlignment="Center">
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Host.FullPins, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPins}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Host.ClearingPins, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPins}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Host.Misses, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.Misses}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <Panel IsVisible="{Binding HasSetPoints}">
+                            <Border Classes="tint host" />
+                            <UniformGrid Classes="points" Rows="1" VerticalAlignment="Center">
+                                <StackPanel>
+                                    <TextBlock Classes="statValue" Text="{Binding Host.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                                    <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPoints}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Classes="statValue" Text="{Binding Host.DuelMatchPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                                    <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.DuelMatchPoints}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Panel>
                     </UniformGrid>
                 </DockPanel>
             </Border>
@@ -432,8 +444,8 @@
             <Border Grid.Column="1" Classes="middle">
                 <Panel VerticalAlignment="Center">
                     <!-- 120 throws: total pins, difference, additional MP, sets played -->
-                    <StackPanel Spacing="4" IsVisible="{Binding HasSetPoints}">
-                        <TextBlock Classes="smallCaps" Text="{i18n:Resx LiveScoreView.TotalPins}" />
+                    <StackPanel IsVisible="{Binding HasSetPoints}">
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx LiveScoreView.TotalPins}" />
                         <TextBlock Classes="middleValue" Text="{i18n:Resx KeyBinding={Binding TotalPins}}" />
                         <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding DifferenceText}}"
                                    IsVisible="{Binding DifferenceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -441,8 +453,8 @@
                         <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding LanesPlayed}}" />
                     </StackPanel>
                     <!-- 100/200 throws: the pins are the score, so the difference is large -->
-                    <StackPanel Spacing="4" IsVisible="{Binding !HasSetPoints}">
-                        <TextBlock Classes="smallCaps" Text="{i18n:Resx LiveScoreView.Difference}" />
+                    <StackPanel IsVisible="{Binding !HasSetPoints}">
+                        <TextBlock Classes="middleLine" Text="{i18n:Resx LiveScoreView.Difference}" />
                         <TextBlock Classes="middleValue" Text="{i18n:Resx KeyBinding={Binding Difference}}" />
                         <TextBlock Classes="middleLine" Text="{i18n:Resx KeyBinding={Binding DifferenceText}}"
                                    IsVisible="{Binding DifferenceText, Converter={x:Static ObjectConverters.IsNotNull}}" />
@@ -453,26 +465,36 @@
 
             <Border Grid.Column="2" Classes="teamCard">
                 <DockPanel>
-                    <Border DockPanel.Dock="Top" Classes="cardHeader guest">
-                        <TextBlock Text="{Binding Guest.Name, FallbackValue=''}" />
-                    </Border>
-                    <UniformGrid Rows="1" VerticalAlignment="Center" Margin="13,6">
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Guest.FullPins, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPinsLabel}" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Guest.ClearingPins, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPinsLabel}" />
-                        </StackPanel>
-                        <StackPanel>
-                            <TextBlock Classes="statValue" Text="{Binding Guest.Misses, FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.MissesLabel}" />
-                        </StackPanel>
-                        <StackPanel IsVisible="{Binding HasSetPoints}">
-                            <TextBlock Classes="statValue" Text="{Binding Guest.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
-                            <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPointsLabel}" />
-                        </StackPanel>
+                    <Border DockPanel.Dock="Top" Classes="strip guest" />
+                    <!-- one or two rows of equal height: without points the pins take the whole card -->
+                    <UniformGrid Columns="1">
+                        <UniformGrid Rows="1" VerticalAlignment="Center">
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Guest.Misses, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.Misses}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Guest.ClearingPins, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.ClearingPins}" />
+                            </StackPanel>
+                            <StackPanel>
+                                <TextBlock Classes="statValue" Text="{Binding Guest.FullPins, FallbackValue=''}" />
+                                <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.FullPins}" />
+                            </StackPanel>
+                        </UniformGrid>
+                        <Panel IsVisible="{Binding HasSetPoints}">
+                            <Border Classes="tint guest" />
+                            <UniformGrid Classes="points" Rows="1" VerticalAlignment="Center">
+                                <StackPanel>
+                                    <TextBlock Classes="statValue" Text="{Binding Guest.DuelMatchPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                                    <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.DuelMatchPoints}" />
+                                </StackPanel>
+                                <StackPanel>
+                                    <TextBlock Classes="statValue" Text="{Binding Guest.SetPoints, StringFormat='{}{0:0.#}', FallbackValue=''}" />
+                                    <TextBlock Classes="statLabel" Text="{i18n:Resx LiveScoreView.SetPoints}" />
+                                </StackPanel>
+                            </UniformGrid>
+                        </Panel>
                     </UniformGrid>
                 </DockPanel>
             </Border>

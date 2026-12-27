@@ -1519,7 +1519,7 @@
     <value>SP</value>
   </data>
   <data name="ScoreBar.MatchPointsForPins" xml:space="preserve">
-    <value>MP KEGEL</value>
+    <value>KP</value>
   </data>
   <data name="ScoreBar.AdditionalMatchPoints" xml:space="preserve">
     <value>+{0:0.#}</value>
@@ -1879,7 +1879,7 @@
     <value>{0} : {1}</value>
   </data>
   <data name="FinishView.SuddenVictoryValue" xml:space="preserve">
-    <value>{0} : {1} · Sieger: {2}</value>
+    <value>{0} : {1}</value>
   </data>
   <data name="FinishView.Reopened" xml:space="preserve">
     <value>Wieder geöffnet</value>
@@ -1887,8 +1887,18 @@
   <data name="FinishView.ReopenedValue" xml:space="preserve">
     <value>{0}×</value>
   </data>
-  <data name="FinishView.PdfFollows" xml:space="preserve">
-    <value>PDF-Export und Druck folgen mit M6.</value>
+  <data name="FinishView.OpenPdf" xml:space="preserve">
+    <value>Als PDF öffnen</value>
+  </data>
+  <data name="FinishView.PdfFailedTitle" xml:space="preserve">
+    <value>Das PDF kann nicht angezeigt werden</value>
+  </data>
+  <data name="FinishView.PdfNotWritten" xml:space="preserve">
+    <value>Die Datei kann nicht geschrieben werden. Falls der Spielbericht noch im PDF-Programm geöffnet ist, bitte dort schließen und es noch einmal versuchen.</value>
+  </data>
+  <data name="FinishView.PdfNotOpened" xml:space="preserve">
+    <value>Das PDF wurde gespeichert, aber von keinem Programm geöffnet. Ist ein PDF-Programm installiert?
+{0}</value>
   </data>
   <data name="FinishView.Reopen" xml:space="preserve">
     <value>Wieder öffnen</value>
@@ -1928,6 +1938,19 @@
   </data>
   <data name="ScoreBar.AbortedScore" xml:space="preserve">
     <value>Stand beim Abbruch</value>
+  </data>
+  <data name="WinCriterion.MatchPoints" xml:space="preserve">
+    <value>Sieger nach Mannschaftspunkten ist {0}</value>
+  </data>
+  <data name="WinCriterion.SetPoints" xml:space="preserve">
+    <value>Sieger nach Satzpunkten ist {0}</value>
+  </data>
+  <data name="WinCriterion.SuddenVictory" xml:space="preserve">
+    <value>Sieger nach Sudden Victory ist {0}</value>
+  </data>
+  <data name="ScoreBar.WinnerScore" xml:space="preserve">
+    <value>ENDSTAND
+{0}</value>
   </data>
   <data name="ScoreBar.SuddenVictoryScore" xml:space="preserve">
     <value>ENDSTAND · {0}</value>
@@ -2095,23 +2118,14 @@ Sieger: {2}</value>
   <data name="LiveScoreView.NoValue" xml:space="preserve">
     <value>–</value>
   </data>
-  <data name="LiveScoreView.FullPinsLabel" xml:space="preserve">
-    <value>VOLLE</value>
-  </data>
-  <data name="LiveScoreView.ClearingPinsLabel" xml:space="preserve">
-    <value>ABRÄUMER</value>
-  </data>
-  <data name="LiveScoreView.MissesLabel" xml:space="preserve">
-    <value>FEHLER</value>
-  </data>
-  <data name="LiveScoreView.SetPointsLabel" xml:space="preserve">
-    <value>SP</value>
+  <data name="LiveScoreView.DuelMatchPoints" xml:space="preserve">
+    <value>MP Duelle</value>
   </data>
   <data name="LiveScoreView.TotalPins" xml:space="preserve">
-    <value>KEGEL GESAMT</value>
+    <value>Kegel gesamt</value>
   </data>
   <data name="LiveScoreView.Difference" xml:space="preserve">
-    <value>DIFFERENZ</value>
+    <value>Differenz</value>
   </data>
   <data name="LiveScoreView.DifferencePlus" xml:space="preserve">
     <value>+{0}</value>
@@ -2138,13 +2152,13 @@ Sieger: {2}</value>
     <value>{0} (vergleichbare Bahnen)</value>
   </data>
   <data name="LiveScoreView.AdditionalPending" xml:space="preserve">
-    <value>Zusatz-MP nach dem letzten Satz</value>
+    <value>Kegelpunkte nach dem letzten Satz</value>
   </data>
   <data name="LiveScoreView.AdditionalFor" xml:space="preserve">
-    <value>{0:0.#} Zusatz-MP an {1}</value>
+    <value>{0:0.#} Kegelpunkte an {1}</value>
   </data>
   <data name="LiveScoreView.AdditionalEven" xml:space="preserve">
-    <value>Zusatz-MP {0:0.#} : {1:0.#}</value>
+    <value>Kegelpunkte {0:0.#} : {1:0.#}</value>
   </data>
   <data name="LiveScoreView.LanesPlayed.Throws120" xml:space="preserve">
     <value>{0} von {1} Sätzen gespielt</value>

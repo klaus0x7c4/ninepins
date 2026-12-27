@@ -213,7 +213,8 @@ former U18).
   Sudden Victory, recorded as one `SuddenVictoryRound` per played round (number, host pins, guest pins;
   the pins of all rounds are added up), see
   [game-systems.md](game-systems.md#sudden-victory-cup-matches). Finishing needs a decided one; the
-  winner is stored with the result (`SuddenVictoryWinner`), the table points stay empty.
+  winner is stored with the result (`SuddenVictoryWinner`). Every report with Sudden Victory names its
+  winner and has no table points, also if none is needed (`MatchScore.Winner`, Q129).
 - Checklist items (yes/no), referee OK per team.
   The checklist depends on the association and the layout; the items from the Excel tool are the
   default list (see [excel-tool-analysis.md](excel-tool-analysis.md#checklist-yesno-per-item)).

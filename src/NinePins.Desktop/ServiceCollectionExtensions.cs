@@ -1,5 +1,6 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
@@ -33,6 +34,7 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<IClipboardService, AvaloniaClipboardService>();
         services.AddSingleton<ILauncherService, AvaloniaLauncherService>();
         services.AddSingleton<ImageImporter>();
+        services.AddSingleton<NinePinsReportDocument>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
         services.AddSingleton<UnexpectedErrorHandler>();

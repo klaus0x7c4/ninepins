@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Resources;
 using NinePins.Contracts;
+using NinePins.Contracts.GameSystems;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
 using NinePins.Desktop.I18n;
@@ -31,6 +32,7 @@ public class DomainTextsTests
             typeof(LineUpRole),
             typeof(StandInMarker),
             typeof(WarningCode),
+            typeof(WinCriterion),
             typeof(MasterDataCategory),
             typeof(MasterDataGroup),
         ];

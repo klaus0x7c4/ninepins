@@ -14,8 +14,7 @@ namespace NinePins.Contracts.GameSystems;
 public sealed record MatchScore(TeamScore Host, TeamScore Guest, bool IsComplete)
 {
     /// <summary>
-    /// the match ended in a draw that a Sudden Victory decides (Q114, Q117): the final score stays, the table
-    /// points are null; set by <see cref="MatchReports.MatchReport.Score"/>
+    /// the match ended in a draw that a Sudden Victory decides (Q114, Q117), the final score stays; set by <see cref="MatchReports.MatchReport.Score"/>
     /// </summary>
     public bool IsSuddenVictoryDraw { get; init; }
 
@@ -23,7 +22,18 @@ public sealed record MatchScore(TeamScore Host, TeamScore Guest, bool IsComplete
     /// winner of the match by Sudden Victory; null unless <see cref="IsSuddenVictoryDraw"/> and decided
     /// </summary>
     public MatchReports.MatchSide? SuddenVictoryWinner { get; init; }
+
+    /// <summary>
+    /// winner of a match with Sudden Victory, also if no Sudden Victory was needed (Q129); null for other matches
+    /// and while undecided; set by <see cref="MatchReports.MatchReport.Score"/>
+    /// </summary>
+    public MatchWinner? Winner { get; init; }
 }
+
+/// <summary>
+/// winner of a match and what decided it
+/// </summary>
+public sealed record MatchWinner(MatchReports.MatchSide Side, WinCriterion Criterion);
 
 /// <summary>
 /// scoring of one team of a match

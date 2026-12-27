@@ -169,6 +169,20 @@
     "packages": [ "Antlr3.Runtime/3.5.1" ]
   },
   {
+    "name": "OfficeIMO",
+    "kind": "Library",
+    "version": "4.0.1",
+    "license": "MIT",
+    "url": "https://github.com/EvotecIT/OfficeIMO",
+    "licenseFile": "OfficeIMO-MIT.txt",
+    "packages": [
+      "OfficeIMO.Core/4.0.1",
+      "OfficeIMO.Excel/4.0.1",
+      "OfficeIMO.Excel.Pdf/4.0.1",
+      "OfficeIMO.Pdf/4.0.1"
+    ]
+  },
+  {
     "name": "re-linq",
     "kind": "Library",
     "version": "2.2.0",
@@ -270,6 +284,15 @@
     "license": "OFL-1.1",
     "url": "https://github.com/jpt/barlow",
     "licenseFile": "BarlowSemiCondensed-OFL.txt",
+    "packages": []
+  },
+  {
+    "name": "Liberation Fonts",
+    "kind": "Font",
+    "version": "2.1.5",
+    "license": "OFL-1.1",
+    "url": "https://github.com/liberationfonts/liberation-fonts",
+    "licenseFile": "Liberation-OFL.txt",
     "packages": []
   }
 ]

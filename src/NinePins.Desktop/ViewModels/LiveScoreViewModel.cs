@@ -445,7 +445,7 @@ public sealed partial class LiveScoreViewModel : ViewModelBase
     }
 
     private static LiveScoreTeam Team(string name, TeamScore score) =>
-        new(name, score.Totals.FullPins, score.Totals.ClearingPins, score.Totals.Misses, score.SetPoints);
+        new(name, score.Totals.FullPins, score.Totals.ClearingPins, score.Totals.Misses, score.SetPoints, score.DuelMatchPoints);
 
     /// <param name="own">scoring of the position</param>
     /// <param name="opponent">scoring of the opposite position</param>

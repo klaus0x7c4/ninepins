@@ -109,6 +109,9 @@ public class LiveScoreViewModelTests : DatabaseTestBase
         Assert.Equal("2 additional MP to SV Beispielhausen II", Text(live.AdditionalMatchPoints));
         Assert.Equal("all 32 sets played", Text(live.LanesPlayed));
         Assert.Equal(live.Host!.SetPoints + live.Guest!.SetPoints, 16m);
+        // 2 : 4 without the 2 additional MP of the guest
+        Assert.Equal(2m, live.Host.DuelMatchPoints);
+        Assert.Equal(2m, live.Guest.DuelMatchPoints);
     }
 
     [Fact]
@@ -193,6 +196,7 @@ public class LiveScoreViewModelTests : DatabaseTestBase
         Assert.Equal(220, host.TotalPins);
         Assert.Null(host.SetPoints);
         Assert.Null(live.Host?.SetPoints);
+        Assert.Null(live.Host?.DuelMatchPoints);
         Assert.Equal("450 : 200", Text(live.Score));
         Assert.Equal("PINS · INTERMEDIATE SCORE", Text(live.ScoreLabel));
         // only the first duel is comparable

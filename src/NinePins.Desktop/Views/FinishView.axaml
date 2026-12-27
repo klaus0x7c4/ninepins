@@ -173,7 +173,7 @@
 
                     <StackPanel Spacing="10" IsVisible="{Binding IsFinished}">
                         <TextBlock Classes="sectionTitle" Text="{i18n:Resx FinishView.Finished}" />
-                        <Grid Classes="keyValue" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto">
+                        <Grid Classes="keyValue" ColumnDefinitions="Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto">
                             <TextBlock Classes="key" Text="{i18n:Resx FinishView.FinalScore}"
                                        IsVisible="{Binding FinalScore, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding FinalScore}}"
@@ -185,20 +185,23 @@
                             <TextBlock Grid.Row="2" Classes="key" Text="{i18n:Resx FinishView.Pins}" />
                             <TextBlock Grid.Row="2" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Pins}}" />
                             <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx FinishView.TablePoints}"
-                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNull}}" />
+                                       IsVisible="{Binding TablePoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding TablePoints}}"
-                                       IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNull}}" />
-                            <!-- a draw decided by Sudden Victory has no table points (Q117) -->
+                                       IsVisible="{Binding TablePoints, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <!-- a match with Sudden Victory has a winner and no table points (Q129) -->
                             <TextBlock Grid.Row="3" Classes="key" Text="{i18n:Resx Term.SuddenVictory}"
                                        IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNotNull}}" />
                             <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding SuddenVictory}}"
                                        IsVisible="{Binding SuddenVictory, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Grid.Row="4" Classes="key" Text="{i18n:Resx FinishView.Reopened}"
+                            <TextBlock Grid.Row="4" Grid.ColumnSpan="2" Classes="value" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Winner}}"
+                                       IsVisible="{Binding Winner, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                            <TextBlock Grid.Row="5" Classes="key" Text="{i18n:Resx FinishView.Reopened}"
                                        IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
-                            <TextBlock Grid.Row="4" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Reopened}}"
+                            <TextBlock Grid.Row="5" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding Reopened}}"
                                        IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
-                        <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.PdfFollows}" />
+                        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}" />
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
                     </StackPanel>

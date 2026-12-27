@@ -24,6 +24,8 @@
     <PackageReference Include="CommunityToolkit.Mvvm" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" />
     <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="OfficeIMO.Excel" />
+    <PackageReference Include="OfficeIMO.Excel.Pdf" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.Debug" />
@@ -42,6 +44,12 @@
     <EmbeddedResource Include="Assets\ThirdPartyLicenses\ThirdPartyComponents.json" LogicalName="NinePins.Desktop.ThirdPartyComponents.json" />
     <EmbeddedResource Include="Assets\ThirdPartyLicenses\*.txt" LogicalName="NinePins.Desktop.ThirdPartyLicenses.%(Filename)%(Extension)" />
     <EmbeddedResource Include="..\..\LICENSE.txt" LogicalName="NinePins.Desktop.LICENSE.txt" Link="LICENSE.txt" />
+  </ItemGroup>
+
+  <!-- templates and fonts of the documents (ADR-0023) -->
+  <ItemGroup>
+    <EmbeddedResource Include="Documents\Fonts\*.ttf" LogicalName="NinePins.Desktop.DocumentFonts.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="Documents\Templates\*.xlsx" LogicalName="NinePins.Desktop.Templates.%(Filename)%(Extension)" />
   </ItemGroup>
 
   <ItemGroup>

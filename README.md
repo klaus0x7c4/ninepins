@@ -14,8 +14,7 @@ NinePins ist eine Desktop-Anwendung für Windows und Linux, mit der Mannschaftsf
 Spielbericht eines Kegelspiels erfassen. Ziel ist es, Excel für die
 Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 
-> **Stand:** in Entwicklung. Es gibt noch **keine fertige Version zum Herunterladen**, und der
-> Export als PDF fehlt noch.
+> **Stand:** in Entwicklung. Es gibt noch **keine fertige Version zum Herunterladen**.
 
 ![Startseite mit großen Kacheln und den letzten Spielberichten](docs/images/startpage.png)
 
@@ -26,6 +25,7 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 - **Schnelle Ergebniseingabe** mit der Tastatur: Volle, Gesamt und Fehlwürfe je Bahn; Abräumen,
   Satzpunkte und Mannschaftspunkte werden berechnet
 - **Wurfsysteme:** 120 Wurf (4 oder 6 Spieler), 100 und 200 Wurf
+- **Spielbericht als PDF** zum Drucken und Speichern
 - **Auswechslungen, Aushilfen und Sudden Victory** im Pokal
 - **Live-Anzeige** in einem zweiten Fenster für Beamer oder zweiten Bildschirm
 - **Deutsch und Englisch**, umschaltbar im laufenden Programm
@@ -37,7 +37,6 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 
 ### Geplant
 
-- Spielbericht als PDF
 - Mannschaftsaufstellung 120 Wurf zum Ausdrucken
 - Abrechnungsblatt zum Ausdrucken
 

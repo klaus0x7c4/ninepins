@@ -1879,7 +1879,7 @@
     <value>{0} : {1}</value>
   </data>
   <data name="FinishView.SuddenVictoryValue" xml:space="preserve">
-    <value>{0} : {1} · Winner: {2}</value>
+    <value>{0} : {1}</value>
   </data>
   <data name="FinishView.Reopened" xml:space="preserve">
     <value>Reopened</value>
@@ -1887,8 +1887,18 @@
   <data name="FinishView.ReopenedValue" xml:space="preserve">
     <value>{0}×</value>
   </data>
-  <data name="FinishView.PdfFollows" xml:space="preserve">
-    <value>PDF export and printing follow with M6.</value>
+  <data name="FinishView.OpenPdf" xml:space="preserve">
+    <value>Open as PDF</value>
+  </data>
+  <data name="FinishView.PdfFailedTitle" xml:space="preserve">
+    <value>The PDF cannot be shown</value>
+  </data>
+  <data name="FinishView.PdfNotWritten" xml:space="preserve">
+    <value>The file cannot be written. If the match report is still open in the PDF program, close it there and try again.</value>
+  </data>
+  <data name="FinishView.PdfNotOpened" xml:space="preserve">
+    <value>The PDF was saved, but no program opened it. Is a PDF program installed?
+{0}</value>
   </data>
   <data name="FinishView.Reopen" xml:space="preserve">
     <value>Reopen</value>
@@ -1928,6 +1938,19 @@
   </data>
   <data name="ScoreBar.AbortedScore" xml:space="preserve">
     <value>Score at the abort</value>
+  </data>
+  <data name="WinCriterion.MatchPoints" xml:space="preserve">
+    <value>Winner by match points: {0}</value>
+  </data>
+  <data name="WinCriterion.SetPoints" xml:space="preserve">
+    <value>Winner by set points: {0}</value>
+  </data>
+  <data name="WinCriterion.SuddenVictory" xml:space="preserve">
+    <value>Winner by Sudden Victory: {0}</value>
+  </data>
+  <data name="ScoreBar.WinnerScore" xml:space="preserve">
+    <value>FINAL SCORE
+{0}</value>
   </data>
   <data name="ScoreBar.SuddenVictoryScore" xml:space="preserve">
     <value>FINAL SCORE · {0}</value>
@@ -2095,23 +2118,14 @@ Winner: {2}</value>
   <data name="LiveScoreView.NoValue" xml:space="preserve">
     <value>–</value>
   </data>
-  <data name="LiveScoreView.FullPinsLabel" xml:space="preserve">
-    <value>FULL</value>
-  </data>
-  <data name="LiveScoreView.ClearingPinsLabel" xml:space="preserve">
-    <value>CLEARING</value>
-  </data>
-  <data name="LiveScoreView.MissesLabel" xml:space="preserve">
-    <value>MISSES</value>
-  </data>
-  <data name="LiveScoreView.SetPointsLabel" xml:space="preserve">
-    <value>SP</value>
+  <data name="LiveScoreView.DuelMatchPoints" xml:space="preserve">
+    <value>Duel MP</value>
   </data>
   <data name="LiveScoreView.TotalPins" xml:space="preserve">
-    <value>TOTAL PINS</value>
+    <value>Total pins</value>
   </data>
   <data name="LiveScoreView.Difference" xml:space="preserve">
-    <value>PIN DIFFERENCE</value>
+    <value>Pin difference</value>
   </data>
   <data name="LiveScoreView.DifferencePlus" xml:space="preserve">
     <value>+{0}</value>
