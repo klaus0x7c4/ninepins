@@ -216,35 +216,7 @@ public sealed partial class FinishViewModel
     /// can be printed and saved
     /// </summary>
     [RelayCommand]
-    private async Task OpenPdfAsync()
-    {
-        string file;
-        try
-        {
-            // the first PDF takes about two seconds
-            file = await Task.Run(() =>
-            {
-                using var session = Database.OpenSession();
-                return _document.SavePdf(LoadReport(session), _paths.DocumentDirectory);
-            });
-        }
-        catch (Exception exception) when (exception is IOException or UnauthorizedAccessException)
-        {
-            // only the type: the message contains the file name with the teams
-            _log.LogWarning("PDF of match report {Id} not written: {Error}", ReportId, exception.GetType().Name);
-            await ShowPdfFailedAsync(new Localized("FinishView.PdfNotWritten"));
-            return;
-        }
-
-        _log.LogInformation("PDF of match report {Id} created", ReportId);
-        if (!await _launcher.OpenFileAsync(file))
-        {
-            await ShowPdfFailedAsync(new Localized("FinishView.PdfNotOpened", file));
-        }
-    }
-
-    private Task ShowPdfFailedAsync(ILocalizable text) => _dialogs.ShowAsync(new MessageBoxViewModel(
-        MessageBoxKind.Warning, new Localized("FinishView.PdfFailedTitle"), text, [MessageBoxButton.Ok()]));
+    private Task OpenPdfAsync() => _opener.OpenAsync(_document, ReportId);
 
     [RelayCommand]
     private async Task ReopenAsync()

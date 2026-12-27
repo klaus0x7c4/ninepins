@@ -172,6 +172,19 @@ public sealed class NinePinsReportDocumentTests : IDisposable
     }
 
     [Fact]
+    public void Render_LongName_TextsDoNotOverlap()
+    {
+        _data.HostPlayers[0].FirstName = "MAGDALENA MARIA";
+        _data.HostPlayers[0].LastName = "WAGENKNECHT-HOHMANN";
+        var report = CreateReport();
+
+        using var document = _document.Fill(report);
+
+        var pdf = _document.Render(document, _document.CreatePdfOptions(report));
+        PdfAssert.TextsDoNotOverlap(PdfDocument.Load(pdf, cancellationToken: TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
     public void Fill_ChecklistAndSignatures_CrossesAndNames()
     {
         var report = CreateReport();

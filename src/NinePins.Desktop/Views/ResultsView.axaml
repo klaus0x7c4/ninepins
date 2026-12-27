@@ -106,6 +106,10 @@
     <!-- area "Results" (ADR-0020, Q84, docs/design/m5-mockup.html): one card per duel or pairing -->
     <ScrollViewer>
         <StackPanel Margin="28,20" Spacing="14">
+            <Button HorizontalAlignment="Right" Command="{Binding OpenTallySheetCommand}"
+                    Content="{i18n:Resx ResultsView.OpenTallySheet}"
+                    ToolTip.Tip="{i18n:Resx ResultsView.OpenTallySheet.Tooltip}" />
+
             <!-- no player yet: results need a player on the position (Q85) -->
             <Border Classes="card" IsVisible="{Binding !HasPlayers}">
                 <StackPanel Spacing="8">

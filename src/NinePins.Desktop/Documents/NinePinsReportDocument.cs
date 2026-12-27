@@ -8,8 +8,6 @@ using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using OfficeIMO;
 using OfficeIMO.Excel;
-using OfficeIMO.Excel.Pdf;
-using OfficeIMO.Pdf;
 
 namespace NinePins.Desktop.Documents;
 
@@ -22,7 +20,7 @@ namespace NinePins.Desktop.Documents;
 /// The report is a PDF only, so numbers with decimals, dates and times are written as formatted text: the PDF
 /// renderer would print them with a decimal point.
 /// </remarks>
-public sealed class NinePinsReportDocument
+public sealed class NinePinsReportDocument : MatchDocument
 {
     // the rows of the templates: a block of 7 rows per position, from 10 on; like in the report of the TKV, the
     // blocks 5 and 6 are hidden for 4 players, so the rows below keep their addresses
@@ -41,11 +39,8 @@ public sealed class NinePinsReportDocument
     private const double WinnerRowExtraHeight = 15;
     private const int MaxChecklistLabelLength = 40;
 
-    // the name cell has room for two lines: longer names are split after the last name, in a font size in which
-    // the longer line fits the width of the cell
-    private const int MaxNameLengthInNormalFont = 28;
-    private const double NameFontSize = 9;
-    private const double NameFontSizeTimesCharacters = 155;
+    // the name cell has room for two lines: longer names are split after the last name
+    private const int MaxNameLengthInOneLine = 17;
 
     // the remarks have the full width of the page, 8 pt: a cautious estimate that also fits capital letters, so no
     // line is cut off
@@ -55,126 +50,18 @@ public sealed class NinePinsReportDocument
     private const double MaxRowHeight = 409; // limit of Excel
     private const double MinRemarksHeight = 36.5;
 
-    // shipped with the app under the names used in the template, so the PDF looks the same on every PC; Liberation
-    // has the character widths of Arial and Times New Roman
-    private static readonly PdfEmbeddedFontFamily Sans = LoadFont("Arial", "LiberationSans");
-    private static readonly PdfEmbeddedFontFamily Serif = LoadFont("Times New Roman", "LiberationSerif");
-
-    private readonly ILogger<NinePinsReportDocument> _log;
-    private readonly ILogger<LocalizerBase> _localizerLog;
-    private readonly AppVersion _version;
-
     public NinePinsReportDocument(
         ILogger<NinePinsReportDocument> log, ILogger<LocalizerBase> localizerLog, AppVersion version)
+        : base(log, localizerLog, version)
     {
-        ArgumentNullException.ThrowIfNull(log);
-        ArgumentNullException.ThrowIfNull(localizerLog);
-        ArgumentNullException.ThrowIfNull(version);
-        _log = log;
-        _localizerLog = localizerLog;
-        _version = version;
     }
 
-    /// <summary>
-    /// saves the report as PDF/A-2u in <paramref name="directory"/>; an existing PDF of the match is replaced
-    /// </summary>
-    /// <returns>path of the PDF, e.g. "2026-09-26 KSV Musterstadt I - SV Beispielhausen II (3f9a1c).pdf"</returns>
-    /// <exception cref="IOException">the file cannot be written, e.g. it is open in a PDF program</exception>
-    public string SavePdf(MatchReport report, string directory)
-    {
-        ArgumentNullException.ThrowIfNull(report);
-        ArgumentException.ThrowIfNullOrWhiteSpace(directory);
+    private protected override string DocumentName => "Spielbericht";
 
-        // team names are not unique, e.g. women and men on the same day; the end of the id is random, its start a timestamp
-        var shortId = report.Id.ToString()[^6..];
-        var name = string.Create(CultureInfo.InvariantCulture,
-            $"{report.Date:yyyy-MM-dd} {report.HostTeam.TeamName} - {report.GuestTeam.TeamName} ({shortId}).pdf");
-        var file = Path.Combine(directory, string.Join('_', name.Split(Path.GetInvalidFileNameChars())));
-
-        using var document = Fill(report);
-        var pdf = Render(document, CreatePdfOptions(report));
-        Directory.CreateDirectory(directory);
-        File.WriteAllBytes(file, pdf);
-        return file;
-    }
-
-    /// <summary>
-    /// renders <paramref name="document"/> as PDF/A-2u for archiving; as plain PDF if that is not possible, e.g.
-    /// because a font cannot be embedded: a report without PDF/A is better than none
-    /// </summary>
-    internal byte[] Render(ExcelDocument document, PdfCreateOptions options)
-    {
-        try
-        {
-            return ToPdf(document, options.Clone().PdfA(PdfComplianceProfile.PdfA2U, options.Language ?? "de-DE"));
-        }
-        catch (OfficeConversionException exception)
-        {
-            // the message names the missing requirements and fonts, not the text of the report
-            _log.LogWarning("Match report saved as plain PDF, PDF/A not possible: {Reason}", exception.Message);
-            return ToPdf(document, options);
-        }
-    }
-
-    private static byte[] ToPdf(ExcelDocument document, PdfCreateOptions options)
-    {
-        using var pdf = new MemoryStream();
-        document.SaveAsPdf(pdf, new ExcelPdfExportOptions { PdfOptions = options });
-        return pdf.ToArray();
-    }
-
-    /// <summary>
-    /// the document properties of the PDF; only names of teams, no persons
-    /// </summary>
-    internal PdfCreateOptions CreatePdfOptions(MatchReport report)
-    {
-        var culture = CultureInfo.GetCultureInfo(report.CultureName);
-        var matchType = new Localizer(_localizerLog) { CurrentUICulture = culture }.Get(report.MatchType);
-        var options = new PdfCreateOptions
-        {
-            Language = report.CultureName,
-            Properties = new PdfDocumentProperties
-            {
-                Title = WithoutControlCharacters(string.Create(culture, $"Spielbericht {report.HostTeam.TeamName} - {report.GuestTeam.TeamName}, {report.Date:dd.MM.yyyy}")),
-                Author = WithoutControlCharacters(report.HostTeam.TeamName),
-                Subject = string.IsNullOrWhiteSpace(report.LeagueName) ? matchType : $"{matchType}, {WithoutControlCharacters(report.LeagueName)}",
-                // OfficeIMO cannot set the creator application
-                Keywords = _version.DisplayText,
-            },
-        };
-        options.RegisterNamedFontFamily(Sans);
-        options.RegisterNamedFontFamily(Serif);
-        // also the default fonts: OfficeIMO would embed the ones of the system
-        options.RegisterFontFamily(PdfStandardFont.Helvetica, Sans);
-        options.RegisterFontFamily(PdfStandardFont.TimesRoman, Serif);
-        return options;
-    }
-
-    private static PdfEmbeddedFontFamily LoadFont(string familyName, string fileName)
-    {
-        return new PdfEmbeddedFontFamily(familyName, Read("Regular"), Read("Bold"), null, null);
-
-        byte[] Read(string style)
-        {
-            var name = $"NinePins.Desktop.DocumentFonts.{fileName}-{style}.ttf";
-            using var resource = typeof(NinePinsReportDocument).Assembly.GetManifestResourceStream(name)
-                ?? throw new FileNotFoundException("Font not embedded", name);
-            using var font = new MemoryStream();
-            resource.CopyTo(font);
-            return font.ToArray();
-        }
-    }
-
-    /// <summary>
-    /// the template filled with the values of <paramref name="report"/>
-    /// </summary>
-    internal ExcelDocument Fill(MatchReport report)
+    internal override ExcelDocument Fill(MatchReport report)
     {
         // 100 and 200 throws share the template without set points and match points
-        var templateName = $"NinePins.Desktop.Templates.MatchReport.{(HasPoints(report) ? "Throws120" : "TotalPins")}.xlsx";
-        using var template = typeof(NinePinsReportDocument).Assembly.GetManifestResourceStream(templateName)
-            ?? throw new FileNotFoundException("Template not embedded", templateName);
-        var document = ExcelDocument.Load(template, new ExcelLoadOptions());
+        var document = LoadTemplate(HasPoints(report) ? "MatchReport.Throws120" : "MatchReport.TotalPins");
         var sheet = document.Sheets[0];
         var culture = CultureInfo.GetCultureInfo(report.CultureName);
         var score = report.Score();
@@ -185,7 +72,7 @@ public sealed class NinePinsReportDocument
         FillTeam(sheet, report.GuestTeam, score.Guest, culture);
         FillResult(sheet, report, score, culture);
         FillChecklistAndRemarks(sheet, report);
-        Put(sheet, "A65", $"Erstellt mit NinePins {_version.Version}");
+        Put(sheet, "A65", $"Erstellt mit NinePins {Version.Version}");
         return document;
     }
 
@@ -222,8 +109,7 @@ public sealed class NinePinsReportDocument
 
     private void FillHeader(ExcelSheet sheet, MatchReport report, CultureInfo culture)
     {
-        // the report has its own language, independent of the UI language (Q41)
-        var texts = new Localizer(_localizerLog) { CurrentUICulture = culture };
+        var texts = CreateTexts(report);
 
         Put(sheet, "K1", report.AssociationName);
         Put(sheet, "A3", $"{report.PlayersPerTeam} x {report.Rules.ThrowsPerPlayer} Wurf");
@@ -287,14 +173,12 @@ public sealed class NinePinsReportDocument
             Put(sheet, Cell('A', row + 1), player.BirthDate.ToString("MM.yy", culture));
             var lastName = $"{player.LastName},";
             var firstName = PlayerInfoText.StandInTag(player.StandIn) is { } tag ? $"{player.FirstName} {tag}" : player.FirstName;
-            if (lastName.Length + firstName.Length < MaxNameLengthInNormalFont)
-            {
-                Put(sheet, Cell('B', row), $"{lastName} {firstName}");
-                return;
-            }
-            Put(sheet, Cell('B', row), $"{lastName}\n{firstName}");
-            var fontSize = Math.Min(NameFontSize, NameFontSizeTimesCharacters / Math.Max(lastName.Length, firstName.Length));
-            sheet.Cell(Cell('B', row)).FontSize(OfficeLength.Points(fontSize));
+            var separator = lastName.Length + firstName.Length > MaxNameLengthInOneLine ? '\n' : ' ';
+            var cell = sheet.Cell(Cell('B', row));
+            cell.Value(WithoutControlCharacters($"{lastName}{separator}{firstName}"));
+            // the font gets smaller for long names, but not in a cell with automatic line breaks
+            cell.WrapText = false;
+            cell.ShrinkToFit = true;
         }
 
         void PutTotals(int row, PinTotals totals, decimal? setPoints)
@@ -346,7 +230,7 @@ public sealed class NinePinsReportDocument
         if (score.Winner is { } winner)
         {
             var text = new Localized($"WinCriterion.{winner.Criterion}", report.GetTeam(winner.Side).TeamName);
-            Put(sheet, $"A{WinnerRow}", text.Get(new Localizer(_localizerLog) { CurrentUICulture = culture }));
+            Put(sheet, $"A{WinnerRow}", text.Get(CreateTexts(report)));
             sheet.SetExactRowHeight(WinnerRow, OfficeLength.Points(WinnerRowHeight));
         }
     }
@@ -426,28 +310,4 @@ public sealed class NinePinsReportDocument
         > 0 => string.Create(CultureInfo.InvariantCulture, $"+ {difference} −"),
         _ => string.Create(CultureInfo.InvariantCulture, $"− {-difference} +"),
     };
-
-    private static void Put(ExcelSheet sheet, string address, string? text)
-    {
-        if (!string.IsNullOrEmpty(text))
-        {
-            sheet.Cell(address).Value(WithoutControlCharacters(text));
-        }
-    }
-
-    private static void Put(ExcelSheet sheet, string address, int? number)
-    {
-        if (number is { } value)
-        {
-            sheet.Cell(address).Value(value);
-        }
-    }
-
-    /// <summary>
-    /// OfficeIMO rejects control characters, e.g. in pasted texts
-    /// </summary>
-    private static string WithoutControlCharacters(string text)
-    {
-        return string.Concat(text.Where(c => c is '\n' or '\t' || !char.IsControl(c)));
-    }
 }

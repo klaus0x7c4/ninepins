@@ -26,6 +26,7 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
   Satzpunkte und Mannschaftspunkte werden berechnet
 - **Wurfsysteme:** 120 Wurf (4 oder 6 Spieler), 100 und 200 Wurf
 - **Spielbericht als PDF** zum Drucken und Speichern
+- **Abrechnungsblatt als PDF** zum Übertragen des Schreibstreifens der Automaten
 - **Auswechslungen, Aushilfen und Sudden Victory** im Pokal
 - **Live-Anzeige** in einem zweiten Fenster für Beamer oder zweiten Bildschirm
 - **Deutsch und Englisch**, umschaltbar im laufenden Programm
@@ -38,7 +39,6 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 ### Geplant
 
 - Mannschaftsaufstellung 120 Wurf zum Ausdrucken
-- Abrechnungsblatt zum Ausdrucken
 
 ---
 

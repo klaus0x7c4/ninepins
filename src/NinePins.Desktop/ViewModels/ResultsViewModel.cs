@@ -6,6 +6,7 @@ using NinePins.Contracts;
 using NinePins.Contracts.GameSystems;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.NHib;
@@ -20,16 +21,23 @@ namespace NinePins.Desktop.ViewModels;
 /// </summary>
 public sealed partial class ResultsViewModel : MatchReportAreaViewModel
 {
+    private readonly TallySheetDocument _tallySheet;
+    private readonly MatchDocumentOpener _opener;
     private readonly TimeProvider _time;
     private readonly ILogger<ResultsViewModel> _log;
     private GameSystem _gameSystem;
 
-    public ResultsViewModel(Database database, TimeProvider time, ILogger<ResultsViewModel> log)
+    public ResultsViewModel(Database database, TallySheetDocument tallySheet, MatchDocumentOpener opener,
+        TimeProvider time, ILogger<ResultsViewModel> log)
         : base(database, log)
     {
+        ArgumentNullException.ThrowIfNull(tallySheet);
+        ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(time);
         ArgumentNullException.ThrowIfNull(log);
 
+        _tallySheet = tallySheet;
+        _opener = opener;
         _time = time;
         _log = log;
     }
@@ -366,6 +374,12 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
             Reload();
         }
     }
+
+    /// <summary>
+    /// creates the tally sheet as PDF and opens it, in every state of the report (Q85)
+    /// </summary>
+    [RelayCommand]
+    private Task OpenTallySheetAsync() => _opener.OpenAsync(_tallySheet, ReportId);
 
     [RelayCommand]
     private void ShowLineUp() => LineUpRequested?.Invoke(this, EventArgs.Empty);

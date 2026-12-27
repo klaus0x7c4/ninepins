@@ -75,7 +75,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Bahnklassifizierung | lane classification | A–D |
 | Lauffläche | lane surface | Asphalt, plastic, segment (Excel also has "other" – not used, same as not specified) |
 | Kegelmaterial | pin material | e.g. "Syndur Top" |
-| Abrechnungsblatt | tally sheet *(tbd)* | Printed sheet to transcribe lane machine print-outs |
+| Abrechnungsblatt | tally sheet | Printed sheet with an empty slip per player to transcribe lane machine print-outs (Q131); `TallySheetDocument` |
 | FW / Fe | misses | Abbreviation on the report |
 | Abr | clearing pins | |
 | Ges | total pins | |

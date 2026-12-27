@@ -96,6 +96,8 @@ internal static class TestPages
     {
         var shownDialogs = dialogs ?? new FakeDialogs();
         var today = time ?? TimeProvider.System;
+        var opener = new MatchDocumentOpener(database, shownDialogs, launcher ?? new FakeLauncher(), paths ?? Paths,
+            NullLogger<MatchDocumentOpener>.Instance);
         return new MatchReportViewModel(
             database,
             shownDialogs,
@@ -104,10 +106,12 @@ internal static class TestPages
             liveScoreWindows ?? new FakeLiveScoreWindows(),
             new GameDataViewModel(database, shownDialogs, today, NullLogger<GameDataViewModel>.Instance),
             new LineUpViewModel(database, shownDialogs, today, NullLogger<LineUpViewModel>.Instance),
-            new ResultsViewModel(database, today, NullLogger<ResultsViewModel>.Instance),
+            new ResultsViewModel(database,
+                new TallySheetDocument(NullLogger<TallySheetDocument>.Instance, NullLogger<LocalizerBase>.Instance, Version),
+                opener, today, NullLogger<ResultsViewModel>.Instance),
             new FinishViewModel(database, shownDialogs,
                 new NinePinsReportDocument(NullLogger<NinePinsReportDocument>.Instance, NullLogger<LocalizerBase>.Instance, Version),
-                launcher ?? new FakeLauncher(), paths ?? Paths, today, NullLogger<FinishViewModel>.Instance));
+                opener, today, NullLogger<FinishViewModel>.Instance));
     }
 
     public static AboutViewModel CreateAbout(

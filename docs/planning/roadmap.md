@@ -317,7 +317,8 @@ Association template TKV (120 throws):
 - ☐ PDF of the TKV report for printing and signing
 
 Other printouts:
-- ☐ Tally sheet (*Abrechnungsblatt*) as PDF/print, available at any time; positions without a player are printed without a name (Q85)
+- ☑ Tally sheet (*Abrechnungsblatt*) as PDF (`TallySheetDocument`), opened from the area *Results* at any time; positions
+  without a player are printed without a name (Q85, Q131)
 - ☐ Line-up sheet (*Mannschaftsaufstellung*) as PDF/print, signed on paper before the match, so
   disputes or replays can rely on it: one layout for all associations (based on the TKV and DKBC
   forms, no logo): league, host, guest, start, date; per team one row per position (players per team)

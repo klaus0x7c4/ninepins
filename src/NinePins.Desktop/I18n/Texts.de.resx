@@ -1536,6 +1536,12 @@
   <data name="ScoreBar.DifferenceHint" xml:space="preserve">
     <value>Verglichen werden nur Sätze, die beide Seiten schon eingetragen haben.</value>
   </data>
+  <data name="ResultsView.OpenTallySheet" xml:space="preserve">
+    <value>Abrechnungsblatt</value>
+  </data>
+  <data name="ResultsView.OpenTallySheet.Tooltip" xml:space="preserve">
+    <value>Öffnet ein PDF zum Ausdrucken mit einem leeren Zettel je Spieler, um den Schreibstreifen der Automaten von Hand zu übertragen</value>
+  </data>
   <data name="ResultsView.Lead.Throws120" xml:space="preserve">
     <value>Je Spieler und Satz: Volle, Gesamt und Fehlwürfe. Abräumer und Satzpunkte rechnet NinePins aus. Enter springt ins nächste Feld, ↑ und ↓ wechseln den Satz.</value>
   </data>
@@ -1890,13 +1896,13 @@
   <data name="FinishView.OpenPdf" xml:space="preserve">
     <value>Als PDF öffnen</value>
   </data>
-  <data name="FinishView.PdfFailedTitle" xml:space="preserve">
+  <data name="Common.PdfFailedTitle" xml:space="preserve">
     <value>Das PDF kann nicht angezeigt werden</value>
   </data>
-  <data name="FinishView.PdfNotWritten" xml:space="preserve">
-    <value>Die Datei kann nicht geschrieben werden. Falls der Spielbericht noch im PDF-Programm geöffnet ist, bitte dort schließen und es noch einmal versuchen.</value>
+  <data name="Common.PdfNotWritten" xml:space="preserve">
+    <value>Die Datei kann nicht geschrieben werden. Falls das Dokument noch im PDF-Programm geöffnet ist, bitte dort schließen und es noch einmal versuchen.</value>
   </data>
-  <data name="FinishView.PdfNotOpened" xml:space="preserve">
+  <data name="Common.PdfNotOpened" xml:space="preserve">
     <value>Das PDF wurde gespeichert, aber von keinem Programm geöffnet. Ist ein PDF-Programm installiert?
 {0}</value>
   </data>

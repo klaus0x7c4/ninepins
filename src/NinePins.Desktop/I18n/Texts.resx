@@ -1536,6 +1536,12 @@
   <data name="ScoreBar.DifferenceHint" xml:space="preserve">
     <value>Only the sets entered on both sides are compared.</value>
   </data>
+  <data name="ResultsView.OpenTallySheet" xml:space="preserve">
+    <value>Tally sheet</value>
+  </data>
+  <data name="ResultsView.OpenTallySheet.Tooltip" xml:space="preserve">
+    <value>Opens a PDF to print with an empty slip per player, for copying the print-outs of the lane machine by hand</value>
+  </data>
   <data name="ResultsView.Lead.Throws120" xml:space="preserve">
     <value>Per player and set: full pins, total pins and misses. NinePins calculates clearing pins and set points. Enter jumps to the next field, ↑ and ↓ change the set.</value>
   </data>
@@ -1890,13 +1896,13 @@
   <data name="FinishView.OpenPdf" xml:space="preserve">
     <value>Open as PDF</value>
   </data>
-  <data name="FinishView.PdfFailedTitle" xml:space="preserve">
+  <data name="Common.PdfFailedTitle" xml:space="preserve">
     <value>The PDF cannot be shown</value>
   </data>
-  <data name="FinishView.PdfNotWritten" xml:space="preserve">
-    <value>The file cannot be written. If the match report is still open in the PDF program, close it there and try again.</value>
+  <data name="Common.PdfNotWritten" xml:space="preserve">
+    <value>The file cannot be written. If the document is still open in the PDF program, close it there and try again.</value>
   </data>
-  <data name="FinishView.PdfNotOpened" xml:space="preserve">
+  <data name="Common.PdfNotOpened" xml:space="preserve">
     <value>The PDF was saved, but no program opened it. Is a PDF program installed?
 {0}</value>
   </data>

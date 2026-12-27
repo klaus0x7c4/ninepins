@@ -69,6 +69,10 @@ Update 2026-12-27 (100/200 throws): both game systems share the template `MatchR
 template with the same rows, without everything about SP, MP and team total points (Q130). The result columns and *Pz*
 share the free width, so the placement is in `K`/`Y` instead of `L`/`Z`; all other cell addresses stay the same.
 
+Update 2026-12-27 (tally sheet): the template `TallySheet.xlsx` is made from the sheet of the Excel tool (Q131): formulas and
+placeholders removed, single instead of double borders (the PDF renderer draws double ones over the text). `MatchDocument` has
+what all documents share (fonts, PDF/A, file name, properties), `MatchDocumentOpener` saves and opens them.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**

@@ -8,7 +8,7 @@ using NinePins.Tests.Persistence;
 namespace NinePins.Tests.Desktop;
 
 /// <summary>
-/// opening the PDF of a finished report in the area "Finish"
+/// opening the PDF of the report in the area "Finish" and the tally sheet in the area "Results"
 /// </summary>
 public sealed class FinishPdfTests : DatabaseTestBase
 {
@@ -45,7 +45,7 @@ public sealed class FinishPdfTests : DatabaseTestBase
         {
             await finish.OpenPdfCommand.ExecuteAsync(null);
 
-            Assert.Equal("FinishView.PdfNotOpened", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
+            Assert.Equal("Common.PdfNotOpened", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
         }
         finally
         {
@@ -64,7 +64,7 @@ public sealed class FinishPdfTests : DatabaseTestBase
         {
             await finish.OpenPdfCommand.ExecuteAsync(null);
 
-            Assert.Equal("FinishView.PdfNotWritten", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
+            Assert.Equal("Common.PdfNotWritten", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
             Assert.Empty(_launcher.OpenedFiles);
         }
         finally
@@ -73,7 +73,28 @@ public sealed class FinishPdfTests : DatabaseTestBase
         }
     }
 
-    private FinishViewModel OpenFinishedReport()
+    [Fact]
+    public async Task OpenTallySheetCommand_Results_PdfOpened()
+    {
+        var results = OpenPage().Results;
+        try
+        {
+            await results.OpenTallySheetCommand.ExecuteAsync(null);
+
+            var file = Assert.Single(_launcher.OpenedFiles);
+            Assert.Contains(" Abrechnungsblatt (", Path.GetFileName(file), StringComparison.Ordinal);
+            Assert.True(File.Exists(file));
+            Assert.Empty(_dialogs.Shown);
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    private FinishViewModel OpenFinishedReport() => OpenPage().Finish;
+
+    private MatchReportViewModel OpenPage()
     {
         var data = new MatchReportTestData(playersPerTeam: 6);
         var report = data.CreateReportWithLineUp();
@@ -93,6 +114,6 @@ public sealed class FinishPdfTests : DatabaseTestBase
         page.ReportId = report.Id;
         page.SelectedArea = MatchReportArea.Finish;
         navigation.NavigateToAsync(page).GetAwaiter().GetResult();
-        return page.Finish;
+        return page;
     }
 }

@@ -35,6 +35,8 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<ILauncherService, AvaloniaLauncherService>();
         services.AddSingleton<ImageImporter>();
         services.AddSingleton<NinePinsReportDocument>();
+        services.AddSingleton<TallySheetDocument>();
+        services.AddSingleton<MatchDocumentOpener>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());
         services.AddSingleton<UnexpectedErrorHandler>();
