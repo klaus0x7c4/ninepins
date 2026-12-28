@@ -63,7 +63,7 @@ public sealed class TallySheetDocument : MatchDocument
                 PutFitting(Cell('B', 1), report.GuestTeam.TeamName);
                 Put(sheet, Cell('F', 1), date);
                 // a substitute is not known yet when the sheet is printed (Q131)
-                PutFitting(Cell('C', NameRow), team.Positions[block].StartingPlayer?.FullName);
+                PutFitting(Cell('C', NameRow), team.Positions[block].StartingPlayer?.FullNameLastFirst);
                 Put(sheet, Cell('A', LaneHeaderRow), laneHeader);
             }
         }

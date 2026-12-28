@@ -76,6 +76,7 @@ Entries marked *(tbd)* are proposals that still need confirmation.
 | Lauffläche | lane surface | Asphalt, plastic, segment (Excel also has "other" – not used, same as not specified) |
 | Kegelmaterial | pin material | e.g. "Syndur Top" |
 | Abrechnungsblatt | tally sheet | Printed sheet with an empty slip per player to transcribe lane machine print-outs (Q131); `TallySheetDocument` |
+| Mannschaftsaufstellung | line-up sheet | Printed sheet with the line-ups of both teams, signed before the match (Q120–Q124, Q132); `LineUpSheetDocument` |
 | FW / Fe | misses | Abbreviation on the report |
 | Abr | clearing pins | |
 | Ges | total pins | |

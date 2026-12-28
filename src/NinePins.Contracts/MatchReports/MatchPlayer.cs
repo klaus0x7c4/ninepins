@@ -49,6 +49,11 @@ public class MatchPlayer : Entity
 
     public virtual string FullName => $"{FirstName} {LastName}";
 
+    /// <summary>
+    /// e.g. "Mustermann, Max", as printed on the line-up sheet and the tally sheet (Q132)
+    /// </summary>
+    public virtual string FullNameLastFirst => $"{LastName}, {FirstName}";
+
     public virtual string? PassNumber { get; protected set; }
 
     /// <summary>

@@ -1320,6 +1320,12 @@
   <data name="MatchReportView.BirthMonth" xml:space="preserve">
     <value>{0:MM/yyyy}</value>
   </data>
+  <data name="LineUpView.OpenLineUpSheet" xml:space="preserve">
+    <value>Aufstellung drucken</value>
+  </data>
+  <data name="LineUpView.OpenLineUpSheet.Tooltip" xml:space="preserve">
+    <value>Öffnet ein PDF zum Ausdrucken mit den bisher eingetragenen Spielern, das vor dem Spiel von Hand ergänzt und unterschrieben wird</value>
+  </data>
   <data name="LineUpView.Lead" xml:space="preserve">
     <value>Position 1 spielt gegen Position 1 usw. Ergebnisse lassen sich eintragen, sobald auf der Position ein Spieler steht. Die restlichen Positionen können auch später noch besetzt werden.</value>
   </data>
@@ -1537,7 +1543,7 @@
     <value>Verglichen werden nur Sätze, die beide Seiten schon eingetragen haben.</value>
   </data>
   <data name="ResultsView.OpenTallySheet" xml:space="preserve">
-    <value>Abrechnungsblatt</value>
+    <value>Abrechnungsblatt drucken</value>
   </data>
   <data name="ResultsView.OpenTallySheet.Tooltip" xml:space="preserve">
     <value>Öffnet ein PDF zum Ausdrucken mit einem leeren Zettel je Spieler, um den Schreibstreifen der Automaten von Hand zu übertragen</value>

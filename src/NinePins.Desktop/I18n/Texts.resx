@@ -1320,6 +1320,12 @@
   <data name="MatchReportView.BirthMonth" xml:space="preserve">
     <value>{0:MM/yyyy}</value>
   </data>
+  <data name="LineUpView.OpenLineUpSheet" xml:space="preserve">
+    <value>Print line-up</value>
+  </data>
+  <data name="LineUpView.OpenLineUpSheet.Tooltip" xml:space="preserve">
+    <value>Opens a PDF to print with the players entered so far, to be completed and signed by hand before the match</value>
+  </data>
   <data name="LineUpView.Lead" xml:space="preserve">
     <value>Position 1 plays against position 1, and so on. Results can be entered as soon as a player is on the position. The other positions can also be filled later.</value>
   </data>
@@ -1537,7 +1543,7 @@
     <value>Only the sets entered on both sides are compared.</value>
   </data>
   <data name="ResultsView.OpenTallySheet" xml:space="preserve">
-    <value>Tally sheet</value>
+    <value>Print tally sheet</value>
   </data>
   <data name="ResultsView.OpenTallySheet.Tooltip" xml:space="preserve">
     <value>Opens a PDF to print with an empty slip per player, for copying the print-outs of the lane machine by hand</value>

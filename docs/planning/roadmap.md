@@ -267,13 +267,12 @@ Version 0.5.3 when M5d is done (Q79).
 - ☑ Texts German/English, unit tests of domain, scoring and view models
 - ☑ Winner and what decided it (MP, SP or Sudden Victory) instead of table points in the score bar and the
   area *4 Finish* for every match with Sudden Victory (Q129)
-- ☐ Sudden Victory block on the report (TKV upload file) – done with M6 (Q118); the NinePins report has it
+- ☐ Sudden Victory block on the report (TKV upload file) – done with M7 (Q118); the NinePins report has it
 
-## M6 – Documents: NinePins report, association templates and printouts
+## M6 – Documents: NinePins report and printouts
 Decided: Q113, ADR-0023 (xlsx templates filled with OfficeIMO, PDF rendered from the same workbook;
 spike on branch `spike/officeimo`). Every match has a **NinePins match report** (PDF only, Q126);
-association templates such as the TKV report come in addition. DKBC/Sportwinner left out for now. Questions to the TKV
-support pending (Q125, not blocking).
+association templates such as the TKV report come in addition with M7. DKBC/Sportwinner left out for now.
 Version 0.6.0 (Q79).
 
 Basics:
@@ -296,11 +295,23 @@ NinePins match report (Q126):
 - ☑ Cell mapping with tests for every supported combination of game system and players per team;
   includes substitutes, checklist, remarks, signatures and the Sudden Victory block (Q118)
 - ☐ Save/print as PDF from every finished report, whatever the association; no xlsx export
-- ☐ Finishing a report opens the PDF preview (Q90): the association's report if there is a template for
-  the association and game system, otherwise the NinePins report; the other one stays available from the
-  finished report (Q127)
+- ☐ Finishing a report opens the PDF of the NinePins report (Q90)
 
-Association template TKV (120 throws):
+Other printouts:
+- ☑ Tally sheet (*Abrechnungsblatt*) as PDF (`TallySheetDocument`), opened from the area *Results* at any time; positions
+  without a player are printed without a name (Q85, Q131)
+- ☑ Line-up sheet (*Mannschaftsaufstellung*) as PDF (`LineUpSheetDocument`), opened from the area *Line-up* at any time, signed on paper before the match, so
+  disputes or replays can rely on it: one layout for all associations (based on the TKV and DKBC
+  forms, no logo): league, host, guest, start, date; per team one row per position (players per team)
+  with the players entered so far, always four empty rows for the reserves *E*, coach/attendant with *ADV-Nr.*;
+  time and signature of both teams and of the referee with *ADV-Nr.*; everything not in NinePins is
+  filled in by hand; available in every game system (Q120–Q124, Q132)
+
+## M7 – Association template: TKV match report (120 throws)
+Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)
+for the TKV results service and its PDF as the print copy. Questions to the TKV support pending (Q125, not blocking).
+Version 0.7.0 (Q79).
+
 - ☐ Clarify how NinePins recognizes that a TKV template applies (Q128)
 - ☐ TKV report templates for 4 and 6 players (120 throws), made from report files uploaded to the
   TKV results service and emptied (no personal data; the document properties name the creator and
@@ -315,16 +326,8 @@ Association template TKV (120 throws):
 - ☐ Save the upload file (xlsx) when finishing or from the finished report, and open the upload page
   of the TKV results service (manual upload; accepted risk: verified by a real upload)
 - ☐ PDF of the TKV report for printing and signing
-
-Other printouts:
-- ☑ Tally sheet (*Abrechnungsblatt*) as PDF (`TallySheetDocument`), opened from the area *Results* at any time; positions
-  without a player are printed without a name (Q85, Q131)
-- ☐ Line-up sheet (*Mannschaftsaufstellung*) as PDF/print, signed on paper before the match, so
-  disputes or replays can rely on it: one layout for all associations (based on the TKV and DKBC
-  forms, no logo): league, host, guest, start, date; per team one row per position (players per team)
-  with the players entered so far, always four empty rows for the reserves *E*, coach/attendant with *ADV-Nr.*;
-  time and signature of both teams and of the referee with *ADV-Nr.*; everything not in NinePins is
-  filled in by hand; available in every game system (Q120–Q124)
+- ☐ Finishing a report opens the association's report if there is a template for the association and game
+  system, otherwise the NinePins report; the other one stays available from the finished report (Q127)
 
 ## Cross-cutting
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)

@@ -679,7 +679,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
   </Style>
-  <Style Selector="Button.liveScore themes|LineIcon">
+  <Style Selector="Button.liveScore themes|LineIcon, Button.print themes|LineIcon">
     <Setter Property="Width" Value="18" />
     <Setter Property="Height" Value="18" />
     <Setter Property="StrokeThickness" Value="2" />

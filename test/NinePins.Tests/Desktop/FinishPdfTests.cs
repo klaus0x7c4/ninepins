@@ -8,7 +8,8 @@ using NinePins.Tests.Persistence;
 namespace NinePins.Tests.Desktop;
 
 /// <summary>
-/// opening the PDF of the report in the area "Finish" and the tally sheet in the area "Results"
+/// opening the PDF of the report in the area "Finish", the tally sheet in the area "Results" and the line-up sheet in the
+/// area "Line-up"
 /// </summary>
 public sealed class FinishPdfTests : DatabaseTestBase
 {
@@ -83,6 +84,25 @@ public sealed class FinishPdfTests : DatabaseTestBase
 
             var file = Assert.Single(_launcher.OpenedFiles);
             Assert.Contains(" Abrechnungsblatt (", Path.GetFileName(file), StringComparison.Ordinal);
+            Assert.True(File.Exists(file));
+            Assert.Empty(_dialogs.Shown);
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task OpenLineUpSheetCommand_LineUp_PdfOpened()
+    {
+        var lineUp = OpenPage().LineUp;
+        try
+        {
+            await lineUp.OpenLineUpSheetCommand.ExecuteAsync(null);
+
+            var file = Assert.Single(_launcher.OpenedFiles);
+            Assert.Contains(" Mannschaftsaufstellung (", Path.GetFileName(file), StringComparison.Ordinal);
             Assert.True(File.Exists(file));
             Assert.Empty(_dialogs.Shown);
         }

@@ -11,7 +11,7 @@
 
 All documentation is written in English.
 
-Contents of `resources/` used for M6 (documents, ADR-0023):
+Contents of `resources/` used for M6 and M7 (documents, ADR-0023):
 
 | Folder | Content |
 |---|---|

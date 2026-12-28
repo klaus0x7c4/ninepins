@@ -7,6 +7,7 @@ using NHibernate.Linq;
 using NinePins.Contracts;
 using NinePins.Contracts.MatchReports;
 using NinePins.Contracts.Validation;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.NHib;
@@ -23,17 +24,24 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
     private static readonly ILocalizable CannotChangeTitle = new Localized("LineUpView.CannotChange");
 
     private readonly IDialogService _dialogs;
+    private readonly LineUpSheetDocument _lineUpSheet;
+    private readonly MatchDocumentOpener _opener;
     private readonly TimeProvider _time;
     private readonly ILogger<LineUpViewModel> _log;
 
-    public LineUpViewModel(Database database, IDialogService dialogs, TimeProvider time, ILogger<LineUpViewModel> log)
+    public LineUpViewModel(Database database, IDialogService dialogs, LineUpSheetDocument lineUpSheet, MatchDocumentOpener opener,
+        TimeProvider time, ILogger<LineUpViewModel> log)
         : base(database, log)
     {
         ArgumentNullException.ThrowIfNull(dialogs);
+        ArgumentNullException.ThrowIfNull(lineUpSheet);
+        ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(time);
         ArgumentNullException.ThrowIfNull(log);
 
         _dialogs = dialogs;
+        _lineUpSheet = lineUpSheet;
+        _opener = opener;
         _time = time;
         _log = log;
     }
@@ -107,6 +115,13 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
         TotalPositions = report.Teams.Sum(team => team.Positions.Count);
         FilledPositions = report.Teams.Sum(team => team.Positions.Count(position => !position.IsEmpty));
     }
+
+    /// <summary>
+    /// creates the line-up sheet as PDF and opens it, in every state of the report and with the players entered so
+    /// far (Q121)
+    /// </summary>
+    [RelayCommand]
+    private Task OpenLineUpSheetAsync() => _opener.OpenAsync(_lineUpSheet, ReportId);
 
     /// <summary>
     /// chooses the player of an empty position or replaces the player

@@ -32,7 +32,17 @@
     <!-- area "Line-up" (ADR-0020, docs/design/m5-mockup.html): host left, guest right, one card per position -->
     <ScrollViewer>
         <StackPanel Margin="28,20" Spacing="14">
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{i18n:Resx LineUpView.Lead}" />
+            <DockPanel HorizontalSpacing="18">
+                <Button DockPanel.Dock="Right" Classes="print" Command="{Binding OpenLineUpSheetCommand}"
+                        AutomationProperties.Name="{i18n:Resx LineUpView.OpenLineUpSheet}"
+                        ToolTip.Tip="{i18n:Resx LineUpView.OpenLineUpSheet.Tooltip}">
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <themes:LineIcon Data="{StaticResource Icon.Print}" />
+                        <TextBlock Text="{i18n:Resx LineUpView.OpenLineUpSheet}" VerticalAlignment="Center" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{i18n:Resx LineUpView.Lead}" />
+            </DockPanel>
 
             <Border Classes="notice" IsVisible="{Binding Notice, Converter={x:Static ObjectConverters.IsNotNull}}">
                 <TextBlock TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Notice}}" />

@@ -73,6 +73,9 @@ Update 2026-12-27 (tally sheet): the template `TallySheet.xlsx` is made from the
 placeholders removed, single instead of double borders (the PDF renderer draws double ones over the text). `MatchDocument` has
 what all documents share (fonts, PDF/A, file name, properties), `MatchDocumentOpener` saves and opens them.
 
+Update 2026-12-28 (line-up sheet): the template `LineUpSheet.xlsx` is new, based on the TKV and DKBC forms (Q122, Q132). The rows of
+the positions 5 and 6 are hidden for 4 players; long texts shrink to fit by the cell format of the template.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**

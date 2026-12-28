@@ -26,13 +26,13 @@ public sealed class TallySheetDocumentTests
         Assert.Equal("KSV Musterstadt I", Text(sheet, "A2"));
         Assert.Equal("SV Beispielhausen II", Text(sheet, "B3"));
         Assert.Equal("26.09.2026", Text(sheet, "F3"));
-        Assert.Equal("Spieler1 Heim", Text(sheet, "C7"));
+        Assert.Equal("Heim, Spieler1", Text(sheet, "C7"));
         Assert.Equal("Satz", Text(sheet, "A9"));
         // the slip of the guest player has the same header
         Assert.Equal("KSV Musterstadt I", Text(sheet, "H2"));
         Assert.Equal("SV Beispielhausen II", Text(sheet, "I3"));
         Assert.Equal("26.09.2026", Text(sheet, "M3"));
-        Assert.Equal("Spieler4 Gast", Text(sheet, "J58"));
+        Assert.Equal("Gast, Spieler4", Text(sheet, "J58"));
         Assert.All(["B10", "C10", "D10", "E10", "F10", "B15", "F15", "I10", "M15"],
             address => Assert.Equal(string.Empty, Text(sheet, address)));
     }

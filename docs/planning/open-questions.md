@@ -1,7 +1,8 @@
 # Open Questions
 
 Questions that must be answered before the related work starts. When answered, the answer is moved
-into the relevant requirements document or ADR and the question is listed under "Resolved".
+into the relevant requirements document or ADR and the question is listed under "Resolved". Areas
+without open questions are not listed.
 
 ## Open
 
@@ -10,23 +11,9 @@ into the relevant requirements document or ADR and the question is listed under 
 | # | Question | Status |
 |---|---|---|
 | Q64 | How is a match not played by a whole team (no-show) recorded and scored? | Open – the abandoned match is answered separately (Q94). The scoring is given by the rules (2026-12-04, game-systems.md "Table points"): the team present wins (120: 0:2 TP, 0 MP, 0 SP for the guilty team, DKBC: 24:0 SP, 8:0 MP, 2:0 TP for 6 players; 100: 0:2 SWP); a team short by more than one player counts as a no-show; in the TKV the team present need not play. Proposal: NinePins records no report for a no-show (nothing is played, the league manager scores it); a report where a team plays more than one player short only gets a warning, if at all. |
-| Q70 | A player asks to be deleted (GDPR): may the personal data be anonymized in the player and in the copies of finished match reports ("player deleted"), keeping the results? Does the association have retention rules for match reports? | Open – not needed before the master data UI; referenced players are archived (ADR-0015). |
+| Q70 | A player asks to be deleted (GDPR): may the personal data be anonymized in the player and in the copies of finished match reports ("player deleted"), keeping the results? Does the association have retention rules for match reports? | Open – to be clarified soon, the master data UI is done (M4); until then referenced players are only archived (ADR-0015). |
 
-### Match report workflow (M5)
-
-_No open questions at the moment._ Q84–Q94 are answered; the clickable mockup
-[docs/design/m5-mockup.html](../design/m5-mockup.html) (invented data) shows the result.
-
-### Live score window (M5b)
-
-_No open questions at the moment._ Q95–Q107 are answered; the clickable mockup
-[docs/design/m5b-mockup.html](../design/m5b-mockup.html) (invented data) shows the layout.
-
-### Sudden Victory (M5d)
-
-_No open questions at the moment._ Q114–Q119 are answered.
-
-### Documents (M6)
+### TKV match report (M7)
 
 | # | Question | Status |
 |---|---|---|
@@ -38,9 +25,6 @@ _No open questions at the moment._ Q114–Q119 are answered.
 | # | Question | Status |
 |---|---|---|
 | Q80 | Can the third-party list (`ThirdPartyComponents.json`, ADR-0018) be generated automatically? | Open – for later. Possible: a dotnet tool such as *nuget-license* reads all (transitive) packages with license and project URL and writes JSON, run manually or in CI; fonts would stay a hand-written addition. Until then the list is maintained by hand and checked by a test. |
-
-### Localization
-_No open questions at the moment._
 
 ## Resolved
 
@@ -55,41 +39,27 @@ _No open questions at the moment._
 | Q7 | Granularity of result entry | Per lane: full pins, total, misses. Clearing pins are calculated. |
 | Q8 | Substitutions | Substitute + throw number; lane results stay on the position. `[E]`/`[OE]` mark substitutes from other teams of the same club. |
 | Q9 | Roster per season? | Teams are registered per season, players have their playing right there. Exception: guest playing permit (player of club A in a higher-class team of club B). Revised by Q82: registered per league. |
-| Q10 | Clubs as entity? | Not in stage 1. Revised by Q43: yes. |
-| Q11 | Age groups calculated? | Yes – the age group reached within the season; a season usually starts on 1 August. Reference date: Q29. |
 | Q12 | Gender values | Female / male. |
 | Q13 | Venue and referee | Venue: once per installation (central PC of one bowling alley). Referee: free text. |
 | Q14 | Reopen finished reports? | Yes (typo correction, print again). |
-| Q15 | Individual competition modes | Deferred (not in stage 1). |
-| Q16 | Auto mapping or class maps? | Auto mapping with conventions and overrides, as in the draft. |
-| Q17 | Migration tool | FluentMigrator (ADR-0006). |
 | Q18 | Logging | Serilog (ADR-0005). |
 | Q19 | DI container | Microsoft.Extensions.DependencyInjection (ADR-0008). |
-| Q20 | PDF / templates | Exchangeable layouts, HTML not required → QuestPDF (ADR-0007). |
 | Q21 | Database location | LocalApplicationData; log files there too, rolling by file size. |
-| Q23 | Personal data in samples | `docs/resources/` is git-ignored. |
-| Q24 | 120 throws: team tie, table points | Equal team pins → additional MP 1 : 1. Win 2 : 0 TP, draw (equal MP) 1 : 1 TP. |
-| Q25 | Placement tie-break | Total pins → clearing pins → fewer misses → same rank. No effect on the result. |
-| Q26 | 100 / 200 throws | 100: usually 4 players (also 6); 200: always 6. No SP/MP, only total pins; TP 2 : 0, tie 1 : 1. |
 | Q27 | Birth month/year on report | Yes, always printed. |
 | Q28 | Checklist | Depends on association and layout; the Excel list is the default. |
 | Q4 | UI language | Multilingual: German and English initially; infrastructure provided by the product owner (done: ADR-0009). |
 | Q22 | Excel features in stage 1 | Second window for projector/monitor: yes. Match schedule: later. Rest: Q22b. |
 | Q31 | `[E]` vs. `[OE]` | Stand-in players from other teams of the club: `[OE]` from a higher team, `[E]` from a lower/other team. The user selects; players from other teams must be selectable. Stand-ins ≠ substitutes. |
-| Q32 | Placement ties | Standard competition ranking, e.g. 1, 2, 2, 4. |
-| Q33 | Result text | Not needed for now; TP are sufficient. |
 | Q34 | Venue per report | Installation defaults, overridable per report. Venue includes lane certification expiry date. |
-| Q35 | Track changes after finishing | No, not for now. |
 | Q22b | Remaining Excel features | Tally sheet: stage 1 (printable after line-up; revised by Q85: printable at any time, missing players are left blank). Upload to results service: later. CSV import, player list export: not planned. |
 | Q29 | Age group reference date | Age reached within the season (1 July – 30 June), i.e. age on 30 June. Born 15 Mar 2008 → 2026/27: age 19 → U19. |
 | Q37 | Sports year vs. season | Treated as the same: 1 July – 30 June. |
 | Q38 | Exact age limits | From the TKV table for 2026/27: U10 ≤ 9, U14 10–14, U19 15–19, U23 20–23, general 24–49, Seniors A/B/C 50–59 / 60–69 / ≥ 70 (age on 30 June). |
 | Q30 | Gender in age groups | Age groups are gender-specific with own names (e.g. Senioren A / Seniorinnen A); player has a gender. |
-| Q36 | Live score window milestone | Directly after the match report workflow as M5b (decided 2026-11-19; layout Q95–Q101). |
 | Q39 | Resource key naming convention | Per view (`SettingsView.ClubName`), plus `Common.*`, `Term.*` (glossary terms) and `EnumName.Value`; English PascalCase. Answered 2026-10-10, documented in `src/NinePins.Desktop/I18n/Resx.Readme.md`. |
 | Q40 | Formatting culture | UI language and formats are separate (as in Windows/Office): the app sets only `CurrentUICulture`; dates and numbers follow the user's regional settings (`CurrentCulture`). The match report gets its own culture (Q41). Answered 2026-10-10. |
 | Q42 | Venue storage | In the database (domain data, defaults for match reports, backed up with the reports). The application settings file only holds preferences (UI language, window placement, …). Answered 2026-10-10. |
-| Q43 | Clubs on a shared PC | The central PC is used by teams of different clubs → clubs become master data in stage 1 (revises Q10). Teams and players belong to a club; stand-ins are offered from other teams of the same club. Answered 2026-10-12. |
+| Q43 | Clubs on a shared PC | The central PC is used by teams of different clubs → clubs become master data in stage 1. Teams and players belong to a club; stand-ins are offered from other teams of the same club. Answered 2026-10-12. |
 | Q44 | Separation between users | Not needed in the app: whoever has access to the PC / OS user account may work with the program and see and edit all data. Access control is done by the operating system account. Answered 2026-10-12. |
 | Q45 | Club attributes | Name, association (e.g. TKV), optional logo. Club number omitted for now (not on the report, unclear whether uniform across associations). Players have a home club and an optional photo (no paper passes any more; some lane systems show player photos). Answered 2026-10-12. Revised by Q82: the association belongs to the league, not to the club. |
 | Q46 | Image storage | Club logos and player photos are stored in the database. Large images are downscaled on import to a reasonable size, but only moderately so they do not pixelate on large displays (e.g. lane result display). Answered 2026-10-12. |
@@ -173,4 +143,5 @@ _No open questions at the moment._
 | Q127 | Which report opens after finishing (Q90)? | The association's report if there is a template for the association and game system, otherwise the NinePins report; the other one stays available from the finished report. Answered 2026-12-23. |
 | Q129 | What does the report show for a cup match (match with Sudden Victory) that is decided without one? | As in the TKV template: no table points, but centered below the final score "Sieger nach Mannschaftspunkten ist …", on equal MP "Sieger nach Satzpunkten ist …", after a Sudden Victory "Sieger nach Sudden Victory ist …" with the team name; the row with the Sudden Victory pins only if one was played. The app shows the same. Answered 2026-12-27. |
 | Q130 | Layout of the NinePins report for 100/200 throws? | As for 120 throws, without everything about SP, MP and team total points (*Kegelpunkte*); 100 throws fill only the two lane rows beside the player. Below the table the total pins of each team and in the middle the pin difference ("+ 12 −", the plus on the side of the leading team; "± 0" on a draw) above the table points, no final score. No special handling of cup matches with 100/200 throws (very unlikely): they show table points. Answered 2026-12-27. |
-| Q131 | Content and layout of the tally sheet? | As in the Excel tool: one slip per player to cut out, host left, guest right, three pairings per page, in the order of the positions without a position number. *V, A, F, S, Z-S* = full pins, clearing pins, misses, total pins and subtotal (running sum over the lanes). The free space above the name is for notes, the empty row above Σ for carries or just spacing. The result cells are always empty, also if results are entered. Substitutes are ignored: they are not known when the sheet is printed. All game systems: *Satz* or *Bahn* (Q93); 100 throws have two lane rows, so with 4 players all slips fit on one page. The button is in the area *Results*. Answered 2026-12-27. |
+| Q131 | Content and layout of the tally sheet? | As in the Excel tool: one slip per player to cut out, host left, guest right, three pairings per page, in the order of the positions without a position number. *V, A, F, S, Z-S* = full pins, clearing pins, misses, total pins and subtotal (running sum over the lanes). The free space above the name is for notes, the empty row above Σ for carries or just spacing. The result cells are always empty, also if results are entered. Substitutes are ignored: they are not known when the sheet is printed. All game systems: *Satz* or *Bahn* (Q93); 100 throws have two lane rows, so with 4 players all slips fit on one page. The button is in the area *Results*. Answered 2026-12-27. Names as "last name, first name" since 2026-12-28 (Q132). |
+| Q132 | Details of the line-up sheet that the TKV and DKBC forms solve differently? | No note about the rules, as the sheet is for all associations. Names as "last name, first name", now also on the tally sheet, so all documents are the same. The stand-in marker `[E]`/`[OE]` follows the name if it is set, as on the report. Three rows per team for coach/attendant with *ADV-Nr.*, as in the DKBC form. Answered 2026-12-28. |

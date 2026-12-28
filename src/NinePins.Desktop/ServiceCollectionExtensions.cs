@@ -36,6 +36,7 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<ImageImporter>();
         services.AddSingleton<NinePinsReportDocument>();
         services.AddSingleton<TallySheetDocument>();
+        services.AddSingleton<LineUpSheetDocument>();
         services.AddSingleton<MatchDocumentOpener>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());

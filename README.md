@@ -27,6 +27,7 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 - **Wurfsysteme:** 120 Wurf (4 oder 6 Spieler), 100 und 200 Wurf
 - **Spielbericht als PDF** zum Drucken und Speichern
 - **Abrechnungsblatt als PDF** zum Übertragen des Schreibstreifens der Automaten
+- **Mannschaftsaufstellung als PDF** zum Ausdrucken und Unterschreiben vor dem Spiel
 - **Auswechslungen, Aushilfen und Sudden Victory** im Pokal
 - **Live-Anzeige** in einem zweiten Fenster für Beamer oder zweiten Bildschirm
 - **Deutsch und Englisch**, umschaltbar im laufenden Programm
@@ -35,10 +36,6 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 ![Ergebniseingabe: Volle, Gesamt und Fehlwürfe je Satz](docs/images/results_form.png)
 
 ![Live-Anzeige für Beamer oder zweiten Bildschirm](docs/images/liveview.png)
-
-### Geplant
-
-- Mannschaftsaufstellung 120 Wurf zum Ausdrucken
 
 ---
 
