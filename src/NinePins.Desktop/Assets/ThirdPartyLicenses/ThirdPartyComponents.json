@@ -171,15 +171,15 @@
   {
     "name": "OfficeIMO",
     "kind": "Library",
-    "version": "4.0.1",
+    "version": "4.1.0",
     "license": "MIT",
     "url": "https://github.com/EvotecIT/OfficeIMO",
     "licenseFile": "OfficeIMO-MIT.txt",
     "packages": [
-      "OfficeIMO.Core/4.0.1",
-      "OfficeIMO.Excel/4.0.1",
-      "OfficeIMO.Excel.Pdf/4.0.1",
-      "OfficeIMO.Pdf/4.0.1"
+      "OfficeIMO.Core/4.1.0",
+      "OfficeIMO.Excel/4.1.0",
+      "OfficeIMO.Excel.Pdf/4.1.0",
+      "OfficeIMO.Pdf/4.1.0"
     ]
   },
   {

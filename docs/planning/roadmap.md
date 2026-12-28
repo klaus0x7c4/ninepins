@@ -276,7 +276,7 @@ association templates such as the TKV report come in addition with M7. DKBC/Spor
 Version 0.6.0 (Q79).
 
 Basics:
-- ☑ Add OfficeIMO (`OfficeIMO.Excel`, `OfficeIMO.Excel.Pdf`, 4.0.1, version pinned) and the
+- ☑ Add OfficeIMO (`OfficeIMO.Excel`, `OfficeIMO.Excel.Pdf`, 4.1.0, version pinned) and the
   third-party list entry (OfficeIMO; ADR-0018)
 - ☑ PDFs are written to `documents` in the data folder and opened in the PDF program of the PC, which
   prints and saves them (no preview in NinePins)

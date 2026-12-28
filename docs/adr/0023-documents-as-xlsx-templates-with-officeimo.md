@@ -76,6 +76,10 @@ what all documents share (fonts, PDF/A, file name, properties), `MatchDocumentOp
 Update 2026-12-28 (line-up sheet): the template `LineUpSheet.xlsx` is new, based on the TKV and DKBC forms (Q122, Q132). The rows of
 the positions 5 and 6 are hidden for 4 players; long texts shrink to fit by the cell format of the template.
 
+Update 2026-12-28 (OfficeIMO 4.1.0): the `Culture` option of the PDF export now applies to cell values (tried in the spike), so
+the association reports do not need their decimal numbers replaced by text after saving the xlsx. No code changes were
+needed; the PDFs of the three documents look the same as with 4.0.1.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**
@@ -113,11 +117,10 @@ Option 3. Every document is an **xlsx template** shipped with the app and **fill
   match.
 - QuestPDF is not used (it was never added as a package); its entry in the license table of ADR-0010
   is obsolete. OfficeIMO goes into `ThirdPartyComponents.json` (ADR-0018).
-- The PDF renderer prints a decimal point instead of a comma (`0.5`); its `Culture` option (4.0.1) does not
-  apply to cell values. Therefore the xlsx is saved first, then the decimal numbers of the open workbook are
-  replaced by German text and the PDF is rendered from it (tried in the spike).
-  Asked upstream whether there is a better way: [OfficeIMO #4699](https://github.com/EvotecIT/OfficeIMO/issues/4699).
-- OfficeIMO is a large, young API (4.x, breaking changes in 3.6 and 4.0): the version is pinned in `Directory.Packages.props`, the used
+- Decimal numbers in cells are printed with a comma if the `Culture` option of the PDF export is set to `de-DE`
+  (since 4.1.0, [OfficeIMO #4699](https://github.com/EvotecIT/OfficeIMO/issues/4699)); needed for the association reports, as
+  their cells contain numbers.
+- OfficeIMO is a large, young API (4.x, breaking changes in 3.6, 4.0 and 4.1): the version is pinned in `Directory.Packages.props`, the used
   functions are covered by tests (cell values of the filled templates, PDF rendering does not throw);
   updates are checked against these tests.
 - The TKV template changes with the association's rules (template date in the sheet, e.g.
