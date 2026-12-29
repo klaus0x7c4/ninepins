@@ -17,6 +17,15 @@ public sealed class TallySheetDocumentTests
     private readonly TallySheetDocument _document = new(
         NullLogger<TallySheetDocument>.Instance, NullLogger<LocalizerBase>.Instance, TestPages.Version);
 
+    /// <summary>
+    /// an error would only be logged, as the user does not wait for it
+    /// </summary>
+    [Fact]
+    public void RenderEmptyTemplate_NoReport_PdfCreated()
+    {
+        Assert.NotEmpty(MatchDocument.RenderEmptyTemplate());
+    }
+
     [Fact]
     public void Fill_CompleteReport_NamesWithoutResults()
     {

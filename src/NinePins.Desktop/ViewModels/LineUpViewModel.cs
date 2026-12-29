@@ -121,7 +121,7 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
     /// far (Q121)
     /// </summary>
     [RelayCommand]
-    private Task OpenLineUpSheetAsync() => _opener.OpenAsync(_lineUpSheet, ReportId);
+    private Task OpenLineUpSheetAsync() => _opener.OpenAsync(_lineUpSheet, ReportId, ShowPdfStatus);
 
     /// <summary>
     /// chooses the player of an empty position or replaces the player

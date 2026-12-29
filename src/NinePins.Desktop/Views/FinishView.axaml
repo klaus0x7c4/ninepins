@@ -3,6 +3,7 @@
              xmlns:vm="using:NinePins.Desktop.ViewModels"
              xmlns:contracts="using:NinePins.Contracts.MatchReports"
              xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:views="using:NinePins.Desktop.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
@@ -168,7 +169,9 @@
                         </Grid>
                         <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.AbortedHint}" />
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                Content="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}" />
+                                AutomationProperties.Name="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}">
+                            <views:PdfButtonContent Text="{i18n:Resx FinishView.OpenPdf}" />
+                        </Button>
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
                     </StackPanel>
@@ -203,7 +206,9 @@
                                        IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                Content="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}" />
+                                AutomationProperties.Name="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}">
+                            <views:PdfButtonContent Text="{i18n:Resx FinishView.OpenPdf}" />
+                        </Button>
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
                     </StackPanel>

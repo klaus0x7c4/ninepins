@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using NinePins.Contracts.MatchReports;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.NHib;
@@ -25,6 +26,7 @@ public sealed partial class MatchReportViewModel : PageViewModel
     private readonly NavigationService _navigation;
     private readonly MatchReportNotifier _notifier;
     private readonly ILiveScoreWindows _liveScoreWindows;
+    private readonly MatchDocumentOpener _opener;
     // in the order of the tabs
     private readonly IReadOnlyList<MatchReportAreaViewModel> _areas;
     // the report was deleted on this page: it is left without asking for input that is not stored
@@ -36,6 +38,7 @@ public sealed partial class MatchReportViewModel : PageViewModel
         NavigationService navigation,
         MatchReportNotifier notifier,
         ILiveScoreWindows liveScoreWindows,
+        MatchDocumentOpener opener,
         GameDataViewModel game,
         LineUpViewModel lineUp,
         ResultsViewModel results,
@@ -46,6 +49,7 @@ public sealed partial class MatchReportViewModel : PageViewModel
         ArgumentNullException.ThrowIfNull(navigation);
         ArgumentNullException.ThrowIfNull(notifier);
         ArgumentNullException.ThrowIfNull(liveScoreWindows);
+        ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(game);
         ArgumentNullException.ThrowIfNull(lineUp);
         ArgumentNullException.ThrowIfNull(results);
@@ -56,6 +60,7 @@ public sealed partial class MatchReportViewModel : PageViewModel
         _navigation = navigation;
         _notifier = notifier;
         _liveScoreWindows = liveScoreWindows;
+        _opener = opener;
         Game = game;
         LineUp = lineUp;
         Results = results;
@@ -150,6 +155,8 @@ public sealed partial class MatchReportViewModel : PageViewModel
         var report = session.Get<MatchReport>(ReportId)
             ?? throw new InvalidOperationException($"Match report {ReportId} not found");
         ShowReport(report, except: null);
+        // its documents are probably needed soon
+        _opener.Prepare();
     }
 
     /// <summary>

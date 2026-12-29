@@ -44,6 +44,7 @@ If preventing closed-source derivatives becomes important, MPL-2.0 is the prefer
 - Distributed binaries must ship a `THIRD-PARTY-NOTICES.txt` with the license texts of the
   bundled packages (in particular LGPL-2.1 for NHibernate and the Apache-2.0 notices).
 - LGPL-2.1 (NHibernate): the NHibernate assembly must stay a separate, replaceable DLL – do not
-  merge it into a single-file executable or trim/modify it.
+  merge it into a single-file executable or trim/modify it. ReadyToRun rewrites assemblies, so NHibernate and
+  re-linq EagerFetching (LGPL as well) are excluded from it (`PublishReadyToRunExclude`).
 - QuestPDF: the Community License terms must be re-checked on updates, since the vendor has
   changed them in the past (see ADR-0007).

@@ -218,7 +218,7 @@ public sealed partial class FinishViewModel
     /// can be printed and saved
     /// </summary>
     [RelayCommand]
-    private Task OpenPdfAsync() => _opener.OpenAsync(_document, ReportId);
+    private Task OpenPdfAsync() => _opener.OpenAsync(_document, ReportId, ShowPdfStatus);
 
     [RelayCommand]
     private async Task ReopenAsync()

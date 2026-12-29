@@ -97,13 +97,14 @@ internal static class TestPages
         var shownDialogs = dialogs ?? new FakeDialogs();
         var today = time ?? TimeProvider.System;
         var opener = new MatchDocumentOpener(database, shownDialogs, launcher ?? new FakeLauncher(), paths ?? Paths,
-            NullLogger<MatchDocumentOpener>.Instance);
+            new ImmediateTimeProvider(), NullLogger<MatchDocumentOpener>.Instance);
         return new MatchReportViewModel(
             database,
             shownDialogs,
             navigation ?? new NavigationService(),
             notifier ?? new MatchReportNotifier(),
             liveScoreWindows ?? new FakeLiveScoreWindows(),
+            opener,
             new GameDataViewModel(database, shownDialogs, today, NullLogger<GameDataViewModel>.Instance),
             new LineUpViewModel(database, shownDialogs,
                 new LineUpSheetDocument(NullLogger<LineUpSheetDocument>.Instance, NullLogger<LocalizerBase>.Instance, Version),
@@ -140,6 +141,15 @@ internal sealed class FakeLiveScoreWindows : ILiveScoreWindows
     public List<Guid> Shown { get; } = [];
 
     public void Show(Guid reportId) => Shown.Add(reportId);
+}
+
+/// <summary>
+/// ends every delay at once
+/// </summary>
+internal sealed class ImmediateTimeProvider : TimeProvider
+{
+    public override ITimer CreateTimer(TimerCallback callback, object? state, TimeSpan dueTime, TimeSpan period) =>
+        base.CreateTimer(callback, state, TimeSpan.Zero, period);
 }
 
 /// <summary>

@@ -296,6 +296,7 @@ NinePins match report (Q126):
   includes substitutes, checklist, remarks, signatures and the Sudden Victory block (Q118)
 - ☑ Save/print as PDF from every finished report, whatever the association; no xlsx export
 - ☑ Finishing a report opens the PDF of the NinePins report (Q90)
+- ☑ First PDF faster on slow PCs (ReadyToRun, prepared in the background) and progress in the button (ADR-0023)
 - ☑ PDF of an aborted match, marked *abgebrochen*, with the score at the abort (Q133)
 
 Other printouts:

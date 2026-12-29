@@ -218,6 +218,13 @@
     <Setter Property="Foreground" Value="{DynamicResource NpAccentInkBrush}" />
   </Style>
 
+  <!-- a PDF is being created: the button is disabled, but its progress stays readable: ink on the soft accent
+       (about 13:1 light) -->
+  <Style Selector="Button.creatingPdf:disabled /template/ ContentPresenter#PART_ContentPresenter">
+    <Setter Property="Background" Value="{DynamicResource NpAccentSoftBrush}" />
+    <Setter Property="Foreground" Value="{DynamicResource NpInkBrush}" />
+  </Style>
+
   <!-- yes / no of a checklist question: two joined buttons, the answer filled with the accent -->
   <Style Selector="Button.answer">
     <Setter Property="MinWidth" Value="64" />
@@ -679,7 +686,7 @@
     <Setter Property="BorderBrush" Value="{DynamicResource NpAccentBrush}" />
     <Setter Property="Foreground" Value="{DynamicResource NpAccentBrush}" />
   </Style>
-  <Style Selector="Button.liveScore themes|LineIcon, Button.print themes|LineIcon">
+  <Style Selector="Button.liveScore themes|LineIcon">
     <Setter Property="Width" Value="18" />
     <Setter Property="Height" Value="18" />
     <Setter Property="StrokeThickness" Value="2" />

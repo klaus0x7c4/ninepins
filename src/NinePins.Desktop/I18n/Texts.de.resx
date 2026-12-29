@@ -1902,6 +1902,12 @@
   <data name="FinishView.OpenPdf" xml:space="preserve">
     <value>Als PDF öffnen</value>
   </data>
+  <data name="Common.PdfCreating" xml:space="preserve">
+    <value>PDF wird erstellt…</value>
+  </data>
+  <data name="Common.PdfOpening" xml:space="preserve">
+    <value>PDF wird geöffnet…</value>
+  </data>
   <data name="Common.PdfFailedTitle" xml:space="preserve">
     <value>Das PDF kann nicht angezeigt werden</value>
   </data>

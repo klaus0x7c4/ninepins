@@ -39,6 +39,30 @@ public sealed class FinishPdfTests : DatabaseTestBase
     }
 
     [Fact]
+    public async Task OpenPdfCommand_FinishedReport_ProgressShown()
+    {
+        var finish = OpenFinishedReport();
+        var statuses = new List<string?>();
+        finish.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(finish.PdfStatus))
+            {
+                statuses.Add(finish.PdfStatus?.Get(_localizer));
+            }
+        };
+        try
+        {
+            await finish.OpenPdfCommand.ExecuteAsync(null);
+
+            Assert.Equal(["Common.PdfCreating", "Common.PdfOpening", null], statuses);
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
     public async Task FinishCommand_Confirmed_PdfOpened()
     {
         var finish = OpenPage(report => report.Reopen()).Finish;
@@ -127,6 +151,7 @@ public sealed class FinishPdfTests : DatabaseTestBase
             await finish.OpenPdfCommand.ExecuteAsync(null);
 
             Assert.Equal("Common.PdfNotWritten", Assert.Single(_dialogs.Shown).Message.Get(_localizer));
+            Assert.Null(finish.PdfStatus);
             Assert.Empty(_launcher.OpenedFiles);
         }
         finally

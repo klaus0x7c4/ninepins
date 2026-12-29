@@ -7,6 +7,16 @@
     <NeutralLanguage>en-US</NeutralLanguage>
   </PropertyGroup>
 
+  <!-- published for a platform (dotnet publish -r …) with precompiled code: the first PDF takes half the time, the
+       files are larger (ADR-0023); the LGPL libraries stay unmodified (ADR-0010) -->
+  <PropertyGroup Condition="'$(RuntimeIdentifier)' != ''">
+    <PublishReadyToRun>true</PublishReadyToRun>
+  </PropertyGroup>
+  <ItemGroup>
+    <PublishReadyToRunExclude Include="NHibernate.dll" />
+    <PublishReadyToRunExclude Include="Remotion.Linq.EagerFetching.dll" />
+  </ItemGroup>
+
   <ItemGroup>
     <!-- the license texts are embedded resources (below), not Avalonia resources -->
     <AvaloniaResource Include="Assets\**" Exclude="Assets\ThirdPartyLicenses\**" />

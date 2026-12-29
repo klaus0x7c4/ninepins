@@ -80,6 +80,14 @@ Update 2026-12-28 (OfficeIMO 4.1.0): the `Culture` option of the PDF export now 
 the association reports do not need their decimal numbers replaced by text after saving the xlsx. No code changes were
 needed; the PDFs of the three documents look the same as with 4.0.1.
 
+Update 2026-12-29 (ReadyToRun): the first PDF after the start is slow because about 10,000 methods, mostly of OfficeIMO, are
+compiled when they run first (JIT, about 80 % of the time), not because of the size of the DLLs. Publishing for a platform
+(`dotnet publish -r …`) therefore uses `PublishReadyToRun`: first PDF 0.5 s instead of 1.2 s, start of the app 1.5 s
+instead of 2.3 s on the development PC; the published files are about 70 MB larger.
+Opening a match report also renders an empty template once in the background with low priority
+(`MatchDocumentOpener.Prepare`), which leaves about 0.1 s for the first PDF of the user. Until the PDF program is expected
+to be open, the button shows the progress.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**

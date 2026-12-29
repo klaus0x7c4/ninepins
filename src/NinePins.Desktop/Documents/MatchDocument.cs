@@ -91,6 +91,20 @@ public abstract class MatchDocument
         }
     }
 
+    /// <summary>
+    /// renders an empty template, so the code and the fonts are loaded and the first document of the user is
+    /// created faster
+    /// </summary>
+    internal static byte[] RenderEmptyTemplate()
+    {
+        using var document = LoadTemplate("MatchReport.Throws120");
+        // loads the code that writes the cells as well
+        Put(document.Sheets[0], "A3", " ");
+        var options = new PdfCreateOptions();
+        RegisterFonts(options);
+        return ToPdf(document, options.PdfA(PdfComplianceProfile.PdfA2U, "de-DE"));
+    }
+
     private static byte[] ToPdf(ExcelDocument document, PdfCreateOptions options)
     {
         using var pdf = new MemoryStream();
@@ -117,12 +131,17 @@ public abstract class MatchDocument
                 Keywords = Version.DisplayText,
             },
         };
+        RegisterFonts(options);
+        return options;
+    }
+
+    private static void RegisterFonts(PdfCreateOptions options)
+    {
         options.RegisterNamedFontFamily(Sans);
         options.RegisterNamedFontFamily(Serif);
         // also the default fonts: OfficeIMO would embed the ones of the system
         options.RegisterFontFamily(PdfStandardFont.Helvetica, Sans);
         options.RegisterFontFamily(PdfStandardFont.TimesRoman, Serif);
-        return options;
     }
 
     private static PdfEmbeddedFontFamily LoadFont(string familyName, string fileName)

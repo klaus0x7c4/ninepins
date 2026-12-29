@@ -1,3 +1,4 @@
+using CommunityToolkit.Mvvm.ComponentModel;
 using Microsoft.Extensions.Logging;
 using NHibernate;
 using NinePins.Contracts.MatchReports;
@@ -10,7 +11,7 @@ namespace NinePins.Desktop.ViewModels;
 /// <summary>
 /// an area of the report page (ADR-0020): shows the report and stores every change in a session of its own
 /// </summary>
-public abstract class MatchReportAreaViewModel : ViewModelBase
+public abstract partial class MatchReportAreaViewModel : ViewModelBase
 {
     private readonly ILogger _log;
 
@@ -43,7 +44,18 @@ public abstract class MatchReportAreaViewModel : ViewModelBase
     /// </summary>
     public virtual bool HasPendingInput => false;
 
+    /// <summary>
+    /// progress shown in the button while its PDF is created and opened; null if none
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? PdfStatus { get; private set; }
+
     protected Database Database { get; }
+
+    /// <summary>
+    /// for <see cref="Documents.MatchDocumentOpener.OpenAsync"/>
+    /// </summary>
+    protected void ShowPdfStatus(ILocalizable? status) => PdfStatus = status;
 
     /// <summary>
     /// the stored values are being shown (<see cref="ShowStoredValues"/>): a changed field is no input of the user

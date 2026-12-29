@@ -3,6 +3,7 @@
              xmlns:vm="using:NinePins.Desktop.ViewModels"
              xmlns:i18n="using:NinePins.Desktop.I18n"
              xmlns:themes="using:NinePins.Desktop.Themes"
+             xmlns:views="using:NinePins.Desktop.Views"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="1280" d:DesignHeight="740"
@@ -33,13 +34,11 @@
     <ScrollViewer>
         <StackPanel Margin="28,20" Spacing="14">
             <DockPanel HorizontalSpacing="18">
-                <Button DockPanel.Dock="Right" Classes="print" Command="{Binding OpenLineUpSheetCommand}"
+                <Button DockPanel.Dock="Right" Command="{Binding OpenLineUpSheetCommand}"
+                        Classes.creatingPdf="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}"
                         AutomationProperties.Name="{i18n:Resx LineUpView.OpenLineUpSheet}"
                         ToolTip.Tip="{i18n:Resx LineUpView.OpenLineUpSheet.Tooltip}">
-                    <StackPanel Orientation="Horizontal" Spacing="8">
-                        <themes:LineIcon Data="{StaticResource Icon.Print}" />
-                        <TextBlock Text="{i18n:Resx LineUpView.OpenLineUpSheet}" VerticalAlignment="Center" />
-                    </StackPanel>
+                    <views:PdfButtonContent Icon="{StaticResource Icon.Print}" Text="{i18n:Resx LineUpView.OpenLineUpSheet}" />
                 </Button>
                 <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{i18n:Resx LineUpView.Lead}" />
             </DockPanel>

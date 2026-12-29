@@ -1,0 +1,43 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             xmlns:themes="using:NinePins.Desktop.Themes"
+             x:Class="NinePins.Desktop.Views.PdfButtonContent"
+             x:DataType="vm:MatchReportAreaViewModel"
+             x:Name="Root">
+
+    <!-- both contents lie on top of each other and are only made transparent, so the button keeps its width -->
+    <Panel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
+                    Classes.hidden="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <themes:LineIcon Data="{Binding #Root.Icon}" IsVisible="{Binding #Root.Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
+            <TextBlock Text="{Binding #Root.Text}" VerticalAlignment="Center" />
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
+                    IsVisible="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+            <themes:LineIcon Classes="spinner" Data="{StaticResource Icon.Spinner}" />
+            <TextBlock Text="{i18n:Resx KeyBinding={Binding PdfStatus}}" VerticalAlignment="Center"
+                       AutomationProperties.LiveSetting="Polite" />
+        </StackPanel>
+    </Panel>
+
+    <UserControl.Styles>
+        <Style Selector="StackPanel.hidden">
+            <Setter Property="Opacity" Value="0" />
+        </Style>
+        <Style Selector="themes|LineIcon">
+            <Setter Property="Width" Value="18" />
+            <Setter Property="Height" Value="18" />
+            <Setter Property="StrokeThickness" Value="2" />
+        </Style>
+        <Style Selector="themes|LineIcon.spinner">
+            <Style.Animations>
+                <Animation Duration="0:0:1" IterationCount="Infinite">
+                    <KeyFrame Cue="0%"><Setter Property="RotateTransform.Angle" Value="0" /></KeyFrame>
+                    <KeyFrame Cue="100%"><Setter Property="RotateTransform.Angle" Value="360" /></KeyFrame>
+                </Animation>
+            </Style.Animations>
+        </Style>
+    </UserControl.Styles>
+</UserControl>
