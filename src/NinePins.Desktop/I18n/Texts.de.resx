@@ -454,7 +454,7 @@
     <value>Kopiert</value>
   </data>
   <data name="AboutView.Runtime" xml:space="preserve">
-    <value>Laufzeit</value>
+    <value>Runtime</value>
   </data>
   <data name="AboutView.OperatingSystem" xml:space="preserve">
     <value>Betriebssystem</value>
@@ -508,7 +508,7 @@
     <value>Schrift</value>
   </data>
   <data name="ThirdPartyComponentKind.Runtime" xml:space="preserve">
-    <value>Laufzeit</value>
+    <value>Runtime</value>
   </data>
   <data name="LicenseView.Title" xml:space="preserve">
     <value>Lizenz</value>
