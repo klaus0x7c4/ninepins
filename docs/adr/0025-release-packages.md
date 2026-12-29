@@ -90,4 +90,5 @@ says that the program can be used but may still have errors.
   fontconfig). If ICU or X11 libraries are missing, the app ends without a window; the README names them,
   the `.deb` declares them as dependencies.
 - If `WAYLAND_DISPLAY` is set, the app uses Wayland without falling back to X11. In WSL it crashed on
-  start because the compositor lacks `xdg_wm_base` version 3; to be checked on a real desktop before the beta.
+  start because the compositor lacks `xdg_wm_base` version 3. On a real desktop it starts with Wayland
+  (Pop!_OS 26.04) and with X11 (Ubuntu 26.04 with Xfce), tried on 2026-12-29.
