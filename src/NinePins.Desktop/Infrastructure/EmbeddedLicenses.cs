@@ -23,7 +23,7 @@ public static class EmbeddedLicenses
     private static readonly Lazy<IReadOnlyList<ThirdPartyComponent>> LazyComponents = new(LoadComponents);
 
     /// <summary>
-    /// the shipped libraries and fonts, sorted by name
+    /// the shipped libraries, fonts and the .NET runtime, sorted by name
     /// </summary>
     public static IReadOnlyList<ThirdPartyComponent> Components => LazyComponents.Value;
 
@@ -47,7 +47,11 @@ public static class EmbeddedLicenses
         using var stream = OpenResource(ComponentsResource);
         var components = JsonSerializer.Deserialize<List<ThirdPartyComponent>>(stream, JsonOptions)
             ?? throw new InvalidDataException($"{ComponentsResource} is empty");
-        return [.. components.OrderBy(component => component.Name, StringComparer.OrdinalIgnoreCase)];
+        return [.. components
+            .Select(component => component.Kind == ThirdPartyComponentKind.Runtime
+                ? component with { Version = Environment.Version.ToString() }
+                : component)
+            .OrderBy(component => component.Name, StringComparer.OrdinalIgnoreCase)];
     }
 
     private static string ReadResource(string name)

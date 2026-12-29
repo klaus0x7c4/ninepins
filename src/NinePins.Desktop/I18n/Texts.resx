@@ -507,6 +507,9 @@
   <data name="ThirdPartyComponentKind.Font" xml:space="preserve">
     <value>Font</value>
   </data>
+  <data name="ThirdPartyComponentKind.Runtime" xml:space="preserve">
+    <value>Runtime</value>
+  </data>
   <data name="LicenseView.Title" xml:space="preserve">
     <value>License</value>
   </data>

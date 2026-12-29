@@ -36,7 +36,7 @@ opened from. Content:
   *Copy* button puts the version (with build date), runtime, operating system, languages and schema
   version on the clipboard – the same lines as at the top of the error details; not the folders,
   their paths contain the user name,
-- **third-party components** (libraries and fonts): name, kind, version, license, link to the
+- **third-party components** (libraries, fonts and the .NET runtime): name, kind, version, license, link to the
   project page; clicking the license shows its full text.
 
 **Third-party list as embedded JSON.** The list is an embedded resource
@@ -60,7 +60,9 @@ restore result `project.assets.json`:
 ]
 ```
 
-`kind` is `Library` or `Font` (localized in the UI); fonts have no packages. The list contains every
+`kind` is `Library`, `Font` or `Runtime` (localized in the UI); fonts and the runtime have no packages.
+The .NET runtime (part of the self-contained packages, ADR-0025) has no `version` in the file; the app
+shows the version it runs on, the notices file the one that is shipped. The list contains every
 shipped component, including transitive packages (e.g. the dependencies of NHibernate); test-only
 packages and the Debug-only diagnostics package are not shipped and not listed. Unit tests check
 that
