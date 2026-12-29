@@ -324,7 +324,8 @@ Portable packages, built locally:
 - ☑ Show the .NET runtime in the third-party list of the about page (ADR-0018, ADR-0025)
 - ☑ `eng/Release.cs`: test, publish without debug symbols, pack zip / tar.gz, checksums
 - ☑ `portable.txt` with a short manual (start, data folder, update), German/English
-- ☐ Test on a real Linux desktop, with Wayland and X11
+- ☐ Test on a real Linux desktop, with Wayland and X11 (Ubuntu 26.04 with Xfce works, tried 2026-12-29;
+  a Wayland session is still open)
 
 GitHub Actions, step by step:
 - ☐ Build and tests on Windows and Linux on every push
