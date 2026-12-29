@@ -3,8 +3,8 @@
 This document captures the domain rules as described by the product owner and as observed in the
 sample reports in [../resources/](../resources/). It was checked against the DKBC *Sportordnung*
 A/B/C 07/2026 and the TKV *Durchführungsbestimmungen* 2026/27 (summaries and comparison in
-`../resources/Sportordnung/`, git-ignored). Statements marked **(open)** are not confirmed
-yet – see [../planning/open-questions.md](../planning/open-questions.md).
+`../resources/Sportordnung/`, git-ignored). What is still unclear is
+listed in [../planning/open-questions.md](../planning/open-questions.md).
 
 ## Basic rules of a set (lane)
 
@@ -20,9 +20,9 @@ yet – see [../planning/open-questions.md](../planning/open-questions.md).
   lane of the venue (a 200-throw match may be played on 6 lanes, a 100-throw match only on lanes 3
   and 4). Shown as *1. Satz*, *2. Satz*, … in the 120 system (the sets are compared for SP) and as
   *Bahn 1*, *Bahn 2*, … in the 100/200 systems. In the 100/200 systems the printed report mainly
-  shows the player's totals; the single lane results play a minor role there (relevant for the PDF
-  layouts, M6). In code the term is *lane* for all game systems; how the label is chosen (e.g. per
-  game system or per report layout) is decided when it is implemented.
+  shows the player's totals; the single lane results play a minor role there.
+  In code the term is *lane* for all game systems; the label in the UI comes from the texts per game
+  system (`ResultsView.Lane.<GameSystem>`).
 
 ### Manual result entry (stage 1)
 

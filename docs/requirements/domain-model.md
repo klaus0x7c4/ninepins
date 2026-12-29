@@ -1,8 +1,8 @@
-# Domain Model (draft)
+# Domain Model
 
 Entities that must be managed to create match reports. The model lives in `NinePins.Contracts`.
-This is a **requirements-level** draft; attributes marked **(open)** need clarification
-(see [../planning/open-questions.md](../planning/open-questions.md)). The report content observed
+This document describes the requirements; what is still unclear is listed in
+[../planning/open-questions.md](../planning/open-questions.md). The report content observed
 in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
 
 ## Master data
@@ -99,7 +99,7 @@ in the Excel tool is listed in [excel-tool-analysis.md](excel-tool-analysis.md).
   historical matches must keep their original age group.
 - The Excel player list uses values like "allgemein", "Sen A", "u23" (optional field).
 - **Gender-specific:** each age group exists per gender with its own name; the player has a gender
-  and the age group must match age *and* gender (as in the existing `AgeGroup` draft).
+  and the age group must match age *and* gender (`AgeGroup`).
 - Age limits are stored as **ages** (min/max, each optional), not as birth years, so they stay
   valid every year.
 - **Validity period** (optional "valid from" / "valid until", Q48): changed rules become new age
@@ -252,14 +252,19 @@ validate their rules themselves (`DomainValidationException` with `ValidationErr
 They are persisted (M2) in `NinePins.NHib` by auto mapping with conventions (ADR-0014); the schema
 is created by FluentMigrator migrations on app start (ADR-0006). The unique pass number and the
 single venue are enforced by unique constraints when saving (`PassNumberInUse`,
-`VenueAlreadyExists`). Not yet enforced when saving: overlapping age groups
-(`AgeGroup.CheckNoOverlap` must be called by the UI before saving, M4).
+`VenueAlreadyExists`). Overlapping age groups are not covered by a constraint: `AgeGroupsViewModel`
+calls `AgeGroup.CheckNoOverlap` with the stored age groups before saving.
+
+Players, teams and clubs that are still referenced are archived instead of deleted (`IArchivable`,
+ADR-0015).
 
 The game systems and the scoring (M3) are implemented in `NinePins.Contracts.GameSystems`
 (`GameSystemRules`, `LaneResult`, `MatchScore`, `WarningLimits`).
 
 The match report (M3) is implemented in `NinePins.Contracts.MatchReports`: `MatchReport` with
 `MatchTeam` (host/guest), `MatchPosition` (line-up position with `MatchPlayer` entries for player
-and substitute, `MatchLane` results) and `MatchChecklistItem`; warnings by `MatchReportWarnings`.
-The checklist template is `ChecklistTemplateItem` of `Association`. All are persisted (migration
-`CreateMatchReports`). A finished report rejects changes (`MatchReportFinished`) until it is reopened.
+and substitute, `MatchLane` results), `MatchChecklistItem` and `SuddenVictoryRound` (M5d); warnings by
+`MatchReportWarnings`.
+The checklist template is `ChecklistTemplateItem` of `Association`. All are persisted (migrations
+`CreateMatchReports` and `AddSuddenVictory`). A finished or aborted report rejects changes
+(`MatchReportFinished`, `MatchReportAborted`) until it is reopened.

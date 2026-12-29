@@ -13,7 +13,7 @@ is available. NHibernate and other libraries log as well.
 - Use **Serilog** as logging framework, writing to log files in the same application data folder
   as the database: `<LocalApplicationData>/NinePins/logs/` (see ADR-0004).
 - **Rolling by file size:** new file at 10 MB, keep the latest 10 files (max. ~100 MB).
-  Values are configurable.
+  The values are constants in `SerilogSetup`; making them configurable is open (roadmap).
 - Application code logs through the **`Microsoft.Extensions.Logging.ILogger<T>`** abstraction;
   Serilog is plugged in as provider (`Serilog.Extensions.Logging`). This keeps libraries like
   `NinePins.NHib` independent of Serilog and fits the DI container.

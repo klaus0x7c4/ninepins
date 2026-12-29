@@ -203,7 +203,7 @@ UI decisions: ADR-0020, mockup `docs/design/m5-mockup.html`; questions Q84–Q94
   previous page) after a confirmation
 - ☑ Abort a match (Q94): state `Aborted` in `MatchReportState` (no migration needed: the state is stored as a number without a constraint), `MatchReport.Abort()`, read-only like a finished report (`ValidationError.MatchReportAborted`), reopen without counting a correction, not deletable; shown in the list with the finished reports, marked *aborted*: *Abort match* in the area *Finish* after a confirmation (*Continue playing* / *Abort match*; with empty remarks also *Enter reason*, which puts the cursor into the remarks); input that is not stored prevents it; the area shows the score at the abort, set points, pins and the lanes entered, the score bar "Score at the abort", a banner above the areas *Reopen*; the tab and the list show *aborted*, the report opens in the area *Finish*
 
-## M5b – Live score window
+## M5b – Live score window ☑ (completed 2026-11-20)
 Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); questions Q95–Q105.
 - ☑ Second window for a projector / second large monitor showing the live score of a match report,
   updated on every input; read-only
@@ -227,7 +227,7 @@ Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); question
   maximizes it – a normal window, no separate full-screen mode (Q103)
 - ☑ Opens where it was closed last, with the look chosen last (application settings file, ADR-0024, Q103)
 
-## Rule adjustments (review of DKBC SpO 07/2026 and TKV Dfbst. 2026/27, 2026-12-04)
+## Rule adjustments (review of DKBC SpO 07/2026 and TKV Dfbst. 2026/27) ☑ (completed 2026-12-04)
 - ☑ Show the pass number as *Spieler-ID* / *player ID* in UI and report texts (`Texts.resx`,
   `Texts.de.resx`, glossary); `Player.PassNumber` stays (Q51)
 - ☑ Allowed substitutions per team as a league setting, defaulted from the players per team
@@ -237,9 +237,9 @@ Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); question
   "B für A in der Einspielzeit" besides "B für A ab Wurf N" (Q109)
 - ☑ Stand-in marker `[E]`/`[OE]` optional: association setting, default off (Q112)
 
-## M5d – Sudden Victory (cup matches, 120 throws)
+## M5d – Sudden Victory (cup matches, 120 throws) ☑ (completed 2026-12-07)
 Rules: DKBC SpO C 3.5 (game-systems.md "Sudden Victory"); decisions Q114–Q119.
-Version 0.5.3 when M5d is done (Q79).
+The Sudden Victory block of the TKV report is part of M7. Version 0.5.3 (Q79).
 - ☑ League setting *Sudden Victory on a draw* (`League.SuddenVictory`, only 120 throws, default
   off), field in the league form; copied into a new report (`MatchReport.SuddenVictory`) and
   changeable in the area *1 Game* while the report is in progress (Q115)
@@ -267,7 +267,6 @@ Version 0.5.3 when M5d is done (Q79).
 - ☑ Texts German/English, unit tests of domain, scoring and view models
 - ☑ Winner and what decided it (MP, SP or Sudden Victory) instead of table points in the score bar and the
   area *4 Finish* for every match with Sudden Victory (Q129)
-- ☐ Sudden Victory block on the report (TKV upload file) – done with M7 (Q118); the NinePins report has it
 
 ## M6 – Documents: NinePins report and printouts ☑ (completed 2026-12-29)
 Decided: Q113, ADR-0023 (xlsx templates filled with OfficeIMO, PDF rendered from the same workbook;

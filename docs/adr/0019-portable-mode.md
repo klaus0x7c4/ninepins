@@ -28,8 +28,9 @@ The feature was requested on the side; it was not part of a milestone (Q83).
 - The program folder is `AppContext.BaseDirectory`. The content of `portable.txt` is not read, an
   empty file is enough. On Linux the file name is case-sensitive.
 - The layout inside the data folder is the same in every mode: `ninepins.db`, `settings.json`
-  (ADR-0024) and `logs/`. Everything stored later (e.g. backups) belongs into the data folder as well, so
-  that nothing is written to the user profile in portable mode.
+  (ADR-0024), `logs/`, `documents/` (PDFs, ADR-0023) and `backups/` (database before a schema upgrade,
+  ADR-0014). Everything stored later belongs into the data folder as well, so that
+  nothing is written to the user profile in portable mode.
 - The data of one mode is not moved or copied to another mode. Switching the mode means working
   with another database; whoever wants to take the data along copies the folder.
 
