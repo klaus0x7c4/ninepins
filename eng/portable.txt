@@ -1,0 +1,51 @@
+NinePins - portable Version / portable version
+==============================================
+
+Deutsch
+-------
+
+Starten
+  Das heruntergeladene Archiv zuerst vollständig entpacken, an einen Ort, an dem Dateien
+  gespeichert werden dürfen (nicht unter "Programme"). Dann im Ordner NinePins starten:
+    Windows:  NinePins.exe
+    Linux:    NinePins
+
+Daten
+  Alle Daten liegen im Ordner NinePinsData neben dieser Datei. Er entsteht beim ersten Start.
+  Datensicherung: NinePins beenden und den Ordner NinePinsData kopieren.
+  Diese Datei (portable.txt) nicht löschen, umbenennen oder verschieben: Ohne sie verwendet
+  NinePins einen anderen Datenordner, und die bisherigen Spielberichte werden nicht angezeigt.
+
+Neue Version
+  1. NinePins beenden und den Ordner NinePinsData zur Sicherheit kopieren.
+  2. Das neue Archiv in einen anderen Ordner entpacken.
+  3. Hier im bisherigen Ordner den Ordner app und das Startprogramm (NinePins.exe, unter Linux
+     NinePins) löschen und beides aus dem neuen Ordner hierher kopieren.
+  4. NinePins wie gewohnt hier starten. Der Ordner NinePinsData bleibt unverändert.
+
+Lizenzen: app/LICENSE.txt und app/THIRD-PARTY-NOTICES.txt
+
+
+English
+-------
+
+Start
+  First extract the whole downloaded archive to a place where files may be saved (not below
+  "Program Files"). Then start in the folder NinePins:
+    Windows:  NinePins.exe
+    Linux:    NinePins
+
+Data
+  All data is in the folder NinePinsData next to this file. It is created on the first start.
+  Backup: close NinePins and copy the folder NinePinsData.
+  Do not delete, rename or move this file (portable.txt): without it NinePins uses another data
+  folder, and your match reports are not shown.
+
+New version
+  1. Close NinePins and copy the folder NinePinsData, to be on the safe side.
+  2. Extract the new archive to another folder.
+  3. Here in the existing folder, delete the folder app and the start program (NinePins.exe, on
+     Linux NinePins) and copy both from the new folder to this one.
+  4. Start NinePins here as usual. The folder NinePinsData stays unchanged.
+
+Licenses: app/LICENSE.txt and app/THIRD-PARTY-NOTICES.txt

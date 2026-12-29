@@ -1,6 +1,6 @@
 <Project>
  <Import Project="$([MSBuild]::GetPathOfFileAbove('Directory.Build.props', '$(MSBuildThisFileDirectory)../'))" />
  <PropertyGroup>
-	 <BaseOutputPath>$(MSBuildThisFileDirectory)../build/test/</BaseOutputPath>
+	 <BaseOutputPath>$(ArtifactsPath)/test/</BaseOutputPath>
  </PropertyGroup>
 </Project>

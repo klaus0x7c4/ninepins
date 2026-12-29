@@ -1,0 +1,170 @@
+// Tests, publishes and packs the portable package of one platform (ADR-0025):
+//
+//   dotnet run eng/Release.cs win-x64 beta.1      0.6.6-beta.1 (VersionPrefix of Directory.Build.props)
+//   dotnet run eng/Release.cs linux-x64 ""        final version 0.6.6
+//
+// The packages and SHA256SUMS.txt are written to build/release/. Every platform has its own build output, so
+// several platforms can be built at the same time.
+#:property PublishAot=false
+
+using System.Diagnostics;
+using System.Formats.Tar;
+using System.IO.Compression;
+using System.Security.Cryptography;
+using System.Text;
+using System.Text.Json.Nodes;
+
+// source code of the shipped version of every LGPL library, named in the notices (LGPL-2.1, ADR-0010)
+var lgplSources = new Dictionary<string, string>
+{
+    ["NHibernate"] = "https://github.com/nhibernate/nhibernate-core/tree/{0}",
+    ["re-linq EagerFetching"] = "https://github.com/re-motion/Relinq-EagerFetching/tree/v{0}",
+};
+
+if (args is not [("win-x64" or "linux-x64") and var platform, var versionSuffix])
+{
+    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> <version suffix, e.g. beta.1, or \"\">");
+    return 1;
+}
+
+var engDirectory = (string)AppContext.GetData("EntryPointFileDirectoryPath")!; // set by dotnet run <file>
+var repository = Path.GetDirectoryName(engDirectory)!;
+var releaseDirectory = Path.Combine(repository, "build", "release");
+var packageRoot = Path.Combine(releaseDirectory, platform);
+var packageDirectory = Path.Combine(packageRoot, "NinePins");
+var appDirectory = Path.Combine(packageDirectory, "app");
+var artifacts = Path.Combine(packageRoot, "artifacts");
+
+RunDotnet("test", "NinePins.slnx", "-c", "Release", "--artifacts-path", artifacts);
+
+// nothing of an earlier run gets into the package
+if (Directory.Exists(packageDirectory))
+{
+    Directory.Delete(packageDirectory, recursive: true);
+}
+
+RunDotnet(
+    "publish", "src/NinePins.Desktop", "-c", "Release", "-r", platform, "--self-contained",
+    "--artifacts-path", artifacts, "-o", appDirectory,
+    $"-p:VersionSuffix={versionSuffix}", $"-p:PackageRoot={packageRoot}/");
+
+foreach (var symbols in Directory.GetFiles(appDirectory, "*.pdb", SearchOption.AllDirectories))
+{
+    File.Delete(symbols);
+}
+
+var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(appDirectory, "NinePins.Desktop.dll")).ProductVersion!;
+var version = productVersion.Split('+')[0];
+
+File.Copy(Path.Combine(engDirectory, "portable.txt"), Path.Combine(packageDirectory, "portable.txt"));
+File.Copy(Path.Combine(repository, "LICENSE.txt"), Path.Combine(appDirectory, "LICENSE.txt"));
+File.WriteAllText(Path.Combine(appDirectory, "THIRD-PARTY-NOTICES.txt"), CreateNotices());
+
+var packageName = $"NinePins-{version}-{platform}-portable{(platform == "win-x64" ? ".zip" : ".tar.gz")}";
+var package = Path.Combine(packageRoot, packageName);
+File.Delete(package);
+if (platform == "win-x64")
+{
+    ZipFile.CreateFromDirectory(packageDirectory, package, CompressionLevel.SmallestSize, includeBaseDirectory: true);
+}
+else
+{
+    CreateTarGz(package);
+}
+
+// one platform at a time: the checksums are those of all packages of this version, whichever was built last
+using var releaseLock = new Mutex(initiallyOwned: false, "NinePins.Release");
+releaseLock.WaitOne();
+File.Move(package, Path.Combine(releaseDirectory, packageName), overwrite: true);
+var checksums = Directory.GetFiles(releaseDirectory, $"NinePins-{version}-*-portable.*")
+    .Order(StringComparer.Ordinal)
+    .Select(file => $"{Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)))}  {Path.GetFileName(file)}\n");
+File.WriteAllText(Path.Combine(releaseDirectory, "SHA256SUMS.txt"), string.Concat(checksums));
+releaseLock.ReleaseMutex();
+
+Console.WriteLine($"Created {Path.Combine(releaseDirectory, packageName)} ({productVersion})");
+return 0;
+
+void RunDotnet(params string[] arguments)
+{
+    Console.WriteLine($"> dotnet {string.Join(' ', arguments)}");
+    using var process = Process.Start(new ProcessStartInfo("dotnet", arguments) { WorkingDirectory = repository })!;
+    process.WaitForExit();
+    if (process.ExitCode != 0)
+    {
+        throw new InvalidOperationException($"dotnet {arguments[0]} failed with exit code {process.ExitCode}");
+    }
+}
+
+// written entry by entry, because Windows has no executable permission to copy
+void CreateTarGz(string archive)
+{
+    const UnixFileMode Normal = UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.GroupRead | UnixFileMode.OtherRead;
+    const UnixFileMode Executable = Normal | UnixFileMode.UserExecute | UnixFileMode.GroupExecute | UnixFileMode.OtherExecute;
+    string[] executables = ["NinePins/NinePins", "NinePins/app/NinePins.Desktop", "NinePins/app/createdump"];
+
+    using var gzip = new GZipStream(File.Create(archive), CompressionLevel.SmallestSize);
+    using var tar = new TarWriter(gzip);
+    foreach (var file in Directory.GetFiles(packageDirectory, "*", SearchOption.AllDirectories))
+    {
+        var name = Path.GetRelativePath(packageRoot, file).Replace('\\', '/');
+        using var content = File.OpenRead(file);
+        tar.WriteEntry(new PaxTarEntry(TarEntryType.RegularFile, name)
+        {
+            Mode = executables.Contains(name) ? Executable : Normal,
+            DataStream = content,
+        });
+    }
+}
+
+// a missing source throws, so there is no package without complete notices
+string CreateNotices()
+{
+    var licenses = Path.Combine(repository, "src", "NinePins.Desktop", "Assets", "ThirdPartyLicenses");
+    var runtimeConfig = JsonNode.Parse(File.ReadAllText(Path.Combine(appDirectory, "NinePins.Desktop.runtimeconfig.json")))!;
+    var runtimeVersion = (string)runtimeConfig["runtimeOptions"]!["includedFrameworks"]![0]!["version"]!;
+    var components = JsonNode.Parse(File.ReadAllText(Path.Combine(licenses, "ThirdPartyComponents.json")))!.AsArray()
+        .Select(component => (
+            Name: (string)component!["name"]!,
+            Version: (string)component["kind"]! == "Runtime" ? runtimeVersion : (string)component["version"]!,
+            License: (string)component["license"]!,
+            Url: (string)component["url"]!,
+            LicenseFile: (string)component["licenseFile"]!))
+        .ToList();
+
+    var notices = new StringBuilder();
+    notices.Append($"NinePins {version}\n\n{ReadText(Path.Combine(repository, "LICENSE.txt"))}\n");
+
+    AppendTitle("Third-party components");
+    notices.Append("NinePins contains these components. They keep their own licenses; the license texts follow below.\n\n");
+    foreach (var component in components)
+    {
+        notices.Append($"- {component.Name} {component.Version}, {component.License}\n  {component.Url}\n");
+    }
+
+    AppendTitle("LGPL libraries");
+    notices.Append("These libraries are included unmodified, each as a separate DLL in the folder app. You may replace them\n"
+        + "with your own version. Their source code:\n\n");
+    foreach (var component in components.Where(component => component.License.StartsWith("LGPL", StringComparison.Ordinal)))
+    {
+        notices.Append($"- {component.Name} {component.Version}\n  {string.Format(lgplSources[component.Name], component.Version)}\n");
+    }
+
+    foreach (var license in components.GroupBy(component => component.LicenseFile))
+    {
+        AppendTitle($"License of {string.Join(", ", license.Select(component => component.Name))}");
+        notices.Append(ReadText(Path.Combine(licenses, license.Key)));
+    }
+
+    foreach (var file in new[] { "LICENSE.TXT", "THIRD-PARTY-NOTICES.TXT" })
+    {
+        AppendTitle($".NET runtime {runtimeVersion}: {file}");
+        notices.Append(ReadText(Path.Combine(packageRoot, "dotnet-runtime", file)));
+    }
+
+    return notices.ToString();
+
+    void AppendTitle(string title) => notices.Append($"\n{new string('=', 100)}\n{title}\n{new string('=', 100)}\n\n");
+}
+
+static string ReadText(string file) => File.ReadAllText(file).ReplaceLineEndings("\n").TrimEnd() + "\n";

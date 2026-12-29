@@ -50,6 +50,7 @@ src/        production projects
 test/       test projects (xUnit v3)
   NinePins.Tests/
 docs/       requirements, planning, ADRs
+eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in them
 build/      all build output (configured via ArtifactsPath, git-ignored)
 ```
 
@@ -59,6 +60,7 @@ build/      all build output (configured via ArtifactsPath, git-ignored)
 dotnet build NinePins.slnx
 dotnet test NinePins.slnx
 dotnet run --project src/NinePins.Desktop
+dotnet run eng/Release.cs win-x64 beta.1     # package in build/release/, also linux-x64 (ADR-0025)
 ```
 
 - `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`

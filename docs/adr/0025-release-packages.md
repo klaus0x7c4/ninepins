@@ -37,7 +37,8 @@ NinePins/
 
 - The folder in the archive is always `NinePins`, the version is only in the name of the archive.
 - The start program is the regular .NET app host with the path `app/NinePins.Desktop.dll`, created with
-  the SDK task `CreateAppHost`. Not a link: Windows shortcuts store absolute paths, and
+  the SDK task `CreateAppHost` (target `CreateStartProgram` in `NinePins.Desktop.csproj`, runs after the
+  publish of `eng/Release.cs`). Not a link: Windows shortcuts store absolute paths, and
   a symbolic link does not reliably survive unpacking a zip on Windows. The start program was tried
   with the published app on Windows and on Ubuntu (WSL, X11).
 - The data folder is **next to** `app/`, not in it, so an update can replace `app/`. For this
@@ -67,7 +68,9 @@ earlier version from a folder the user chooses, which also covers the change fro
 **One build, two places.** A small C# program in the repository (`eng/Release.cs`, run with `dotnet run`)
 tests, publishes and packs for one platform. It is run locally or by GitHub Actions; the workflow only
 calls it and contains no build logic of its own. C# instead of a shell script: it runs the same on
-Windows and Linux and can set the executable permission in the `tar.gz` on Windows, too.
+Windows and Linux and can set the executable permission in the `tar.gz` on Windows, too. The packages and
+`SHA256SUMS.txt` are written to `build/release/`; every platform has its own build output below it
+(`--artifacts-path`), so both can be built at the same time.
 
 **Release.** Pushing a tag `v<version>` (e.g. `v0.6.6-beta.1`) builds both platforms on GitHub and
 creates a **draft** release marked as pre-release; the maintainer publishes it. The build fails if

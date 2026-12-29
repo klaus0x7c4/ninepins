@@ -314,16 +314,16 @@ Other printouts:
 Decided: Q136, ADR-0025. Portable packages for Windows and Linux, versions `0.6.x-beta.N` (Q79).
 
 Portable packages, built locally:
-- ☐ `AppPaths`: search `portable.txt` also in the parent folder of the program folder, `NinePinsData` next to
+- ☑ `AppPaths`: search `portable.txt` also in the parent folder of the program folder, `NinePinsData` next to
   the file found; update ADR-0019
-- ☐ Start program `NinePins` next to `app/` (`CreateAppHost`)
-- ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
+- ☑ Start program `NinePins` next to `app/` (`CreateAppHost`)
+- ☑ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
   for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL;
   generated when packing from `ThirdPartyComponents.json`, the license texts and the notices of the shipped .NET
   runtime; a missing source stops the packing (ADR-0025)
-- ☐ Show the .NET runtime in the third-party list of the about page (ADR-0018, ADR-0025)
-- ☐ `eng/Release.cs`: test, publish without debug symbols, pack zip / tar.gz, checksums
-- ☐ `portable.txt` with a short manual (start, data folder, update), German/English
+- ☑ Show the .NET runtime in the third-party list of the about page (ADR-0018, ADR-0025)
+- ☑ `eng/Release.cs`: test, publish without debug symbols, pack zip / tar.gz, checksums
+- ☑ `portable.txt` with a short manual (start, data folder, update), German/English
 - ☐ Test on a real Linux desktop, with Wayland and X11
 
 GitHub Actions, step by step:
