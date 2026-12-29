@@ -55,6 +55,11 @@ public sealed class AppPaths
     /// </summary>
     public string DocumentDirectory => Path.Combine(DataDirectory, "documents");
 
+    /// <summary>
+    /// preferences of this PC (ADR-0024)
+    /// </summary>
+    public string SettingsFile => Path.Combine(DataDirectory, "settings.json");
+
     public string LogDirectory => Path.Combine(DataDirectory, "logs");
 
     /// <summary>

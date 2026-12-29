@@ -89,6 +89,8 @@ dotnet run --project src/NinePins.Desktop
 - Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)
 - Logging: Serilog behind `Microsoft.Extensions.Logging`, size-based rolling files in
   `<LocalApplicationData>/NinePins/logs/` (ADR-0005)
+- Preferences of the PC (UI language, window placement, …; not domain data): `AppSettings`,
+  `settings.json` in the data folder, saved only on a regular close (ADR-0024)
 - Data folder / portable mode (ADR-0019): `AppPaths` is the only place that knows the folders.
   `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` next to
   the executable (data in `NinePinsData` next to it), which wins over the per-user folder; the app

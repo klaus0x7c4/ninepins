@@ -23,6 +23,7 @@ public class LiveScoreViewModelTests : DatabaseTestBase
 
     private readonly Localizer _localizer = new(NullLogger<LocalizerBase>.Instance) { CurrentUICulture = CultureInfo.GetCultureInfo("en-US") };
     private readonly MatchReportNotifier _notifier = new();
+    private readonly AppSettings _settings = new();
     private readonly NavigationService _navigation = new();
     private readonly FakeDialogs _dialogs = new();
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 9, 26, 15, 12, 0, TimeSpan.FromHours(2)));
@@ -361,16 +362,32 @@ public class LiveScoreViewModelTests : DatabaseTestBase
     [Fact]
     public void IsDarkLook_Default_LightLook()
     {
-        var live = new LiveScoreViewModel(Database, _notifier, _time, NullLogger<LiveScoreViewModel>.Instance);
+        var live = new LiveScoreViewModel(Database, _notifier, _time, _settings, NullLogger<LiveScoreViewModel>.Instance);
 
         Assert.False(live.IsDarkLook);
         Assert.True(live.IsLightLook);
     }
 
     [Fact]
+    public void IsDarkLook_NewWindow_LookChosenLast()
+    {
+        var first = new LiveScoreViewModel(Database, _notifier, _time, _settings, NullLogger<LiveScoreViewModel>.Instance);
+        first.IsDarkLook = true;
+
+        var second = new LiveScoreViewModel(Database, _notifier, _time, _settings, NullLogger<LiveScoreViewModel>.Instance);
+
+        Assert.True(second.IsDarkLook);
+        second.IsLightLook = true;
+
+        Assert.False(_settings.IsLiveScoreDark);
+        // windows that are open already keep their look
+        Assert.True(first.IsDarkLook);
+    }
+
+    [Fact]
     public void IsLightLook_UncheckedByDarkItem_StaysDark()
     {
-        var live = new LiveScoreViewModel(Database, _notifier, _time, NullLogger<LiveScoreViewModel>.Instance) { IsDarkLook = true };
+        var live = new LiveScoreViewModel(Database, _notifier, _time, _settings, NullLogger<LiveScoreViewModel>.Instance) { IsDarkLook = true };
 
         live.IsLightLook = false;
 
@@ -467,7 +484,7 @@ public class LiveScoreViewModelTests : DatabaseTestBase
 
     private LiveScoreViewModel Open(Guid reportId)
     {
-        var live = new LiveScoreViewModel(Database, _notifier, _time, NullLogger<LiveScoreViewModel>.Instance);
+        var live = new LiveScoreViewModel(Database, _notifier, _time, _settings, NullLogger<LiveScoreViewModel>.Instance);
         live.Open(reportId);
         return live;
     }

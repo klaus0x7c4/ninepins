@@ -84,8 +84,8 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 - ☑ Association at the league instead of the club, every report has a league (cups and friendly
   matches are leagues), *all club players eligible*, registration per league (Q82)
 - ☑ Settings page: UI language, way to the about page, venue (form with validation, saved when the
-  page or the window is left, *Correct* / *Discard changes* for invalid input); in-memory
-  `AppSettings`, the settings file follows later (Q78)
+  page or the window is left, *Correct* / *Discard changes* for invalid input); the
+  settings file follows later (Q78, ADR-0024)
 - ☑ Master-detail views (navigation rail, list with search and *Show archived*, form) for each
   master data entity; automatic save when leaving a form, invalid input cancels the navigation;
   a new entry stands on top of the list until it is stored with *Create* (or Enter; ADR-0016);
@@ -225,7 +225,7 @@ Design: ADR-0022, mockup `docs/design/m5b-mockup.html` (invented data); question
 - ☑ The view fills the window and scales with its size, no letterboxing (Q101)
 - ☑ The window opens on the screen of the main window; the user moves it to the projector and
   maximizes it – a normal window, no separate full-screen mode (Q103)
-- ☐ Later, with the application settings file: open on the screen where it was closed last (Q103)
+- ☑ Opens where it was closed last, with the look chosen last (application settings file, ADR-0024, Q103)
 
 ## Rule adjustments (review of DKBC SpO 07/2026 and TKV Dfbst. 2026/27, 2026-12-04)
 - ☑ Show the pass number as *Spieler-ID* / *player ID* in UI and report texts (`Texts.resx`,
@@ -335,22 +335,23 @@ Version 0.7.0 (Q79).
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)
 - ☑ Register the localizer in the DI container as `ILocalizer` (replaces the ToDos in
   `Program` / `MainViewModel`)
-- ☐ Warning limits of the results (Q65) in the settings file or editable in the UI – together with
-  the settings file, not in M4 (Q78)
+- ☐ Warning limits of the results (Q65) in the settings file or editable in the UI (Q78; not part of
+  the first settings file, ADR-0024)
 - ☐ Make log levels and log file limits configurable (ADR-0005; currently constants in
-  `SerilogSetup`, together with the application settings file)
+  `SerilogSetup`; not part of the first settings file, ADR-0024)
 - ☑ Show unexpected UI exceptions to the user as a localized message: done for database errors on
   startup (`StartupErrorWindow`); the global handler (`UnexpectedErrorHandler`) for later exceptions (Q75)
 - ☑ Portable mode (ADR-0019, requested on the side, Q83): data folder next to the executable if a
   `portable.txt` is there, or the folder of the environment variable `NINEPINS_DATA_DIR`; reason
   logged at start and shown on the about page; no start if the data folder cannot be created;
   development uses `build/data/` via `launchSettings.json`
-- ☐ Application settings file (user preferences, not domain data) in the data folder
+- ☑ Application settings file (user preferences, not domain data) in the data folder
   (`<LocalApplicationData>/NinePins/` or the portable folder, ADR-0019), readable before the database is opened; missing or invalid
-  file → defaults. Format/library to be decided (ADR).
+  file → defaults; saved when the app is closed regularly, also the placement of the main window
+  (ADR-0024)
 - ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
   for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL
-- ☐ Persist the selected UI language in the settings file and restore it on start (fallback:
+- ☑ Persist the selected UI language in the settings file and restore it on start (fallback:
   system language mapped to a supported culture)
 
 ## Later / to be decided (Q22)

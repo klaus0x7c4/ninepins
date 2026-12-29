@@ -22,6 +22,7 @@ internal static class ServiceCollectionExtensions
         services.AddLogging(builder => builder.AddSerilog(dispose: false));
         services.AddSingleton(paths);
         services.AddSingleton(TimeProvider.System);
+        services.AddSingleton(sp => AppSettings.Load(paths.SettingsFile, sp.GetRequiredService<ILogger<AppSettings>>()));
 
         services.AddSingleton<Localizer>();
         services.AddSingleton<ILocalizer>(sp => sp.GetRequiredService<Localizer>());

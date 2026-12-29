@@ -57,8 +57,8 @@ public sealed partial class SettingsViewModel : PageViewModel
     public override ILocalizable Title => PageTitle;
 
     /// <summary>
-    /// supported languages and the current UI language (applied immediately, not stored before the
-    /// settings file exists, Q78)
+    /// supported languages and the current UI language (applied immediately, stored in the
+    /// settings file when the app is closed, ADR-0024)
     /// </summary>
     public Localizer Localizer { get; }
 

@@ -12,27 +12,26 @@ public class LiveScoreWindowTests
     [Fact]
     public void Calculate_FullHdScreen_CenteredSixteenToNine()
     {
-        var (size, position) = LiveScorePlacement.Calculate(new PixelRect(0, 0, 1920, 1040), 1);
+        var placement = LiveScorePlacement.Calculate(new ScreenArea(new PixelRect(0, 0, 1920, 1040), 1), default);
 
         // the height limits: 1040 × 0.8 = 832 → 1479 × 832
-        Assert.Equal(new Size(1479, 832), size);
-        Assert.Equal(new PixelPoint(220, 104), position);
+        Assert.Equal(new WindowPlacement(220, 104, 1479, 832, IsMaximized: false), placement);
     }
 
     [Fact]
     public void Calculate_ScaledSecondScreen_SizeInDeviceIndependentPixels()
     {
-        var (size, position) = LiveScorePlacement.Calculate(new PixelRect(1920, 0, 2560, 1600), 2);
+        var placement = LiveScorePlacement.Calculate(new ScreenArea(new PixelRect(1920, 0, 2560, 1600), 2), default);
 
         // the width limits: 2560 × 0.8 = 2048 × 1152 pixels = 1024 × 576
-        Assert.Equal(new Size(1024, 576), size);
-        Assert.Equal(new PixelPoint(1920 + 256, 224), position);
+        Assert.Equal(new WindowPlacement(1920 + 256, 224, 1024, 576, IsMaximized: false), placement);
     }
 
     [Fact]
     public void Calculate_ScalingZero_Throws()
     {
-        Assert.Throws<ArgumentOutOfRangeException>(() => LiveScorePlacement.Calculate(new PixelRect(0, 0, 100, 100), 0));
+        Assert.Throws<ArgumentOutOfRangeException>(
+            () => LiveScorePlacement.Calculate(new ScreenArea(new PixelRect(0, 0, 100, 100), 0), default));
     }
 
     [Theory]

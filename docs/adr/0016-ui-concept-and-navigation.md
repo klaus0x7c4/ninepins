@@ -74,8 +74,7 @@ language selection at the top right, so a user can switch the UI language before
 else.
 
 **Settings.** The *Settings* tile contains the UI language and the venue of the installation. The
-values that will later be stored in the application settings file are held in memory by an
-`AppSettings` singleton already now; the file itself comes later.
+UI language is stored in the application settings file (ADR-0024), the venue in the database (Q42).
 
 **Visual design.** The clickable mockup in
 [docs/design/m4-mockup.html](../design/m4-mockup.html) (invented data) is the reference for the

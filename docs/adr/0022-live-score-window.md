@@ -31,11 +31,12 @@ windows can be told apart in the taskbar. The button is available in every state
 **A normal window, placed on the screen of the main window.** The window is not owned by the main
 window (an owned window would be minimized with it and stay in front of it, which is wrong for a
 projector), has normal decorations and is resizable; the user moves it to the projector and
-maximizes it – no separate full-screen mode (Q103). It opens centered on the screen of the main
+maximizes it – no separate full-screen mode (Q103). It opens where a live score window was
+closed last (ADR-0024); the first time, if it would not be completely visible there, or if another
+live score window is already open (it would be covered, Q104), centered on the screen of the main
 window with a 16:9 size that fits that screen. The app's shutdown mode becomes "on main window
 close", so closing the main window also closes the live score windows instead of keeping the app
-running invisibly. Remembering the last screen and placement needs the application settings file
-and comes with it (Q103).
+running invisibly.
 
 **Updates come from the stored report.** The window shows what is stored, never the input of the
 report page: every accepted change is stored immediately anyway (ADR-0020), and input that is
@@ -110,5 +111,5 @@ resources (ADR-0009) and follow a language switch at runtime.
   sizes where they should take spare space.
 - `ShutdownMode` changes from the default; any other secondary window added later is closed with
   the main window as well.
-- The light/dark choice of the window is not remembered until the application settings file
-  exists; the window always opens light.
+- The light/dark choice is remembered in the application settings file (ADR-0024): new windows open
+  with the look chosen last, light the first time.

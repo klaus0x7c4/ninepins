@@ -31,13 +31,18 @@ public partial class App : Application
             _services = new ServiceCollection()
                 .AddNinePinsDesktop(AppPaths.Current)
                 .BuildServiceProvider(new ServiceProviderOptions { ValidateOnBuild = true, ValidateScopes = true });
-            desktop.Exit += (_, _) => _services.Dispose();
             // closing the main window also closes the live score windows instead of keeping the app running
             // invisibly (ADR-0022)
             desktop.ShutdownMode = ShutdownMode.OnMainWindowClose;
 
+            // the language of the last time; without one the localizer uses the language of the system
+            var localizer = _services.GetRequiredService<Localizer>();
+            var language = _services.GetRequiredService<AppSettings>().UILanguage;
+            localizer.CurrentUICulture =
+                localizer.SupportedCultures.FirstOrDefault(c => c.Name == language) ?? localizer.CurrentUICulture;
+
             // must be set before any XAML using the Resx markup extension is loaded, also for the error window
-            InitializeLocalization(_services.GetRequiredService<ILocalizer>());
+            InitializeLocalization(localizer);
 
             NHibernateLogging.UseLoggerFactory(_services.GetRequiredService<ILoggerFactory>());
             desktop.MainWindow = (TryCreateDirectories(_services) ?? TryMigrateDatabase(_services)) is { } errorMessageKey
@@ -46,19 +51,44 @@ public partial class App : Application
                     DataContext = new StartupErrorViewModel(
                         errorMessageKey, _services.GetRequiredService<AppPaths>(), () => desktop.Shutdown(1)),
                 }
-                : CreateMainWindow(_services);
+                : CreateMainWindow(_services, desktop);
+            // after the handler that saves the settings, which still needs the services
+            desktop.Exit += (_, _) => _services.Dispose();
         }
 
         base.OnFrameworkInitializationCompleted();
     }
 
-    private static MainWindow CreateMainWindow(IServiceProvider services)
+    private static MainWindow CreateMainWindow(IServiceProvider services, IClassicDesktopStyleApplicationLifetime desktop)
     {
         ShowUnexpectedErrors(services.GetRequiredService<UnexpectedErrorHandler>());
 
         var viewModel = services.GetRequiredService<MainViewModel>();
         viewModel.ShowFirstPage();
-        return new MainWindow { DataContext = viewModel };
+        var window = new MainWindow { DataContext = viewModel };
+
+        var settings = services.GetRequiredService<AppSettings>();
+        var defaultSize = new Size(window.Width, window.Height);
+        WindowPlacementTracker.Attach(
+            window,
+            settings.MainWindow,
+            frame => window.Screens.Primary is { } screen
+                ? WindowPlacement.Centered(defaultSize, frame, ScreenArea.Of(screen))
+                : null,
+            placement => settings.MainWindow = placement);
+        // only a change by the user is remembered, otherwise the app keeps following the language of the system
+        var localizer = services.GetRequiredService<Localizer>();
+        localizer.PropertyChanged += (_, e) =>
+        {
+            if (e.PropertyName == nameof(ILocalizer.CurrentUICulture))
+            {
+                settings.UILanguage = localizer.CurrentUICulture.Name;
+            }
+        };
+        // raised once all windows are closed, but not after a crash (ADR-0024)
+        desktop.Exit += (_, _) => settings.Save(
+            services.GetRequiredService<AppPaths>().SettingsFile, services.GetRequiredService<ILogger<AppSettings>>());
+        return window;
     }
 
     /// <summary>

@@ -20,22 +20,31 @@ public sealed partial class LiveScoreViewModel : ViewModelBase
     private readonly Database _database;
     private readonly MatchReportNotifier _notifier;
     private readonly TimeProvider _time;
+    private readonly AppSettings _settings;
     private readonly ILogger<LiveScoreViewModel> _log;
     private bool _isSubscribed;
     private Guid? _hostLogoId;
     private Guid? _guestLogoId;
 
-    public LiveScoreViewModel(Database database, MatchReportNotifier notifier, TimeProvider time, ILogger<LiveScoreViewModel> log)
+    public LiveScoreViewModel(
+        Database database,
+        MatchReportNotifier notifier,
+        TimeProvider time,
+        AppSettings settings,
+        ILogger<LiveScoreViewModel> log)
     {
         ArgumentNullException.ThrowIfNull(database);
         ArgumentNullException.ThrowIfNull(notifier);
         ArgumentNullException.ThrowIfNull(time);
+        ArgumentNullException.ThrowIfNull(settings);
         ArgumentNullException.ThrowIfNull(log);
 
         _database = database;
         _notifier = notifier;
         _time = time;
+        _settings = settings;
         _log = log;
+        IsDarkLook = settings.IsLiveScoreDark;
     }
 
     /// <summary>
@@ -55,7 +64,8 @@ public sealed partial class LiveScoreViewModel : ViewModelBase
     public partial ILocalizable? WindowTitle { get; private set; }
 
     /// <summary>
-    /// dark look instead of the light default, chosen in the context menu of the window (Q100, Q105); not remembered
+    /// dark look instead of the light default, chosen in the context menu of the window (Q100, Q105);
+    /// new windows open with the look chosen last (ADR-0024)
     /// </summary>
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(IsLightLook))]
@@ -201,6 +211,8 @@ public sealed partial class LiveScoreViewModel : ViewModelBase
         _notifier.ClubChanged += OnClubChanged;
         _isSubscribed = true;
     }
+
+    partial void OnIsDarkLookChanged(bool value) => _settings.IsLiveScoreDark = value;
 
     /// <summary>
     /// stops following the report; called when the window is closed
