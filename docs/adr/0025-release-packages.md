@@ -43,8 +43,22 @@ NinePins/
 - The data folder is **next to** `app/`, not in it, so an update can replace `app/`. For this
   `portable.txt` is also searched in the parent folder of the program folder, and `NinePinsData` is
   created next to the `portable.txt` that was found (extends ADR-0019).
-- `THIRD-PARTY-NOTICES.txt` is generated from `ThirdPartyComponents.json` and the license texts next to
-  it (ADR-0018), so there is no second list to maintain.
+
+**Third-party notices.** `THIRD-PARTY-NOTICES.txt` is generated when packing and not in git, so there is no
+second list to maintain. Sources:
+
+- `ThirdPartyComponents.json` and the license texts next to it (ADR-0018),
+- `LICENSE.TXT` and `THIRD-PARTY-NOTICES.TXT` of the .NET runtime package that is shipped
+  (`Microsoft.NETCore.App.Runtime.<rid>`), unchanged: a self-contained package contains the runtime, which
+  the list did not cover so far.
+
+Content (plain text, English): version of NinePins and its own license, overview of the components (name,
+version, license, URL), a note that the LGPL libraries (NHibernate, re-linq EagerFetching) are unmodified,
+separate and replaceable DLLs with the links to their source code, then every license text once with the
+components it applies to, at the end the texts of the .NET runtime. A missing source stops the packing,
+so no package is made without complete notices.
+
+The .NET runtime is also shown in the list of the about page, so that the app and the file agree.
 
 **Update of a portable version.** Close NinePins, then replace `app/` and the start program with those of
 the new archive; `NinePinsData` stays. Later the first-time setup offers to take over the data of an
