@@ -274,6 +274,20 @@ public class Throws120ScoringTests
     }
 
     [Fact]
+    public void Score_BothPositionsWithoutPlayerAndResultMissing_DuelOpen()
+    {
+        var host = WithoutPlayer(With(Sample4PlayersHost, 0, 3, null), 3);
+
+        var score = Rules.Score(host, WithoutPlayer(Sample4PlayersGuest, 3));
+
+        Assert.False(score.IsComplete);
+        Assert.All(score.Host.Positions[3].LaneSetPoints!, Assert.Null);
+        Assert.Equal(0m, score.Host.Positions[3].SetPoints);
+        Assert.Null(score.Host.Positions[3].MatchPoints);
+        Assert.Null(score.Guest.Positions[3].MatchPoints);
+    }
+
+    [Fact]
     public void Score_TeamWithoutPlayers_NotEntered()
     {
         var noPlayers = new IReadOnlyList<LaneResult?>?[4];

@@ -167,6 +167,8 @@
                             <TextBlock Grid.Row="3" Grid.Column="1" Classes="value" Text="{i18n:Resx KeyBinding={Binding AbortedProgress}}" />
                         </Grid>
                         <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.AbortedHint}" />
+                        <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                Content="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}" />
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
                     </StackPanel>

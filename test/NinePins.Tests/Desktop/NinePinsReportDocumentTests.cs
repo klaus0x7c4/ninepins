@@ -375,6 +375,109 @@ public sealed class NinePinsReportDocumentTests : IDisposable
     }
 
     [Fact]
+    public void Fill_AbortedInTheFirstLanes_ScoreAtTheAbort()
+    {
+        var report = _data.CreateReportWithLineUp();
+        report.HostTeam.GetPosition(1).SetLaneResult(1, new LaneResult(100, 150, 1));
+        report.GuestTeam.GetPosition(1).SetLaneResult(1, new LaneResult(90, 140, 1));
+        report.Abort();
+
+        using var document = _document.Fill(report);
+
+        AssertCells(document, new()
+        {
+            ["A1"] = "Spielbericht (abgebrochen)",
+            ["H11"] = "150",
+            ["H12"] = "",
+            ["J11"] = "1",
+            ["L11"] = "",
+            ["L53"] = "Stand",
+            ["L54"] = "0",
+            ["N54"] = "0",
+            ["L55"] = "",
+            ["N55"] = "",
+            ["A56"] = "",
+        });
+        // the title is longer than its cell
+        Assert.True(document.Sheets[0].Cell("A1").ShrinkToFit);
+    }
+
+    [Fact]
+    public void Fill_AbortedWithPositionsEmptyOnBothSides_NoPointsForThem()
+    {
+        var report = _data.CreateReport();
+        report.HostTeam.GetPosition(1).SetPlayer(_data.HostPlayers[0], _data.AgeGroups);
+        report.GuestTeam.GetPosition(1).SetPlayer(_data.GuestPlayers[0], _data.AgeGroups);
+        report.HostTeam.GetPosition(1).SetLaneResult(1, new LaneResult(100, 150, 1));
+        report.GuestTeam.GetPosition(1).SetLaneResult(1, new LaneResult(90, 140, 1));
+        report.Abort();
+
+        using var document = _document.Fill(report);
+
+        AssertCells(document, new() { ["J11"] = "1", ["J18"] = "", ["K18"] = "", ["L54"] = "0", ["N54"] = "0" });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void SavePdf_AbortedWithAllResults_NoWinnerAndNoTablePoints(bool suddenVictory)
+    {
+        _data.League.SuddenVictory = suddenVictory;
+        var report = CreateReport();
+        report.Abort();
+
+        var file = _document.SavePdf(report, _directory);
+
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var text = PdfDocument.Load(file, cancellationToken: cancellationToken).ExtractText(cancellationToken: cancellationToken);
+        Assert.Contains("Spielbericht (abgebrochen)", text, StringComparison.Ordinal);
+        Assert.DoesNotMatch("Tabellenpunkte|Endstand|Sieger", text);
+    }
+
+    [Fact]
+    public void SavePdf_AbortedDuringSuddenVictory_PinsOfTheRoundsWithoutWinner()
+    {
+        _data.League.SuddenVictory = true;
+        var report = CreateReport();
+        MatchReportTestData.EnterResults(report.GuestTeam, ScoringTestData.Sample6PlayersHost);
+        report.AddSuddenVictoryRound(22, 22);
+        report.Abort();
+
+        using var document = _document.Fill(report);
+        var file = _document.SavePdf(report, _directory);
+
+        AssertCells(document, new()
+        {
+            ["L53"] = "Stand",
+            ["L54"] = "4",
+            ["N54"] = "4",
+            ["H55"] = "Sudden Victory",
+            ["L55"] = "22",
+            ["N55"] = "22",
+            ["A56"] = "",
+        });
+        // the row is not hidden
+        var cancellationToken = TestContext.Current.CancellationToken;
+        var text = PdfDocument.Load(file, cancellationToken: cancellationToken).ExtractText(cancellationToken: cancellationToken);
+        Assert.Contains("Sudden Victory", text, StringComparison.Ordinal);
+        Assert.DoesNotMatch("Tabellenpunkte|Endstand|Sieger", text);
+    }
+
+    [Fact]
+    public void Fill_100ThrowsAborted_DifferenceOfTheLanesEnteredOnBothSides()
+    {
+        var report = new MatchReportTestData(GameSystem.Throws100, 4).CreateReportWithLineUp();
+        report.HostTeam.GetPosition(1).SetLaneResult(1, new LaneResult(150, 210, 3));
+        report.HostTeam.GetPosition(1).SetLaneResult(2, new LaneResult(150, 220, 3));
+        report.GuestTeam.GetPosition(1).SetLaneResult(1, new LaneResult(150, 215, 3));
+        report.Abort();
+
+        using var document = _document.Fill(report);
+
+        AssertCells(document, new() { ["D54"] = "430", ["R54"] = "215", ["L53"] = "", ["L54"] = "− 5 +", ["L55"] = "" });
+    }
+
+    [Fact]
     public void SavePdf_SuddenVictoryNotNeeded_WinnerWithoutTablePoints()
     {
         _data.League.SuddenVictory = true;

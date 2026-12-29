@@ -185,6 +185,8 @@ Two different things – do not mix them up:
   the position may also stay empty, as in the Excel tool.
 - An empty position gets **no placement**; the other players are placed among themselves.
 - If both teams leave the same position empty, the duel is a tie: 0.5 SP per lane and 0.5 MP each.
+  These points count only when all other results are entered; until then the duel is open, as the
+  players may just not be lined up yet (Q134).
 - A team without any player has not played yet: its results count as missing, so the report
   cannot be finished (a no-show of a whole team: Q64).
 

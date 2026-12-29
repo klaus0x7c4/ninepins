@@ -70,15 +70,20 @@ internal sealed class Throws120GameSystem : GameSystemRules
     /// duel of the players on the same position: 1 SP per lane (tie 0.5 each); more SP win the MP,
     /// at 2 : 2 SP more total pins, then 0.5 MP each
     /// </summary>
+    /// <remarks>
+    /// positions empty on both sides are a tie, but not before all other results are entered: until then the players
+    /// may just not be lined up yet (Q134)
+    /// </remarks>
     private static (PositionScore Host, PositionScore Guest) ScoreDuel(TeamLanes host, TeamLanes guest, int position)
     {
+        var isOpen = host.PositionEmpty[position] && guest.PositionEmpty[position] && !(host.IsComplete && guest.IsComplete);
         var hostLanes = new List<decimal?>();
         var guestLanes = new List<decimal?>();
         for (var lane = 0; lane < host.Positions[position].Count; lane++)
         {
             var hostLane = host.Positions[position][lane];
             var guestLane = guest.Positions[position][lane];
-            if (hostLane is null || guestLane is null)
+            if (isOpen || hostLane is null || guestLane is null)
             {
                 hostLanes.Add(null);
                 guestLanes.Add(null);
@@ -92,7 +97,7 @@ internal sealed class Throws120GameSystem : GameSystemRules
         var hostSetPoints = hostLanes.Sum() ?? 0;
         var guestSetPoints = guestLanes.Sum() ?? 0;
         decimal? hostMatchPoints = null, guestMatchPoints = null;
-        if (host.PositionComplete[position] && guest.PositionComplete[position])
+        if (!isOpen && host.PositionComplete[position] && guest.PositionComplete[position])
         {
             var (hostPoints, guestPoints) = hostSetPoints != guestSetPoints
                 ? Award(hostSetPoints, guestSetPoints, DuelMatchPoints)

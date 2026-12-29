@@ -17,8 +17,8 @@ namespace NinePins.Desktop.ViewModels;
 /// <remarks>
 /// finishing: input of any area that is not stored and missing data prevent it, the message offers <i>Go to the
 /// first one</i>; if only the end time is missing, the current time is offered (Q87); warnings only have to be
-/// confirmed (<i>Check again</i> / <i>Finish anyway</i>). Afterwards the report is read-only and shows the result
-/// and <i>Reopen</i>.
+/// confirmed (<i>Check again</i> / <i>Finish anyway</i>). Afterwards the report is read-only, shows the result
+/// and <i>Reopen</i>, and its PDF is opened.
 /// </remarks>
 public sealed partial class FinishViewModel
 {
@@ -205,9 +205,11 @@ public sealed partial class FinishViewModel
                 List("FinishView.FinishWithWarningsText", warnings), [cancel, finish])
             : new MessageBoxViewModel(MessageBoxKind.Question, new Localized("FinishView.FinishTitle"),
                 new Localized("FinishView.FinishQuestion"), [cancel, finish]);
-        if (await _dialogs.ShowAsync(message) == finish)
+        if (await _dialogs.ShowAsync(message) == finish
+            && await ChangeStateAsync("finished", CannotFinishTitle, report => report.Finish()))
         {
-            await ChangeStateAsync("finished", CannotFinishTitle, report => report.Finish());
+            // the command, not the method: its button is disabled meanwhile
+            await OpenPdfCommand.ExecuteAsync(null);
         }
     }
 
@@ -349,11 +351,13 @@ public sealed partial class FinishViewModel
     /// finishes, aborts or reopens the stored report and shows it again
     /// </summary>
     /// <param name="errorTitle">title of the message box if the domain rejects the change</param>
-    private async Task ChangeStateAsync(string change, ILocalizable errorTitle, Action<MatchReport> apply)
+    /// <returns>false if the domain rejected the change</returns>
+    private async Task<bool> ChangeStateAsync(string change, ILocalizable errorTitle, Action<MatchReport> apply)
     {
         try
         {
             Change((_, report) => apply(report), () => _log.LogInformation("Match report {Id} {Change}", ReportId, change));
+            return true;
         }
         catch (DomainValidationException exception)
         {
@@ -362,6 +366,7 @@ public sealed partial class FinishViewModel
                 MessageBoxKind.Warning, errorTitle, exception.ToLocalizable(), [MessageBoxButton.Ok()]));
             // e.g. changed on another page meanwhile: the stored state is shown again
             Reload();
+            return false;
         }
     }
 

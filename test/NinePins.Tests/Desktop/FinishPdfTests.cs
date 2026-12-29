@@ -1,3 +1,4 @@
+using NinePins.Contracts.MatchReports;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
@@ -29,6 +30,66 @@ public sealed class FinishPdfTests : DatabaseTestBase
             var file = Assert.Single(_launcher.OpenedFiles);
             Assert.Equal(_paths.DocumentDirectory, Path.GetDirectoryName(file));
             Assert.True(File.Exists(file));
+            Assert.Empty(_dialogs.Shown);
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task FinishCommand_Confirmed_PdfOpened()
+    {
+        var finish = OpenPage(report => report.Reopen()).Finish;
+        try
+        {
+            await finish.FinishCommand.ExecuteAsync(null);
+
+            Assert.True(finish.IsFinished);
+            Assert.True(File.Exists(Assert.Single(_launcher.OpenedFiles)));
+            Assert.Equal("FinishView.FinishTitle", Assert.Single(_dialogs.Shown).Title.Get(_localizer));
+        }
+        finally
+        {
+            Directory.Delete(_paths.DataDirectory, true);
+        }
+    }
+
+    [Fact]
+    public async Task FinishCommand_FinishedMeanwhile_MessageAndNothingOpened()
+    {
+        var page = OpenPage(report => report.Reopen());
+        _dialogs.Answer = box =>
+        {
+            if (box.Title.Get(_localizer) == "FinishView.FinishTitle")
+            {
+                // e.g. finished on another page while the question was open
+                InTransaction(session => session.Get<MatchReport>(page.ReportId).Finish());
+            }
+            return box.Buttons.Single(button => button.IsDefault);
+        };
+
+        await page.Finish.FinishCommand.ExecuteAsync(null);
+
+        Assert.Equal("FinishView.CannotFinishTitle", _dialogs.Shown[^1].Title.Get(_localizer));
+        Assert.Empty(_launcher.OpenedFiles);
+    }
+
+    [Fact]
+    public async Task OpenPdfCommand_AbortedReport_PdfOpened()
+    {
+        var finish = OpenPage(report =>
+        {
+            report.Reopen();
+            report.Abort();
+        }).Finish;
+        try
+        {
+            await finish.OpenPdfCommand.ExecuteAsync(null);
+
+            Assert.True(finish.IsAborted);
+            Assert.True(File.Exists(Assert.Single(_launcher.OpenedFiles)));
             Assert.Empty(_dialogs.Shown);
         }
         finally
@@ -114,7 +175,8 @@ public sealed class FinishPdfTests : DatabaseTestBase
 
     private FinishViewModel OpenFinishedReport() => OpenPage().Finish;
 
-    private MatchReportViewModel OpenPage()
+    /// <param name="change">changes the finished report before it is stored</param>
+    private MatchReportViewModel OpenPage(Action<MatchReport>? change = null)
     {
         var data = new MatchReportTestData(playersPerTeam: 6);
         var report = data.CreateReportWithLineUp();
@@ -125,6 +187,7 @@ public sealed class FinishPdfTests : DatabaseTestBase
         report.HostTeam.CaptainName = "Mustermann";
         report.GuestTeam.CaptainName = "Beispiel";
         report.Finish();
+        change?.Invoke(report);
         Save([data.Association, data.HostClub, data.GuestClub, data.Season, data.League, .. data.HostPlayers, .. data.GuestPlayers,
             data.HostTeam, data.GuestTeam, report]);
 

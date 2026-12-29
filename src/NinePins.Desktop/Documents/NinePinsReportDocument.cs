@@ -33,7 +33,8 @@ public sealed class NinePinsReportDocument : MatchDocument
     private const int RemarksRow = 62;
 
     // with Sudden Victory the space below the result has the winner; the remarks get lower for it if they have room
-    private const int SuddenVictoryRow = 55;
+    private const int TablePointsRow = 55;
+    private const int SuddenVictoryRow = TablePointsRow;
     private const int WinnerRow = 56;
     private const double WinnerRowHeight = 20;
     private const double WinnerRowExtraHeight = 15;
@@ -67,6 +68,11 @@ public sealed class NinePinsReportDocument : MatchDocument
         var score = report.Score();
 
         HideUnusedBlocks(sheet, report.PlayersPerTeam);
+        if (report.IsAborted)
+        {
+            Put(sheet, "A1", "Spielbericht (abgebrochen)");
+            sheet.Cell("A1").ShrinkToFit = true;
+        }
         FillHeader(sheet, report, culture);
         FillTeam(sheet, report.HostTeam, score.Host, culture);
         FillTeam(sheet, report.GuestTeam, score.Guest, culture);
@@ -200,6 +206,12 @@ public sealed class NinePinsReportDocument : MatchDocument
 
     private void FillResult(ExcelSheet sheet, MatchReport report, MatchScore score, CultureInfo culture)
     {
+        if (report.IsAborted)
+        {
+            FillScoreAtAbort(sheet, report, score, culture);
+            return;
+        }
+
         if (HasPoints(report))
         {
             Put(sheet, "L54", FormatPoints(score.Host.MatchPoints, culture));
@@ -219,9 +231,7 @@ public sealed class NinePinsReportDocument : MatchDocument
         // a knock-out match has a winner and no table points (Q129)
         if (score.IsSuddenVictoryDraw)
         {
-            Put(sheet, "H55", "Sudden Victory");
-            Put(sheet, "L55", report.SuddenVictoryPins?.Host);
-            Put(sheet, "N55", report.SuddenVictoryPins?.Guest);
+            PutSuddenVictory(sheet, report);
         }
         else
         {
@@ -233,6 +243,40 @@ public sealed class NinePinsReportDocument : MatchDocument
             Put(sheet, $"A{WinnerRow}", text.Get(CreateTexts(report)));
             sheet.SetExactRowHeight(WinnerRow, OfficeLength.Points(WinnerRowHeight));
         }
+    }
+
+    /// <summary>
+    /// the score at the abort as in the app, without table points and winner: the league manager decides how the match
+    /// is scored (Q94, Q133)
+    /// </summary>
+    private static void FillScoreAtAbort(ExcelSheet sheet, MatchReport report, MatchScore score, CultureInfo culture)
+    {
+        if (score.IsSuddenVictoryDraw && report.SuddenVictoryPins is not null)
+        {
+            PutSuddenVictory(sheet, report);
+        }
+        else
+        {
+            sheet.RowHidden(TablePointsRow, true);
+        }
+        if (HasPoints(report))
+        {
+            Put(sheet, "L53", "Stand");
+            Put(sheet, "L54", FormatPoints(score.IsComplete ? score.Host.MatchPoints : score.Host.DuelMatchPoints, culture));
+            Put(sheet, "N54", FormatPoints(score.IsComplete ? score.Guest.MatchPoints : score.Guest.DuelMatchPoints, culture));
+        }
+        else if (PinDifference.ForTeams(report.HostTeam.GetLaneResults(), report.GuestTeam.GetLaneResults()) is { } difference)
+        {
+            // only the lanes entered on both sides
+            Put(sheet, "L54", FormatDifference(difference));
+        }
+    }
+
+    private static void PutSuddenVictory(ExcelSheet sheet, MatchReport report)
+    {
+        Put(sheet, "H55", "Sudden Victory");
+        Put(sheet, "L55", report.SuddenVictoryPins?.Host);
+        Put(sheet, "N55", report.SuddenVictoryPins?.Guest);
     }
 
     private static void FillChecklistAndRemarks(ExcelSheet sheet, MatchReport report)

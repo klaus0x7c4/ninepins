@@ -269,7 +269,7 @@ Version 0.5.3 when M5d is done (Q79).
   area *4 Finish* for every match with Sudden Victory (Q129)
 - ☐ Sudden Victory block on the report (TKV upload file) – done with M7 (Q118); the NinePins report has it
 
-## M6 – Documents: NinePins report and printouts
+## M6 – Documents: NinePins report and printouts ☑ (completed 2026-12-29)
 Decided: Q113, ADR-0023 (xlsx templates filled with OfficeIMO, PDF rendered from the same workbook;
 spike on branch `spike/officeimo`). Every match has a **NinePins match report** (PDF only, Q126);
 association templates such as the TKV report come in addition with M7. DKBC/Sportwinner left out for now.
@@ -294,8 +294,9 @@ NinePins match report (Q126):
   and team total points (Q130)
 - ☑ Cell mapping with tests for every supported combination of game system and players per team;
   includes substitutes, checklist, remarks, signatures and the Sudden Victory block (Q118)
-- ☐ Save/print as PDF from every finished report, whatever the association; no xlsx export
-- ☐ Finishing a report opens the PDF of the NinePins report (Q90)
+- ☑ Save/print as PDF from every finished report, whatever the association; no xlsx export
+- ☑ Finishing a report opens the PDF of the NinePins report (Q90)
+- ☑ PDF of an aborted match, marked *abgebrochen*, with the score at the abort (Q133)
 
 Other printouts:
 - ☑ Tally sheet (*Abrechnungsblatt*) as PDF (`TallySheetDocument`), opened from the area *Results* at any time; positions
