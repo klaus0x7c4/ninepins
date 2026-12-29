@@ -25,7 +25,7 @@ internal sealed class Program
 
         try
         {
-            Log.Information("NinePins {Version} starting", typeof(Program).Assembly.GetName().Version);
+            Log.Information("{Version} starting", AppVersion.FromAssembly(typeof(Program).Assembly).DisplayText);
             LogDataDirectory(paths);
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
         }
