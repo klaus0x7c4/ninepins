@@ -280,6 +280,8 @@ Basics:
   third-party list entry (OfficeIMO; ADR-0018)
 - ☑ PDFs are written to `documents` in the data folder and opened in the PDF program of the PC, which
   prints and saves them (no preview in NinePins)
+- ☑ Print directly from NinePins with `OfficeIMO.Printing`: dialog with the printer and, for the match report, the number
+  of copies; *Open as PDF* stays available (Q135, ADR-0023)
 
 NinePins match report (Q126):
 - ☑ First complete report: 120 throws, 6 players (`NinePinsReportDocument`), opened with *Open as PDF* from
@@ -295,7 +297,7 @@ NinePins match report (Q126):
 - ☑ Cell mapping with tests for every supported combination of game system and players per team;
   includes substitutes, checklist, remarks, signatures and the Sudden Victory block (Q118)
 - ☑ Save/print as PDF from every finished report, whatever the association; no xlsx export
-- ☑ Finishing a report opens the PDF of the NinePins report (Q90)
+- ☑ Finishing a report shows the print dialog of the NinePins report (Q90)
 - ☑ First PDF faster on slow PCs (ReadyToRun, prepared in the background) and progress in the button (ADR-0023)
 - ☑ PDF of an aborted match, marked *abgebrochen*, with the score at the abort (Q133)
 
@@ -328,10 +330,11 @@ Version 0.7.0 (Q79).
 - ☐ Save the upload file (xlsx) when finishing or from the finished report, and open the upload page
   of the TKV results service (manual upload; accepted risk: verified by a real upload)
 - ☐ PDF of the TKV report for printing and signing
-- ☐ Finishing a report opens the association's report if there is a template for the association and game
+- ☐ Finishing a report offers to print the association's report if there is a template for the association and game
   system, otherwise the NinePins report; the other one stays available from the finished report (Q127)
 
 ## Cross-cutting
+- ☑ Try printing several copies on paper and printing on Linux (CUPS) (ADR-0023)
 - ☑ Localization infrastructure German/English (`Resx` markup extension, ADR-0009)
 - ☑ Register the localizer in the DI container as `ILocalizer` (replaces the ToDos in
   `Program` / `MainViewModel`)

@@ -128,15 +128,7 @@ public class MainViewModelTests : DatabaseTestBase
             Save(new Venue("Kegelbahn am Markt", "Eichberg"));
         }
 
-        return new MainViewModel(
-            _navigation,
-            new DialogService(new FakeClipboard(), new NoopLocalizer()),
-            _localizer,
-            TestPages.Version,
-            Database,
-            () => TestPages.CreateStart(_navigation, Database),
-            () => TestPages.CreateSetup(_navigation, Database),
-            () => TestPages.CreateAbout(_navigation));
+        return TestPages.CreateMain(_navigation, Database, _localizer);
     }
 
     /// <summary>

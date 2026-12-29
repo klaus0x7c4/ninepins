@@ -169,8 +169,12 @@
                         </Grid>
                         <TextBlock Classes="fieldHint" TextWrapping="Wrap" Text="{i18n:Resx FinishView.AbortedHint}" />
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                AutomationProperties.Name="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}">
-                            <views:PdfButtonContent Text="{i18n:Resx FinishView.OpenPdf}" />
+                                AutomationProperties.Name="{i18n:Resx FinishView.Print}" Command="{Binding PrintCommand}">
+                            <views:PdfButtonContent Status="{Binding PrintStatus}" Icon="{StaticResource Icon.Print}" Text="{i18n:Resx FinishView.Print}" />
+                        </Button>
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                AutomationProperties.Name="{i18n:Resx Common.OpenPdf}" Command="{Binding OpenPdfCommand}">
+                            <views:PdfButtonContent Status="{Binding PdfStatus}" Text="{i18n:Resx Common.OpenPdf}" />
                         </Button>
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />
@@ -206,8 +210,12 @@
                                        IsVisible="{Binding Reopened, Converter={x:Static ObjectConverters.IsNotNull}}" />
                         </Grid>
                         <Button Classes="accent" HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                                AutomationProperties.Name="{i18n:Resx FinishView.OpenPdf}" Command="{Binding OpenPdfCommand}">
-                            <views:PdfButtonContent Text="{i18n:Resx FinishView.OpenPdf}" />
+                                AutomationProperties.Name="{i18n:Resx FinishView.Print}" Command="{Binding PrintCommand}">
+                            <views:PdfButtonContent Status="{Binding PrintStatus}" Icon="{StaticResource Icon.Print}" Text="{i18n:Resx FinishView.Print}" />
+                        </Button>
+                        <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                                AutomationProperties.Name="{i18n:Resx Common.OpenPdf}" Command="{Binding OpenPdfCommand}">
+                            <views:PdfButtonContent Status="{Binding PdfStatus}" Text="{i18n:Resx Common.OpenPdf}" />
                         </Button>
                         <Button HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                                 Content="{i18n:Resx FinishView.Reopen}" Command="{Binding ReopenCommand}" />

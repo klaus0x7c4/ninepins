@@ -15,11 +15,10 @@ namespace NinePins.Tests.Desktop;
 /// the check, finishing, reopening and deleting in the area "Finish" with a stored report of 4 players per team
 /// (120 throws), all players lined up
 /// </summary>
-public sealed class FinishCheckTests : DatabaseTestBase, IDisposable
+public sealed class FinishCheckTests : DatabaseTestBase
 {
-    // finishing writes the PDF of the report
-    private readonly AppPaths _paths = new(Path.Combine(Path.GetTempPath(), "NinePins.Tests", $"FinishCheck-{Guid.NewGuid():N}"));
-    private readonly FakeDialogs _dialogs = new();
+    // the print dialog after finishing is cancelled
+    private readonly FakeDialogs _dialogs = new() { DialogAnswer = _ => null };
     private readonly NoopLocalizer _localizer = new();
     private readonly NavigationService _navigation = new();
     private readonly FixedTimeProvider _time = new(new DateTimeOffset(2026, 11, 14, 16, 5, 0, TimeSpan.FromHours(1)));
@@ -52,15 +51,6 @@ public sealed class FinishCheckTests : DatabaseTestBase, IDisposable
         entities.AddRange([host, guest, report]);
         Save([.. entities]);
         _reportId = report.Id;
-    }
-
-    void IDisposable.Dispose()
-    {
-        Dispose();
-        if (Directory.Exists(_paths.DataDirectory))
-        {
-            Directory.Delete(_paths.DataDirectory, true);
-        }
     }
 
     [Fact]
@@ -464,7 +454,7 @@ public sealed class FinishCheckTests : DatabaseTestBase, IDisposable
     private MatchReportViewModel Open()
     {
         _navigation.Start(TestPages.CreateStart(_navigation, Database, _dialogs, _time));
-        var page = TestPages.CreateMatchReport(Database, _dialogs, _time, _navigation, paths: _paths);
+        var page = TestPages.CreateMatchReport(Database, _dialogs, _time, _navigation);
         page.ReportId = _reportId;
         page.SelectedArea = MatchReportArea.Finish;
         _navigation.NavigateToAsync(page).GetAwaiter().GetResult();

@@ -49,6 +49,10 @@ public sealed partial class FinishViewModel : MatchReportAreaViewModel
         _opener = opener;
         _time = time;
         _log = log;
+
+        // both commands can write the same PDF file, so only one of them runs at a time
+        PrintCommand.PropertyChanged += (_, _) => OpenPdfCommand.NotifyCanExecuteChanged();
+        OpenPdfCommand.PropertyChanged += (_, _) => PrintCommand.NotifyCanExecuteChanged();
     }
 
     public static int MaxCaptainNameLength => MatchTeam.MaxCaptainNameLength;

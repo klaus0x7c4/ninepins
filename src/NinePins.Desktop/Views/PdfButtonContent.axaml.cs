@@ -1,11 +1,12 @@
 using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Media;
+using NinePins.Desktop.I18n;
 
 namespace NinePins.Desktop.Views;
 
 /// <summary>
-/// content of a button that opens a PDF: icon and text, replaced by the progress while the PDF is created and opened
+/// content of a button that prints a document or opens it as PDF: icon and text, replaced by the progress meanwhile
 /// </summary>
 public partial class PdfButtonContent : UserControl
 {
@@ -14,6 +15,9 @@ public partial class PdfButtonContent : UserControl
 
     public static readonly StyledProperty<Geometry?> IconProperty =
         AvaloniaProperty.Register<PdfButtonContent, Geometry?>(nameof(Icon));
+
+    public static readonly StyledProperty<ILocalizable?> StatusProperty =
+        AvaloniaProperty.Register<PdfButtonContent, ILocalizable?>(nameof(Status));
 
     public PdfButtonContent()
     {
@@ -30,5 +34,14 @@ public partial class PdfButtonContent : UserControl
     {
         get => GetValue(IconProperty);
         set => SetValue(IconProperty, value);
+    }
+
+    /// <summary>
+    /// the progress; null: icon and text are shown
+    /// </summary>
+    public ILocalizable? Status
+    {
+        get => GetValue(StatusProperty);
+        set => SetValue(StatusProperty, value);
     }
 }

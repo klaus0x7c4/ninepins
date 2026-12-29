@@ -88,6 +88,18 @@ Opening a match report also renders an empty template once in the background wit
 (`MatchDocumentOpener.Prepare`), which leaves about 0.1 s for the first PDF of the user. Until the PDF program is expected
 to be open, the button shows the progress.
 
+Update 2026-12-29 (printing): NinePins prints the documents itself with `OfficeIMO.Printing` 4.1.0 (MIT, with `OfficeIMO.Xps`;
+no native libraries; Windows queues, CUPS on Linux). A dialog asks for the printer and, for the match report, the number of
+copies, and still offers *Open as PDF* (Q135); finishing a report shows it instead of opening the PDF (Q90). There is still
+no preview. Tried in the spike (branch `spike/officeimo`, `spikes/Printing.cs`):
+- The PDF is printed from memory, not from `documents`, where it may be open in the PDF program and locked.
+- Set explicitly: A4, no margin and actual size, because by default the library adds a margin of 18 pt and shrinks the page;
+  single-sided, because the duplex setting of the printer would put the slips of the tally sheet back to back.
+- Closing NinePins waits until the running print jobs are sent, at most one minute; it stays open if one fails.
+- Printers that write a file (*Microsoft Print to PDF*) are hidden, as the dialog offers the PDF itself.
+- The match report and the tally sheet were printed on paper on Windows (one copy, sent as an image). Printing on Linux
+  (CUPS) works as well, but the printer has to be switched on already. Several copies were printed on paper as well.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**
@@ -131,6 +143,8 @@ Option 3. Every document is an **xlsx template** shipped with the app and **fill
 - OfficeIMO is a large, young API (4.x, breaking changes in 3.6, 4.0 and 4.1): the version is pinned in `Directory.Packages.props`, the used
   functions are covered by tests (cell values of the filled templates, PDF rendering does not throw);
   updates are checked against these tests.
+- Printing succeeds as soon as the print queue has accepted the job: NinePins does not notice a printer that is switched off
+  or out of paper, so the button says *Sent to the printer*. After an update of `OfficeIMO.Printing` print once on paper.
 - The TKV template changes with the association's rules (template date in the sheet, e.g.
   "SZ- 01.08.2026"): a new version means an updated template file and checked cell addresses.
 - DKBC/Sportwinner and a direct upload or API of the TKV results service (offered by the TKV support

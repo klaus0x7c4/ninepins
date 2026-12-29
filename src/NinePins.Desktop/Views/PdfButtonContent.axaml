@@ -1,23 +1,21 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:vm="using:NinePins.Desktop.ViewModels"
              xmlns:i18n="using:NinePins.Desktop.I18n"
              xmlns:themes="using:NinePins.Desktop.Themes"
              x:Class="NinePins.Desktop.Views.PdfButtonContent"
-             x:DataType="vm:MatchReportAreaViewModel"
              x:Name="Root">
 
     <!-- both contents lie on top of each other and are only made transparent, so the button keeps its width -->
     <Panel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
-                    Classes.hidden="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    Classes.hidden="{Binding #Root.Status, Converter={x:Static ObjectConverters.IsNotNull}}">
             <themes:LineIcon Data="{Binding #Root.Icon}" IsVisible="{Binding #Root.Icon, Converter={x:Static ObjectConverters.IsNotNull}}" />
             <TextBlock Text="{Binding #Root.Text}" VerticalAlignment="Center" />
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="8" HorizontalAlignment="Center"
-                    IsVisible="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}">
+                    IsVisible="{Binding #Root.Status, Converter={x:Static ObjectConverters.IsNotNull}}">
             <themes:LineIcon Classes="spinner" Data="{StaticResource Icon.Spinner}" />
-            <TextBlock Text="{i18n:Resx KeyBinding={Binding PdfStatus}}" VerticalAlignment="Center"
+            <TextBlock Text="{i18n:Resx KeyBinding={Binding #Root.Status}}" VerticalAlignment="Center"
                        AutomationProperties.LiveSetting="Polite" />
         </StackPanel>
     </Panel>

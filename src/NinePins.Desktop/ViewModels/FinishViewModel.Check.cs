@@ -18,7 +18,7 @@ namespace NinePins.Desktop.ViewModels;
 /// finishing: input of any area that is not stored and missing data prevent it, the message offers <i>Go to the
 /// first one</i>; if only the end time is missing, the current time is offered (Q87); warnings only have to be
 /// confirmed (<i>Check again</i> / <i>Finish anyway</i>). Afterwards the report is read-only, shows the result
-/// and <i>Reopen</i>, and its PDF is opened.
+/// and <i>Reopen</i>, and the print dialog is shown.
 /// </remarks>
 public sealed partial class FinishViewModel
 {
@@ -209,7 +209,7 @@ public sealed partial class FinishViewModel
             && await ChangeStateAsync("finished", CannotFinishTitle, report => report.Finish()))
         {
             // the command, not the method: its button is disabled meanwhile
-            await OpenPdfCommand.ExecuteAsync(null);
+            await PrintCommand.ExecuteAsync(null);
         }
     }
 
@@ -217,8 +217,22 @@ public sealed partial class FinishViewModel
     /// creates the match report as PDF from the stored report and opens it in the PDF program of the PC, where it
     /// can be printed and saved
     /// </summary>
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanOpenPdf))]
     private Task OpenPdfAsync() => _opener.OpenAsync(_document, ReportId, ShowPdfStatus);
+
+    /// <summary>
+    /// progress shown in the print button; null if none
+    /// </summary>
+    [ObservableProperty]
+    public partial ILocalizable? PrintStatus { get; private set; }
+
+    private bool CanOpenPdf => !PrintCommand.IsRunning;
+
+    private bool CanPrint => !OpenPdfCommand.IsRunning;
+
+    [RelayCommand(CanExecute = nameof(CanPrint))]
+    private Task PrintAsync() => _opener.PrintAsync(
+        _document, ReportId, new Localized("FinishView.Print"), status => PrintStatus = status, asksCopies: true);
 
     [RelayCommand]
     private async Task ReopenAsync()

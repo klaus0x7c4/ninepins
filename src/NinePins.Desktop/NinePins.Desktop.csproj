@@ -36,6 +36,7 @@
     <PackageReference Include="Microsoft.Extensions.Logging" />
     <PackageReference Include="OfficeIMO.Excel" />
     <PackageReference Include="OfficeIMO.Excel.Pdf" />
+    <PackageReference Include="OfficeIMO.Printing" />
     <PackageReference Include="Serilog" />
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.Debug" />

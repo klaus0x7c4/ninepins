@@ -25,9 +25,9 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 - **Schnelle Ergebniseingabe** mit der Tastatur: Volle, Gesamt und Fehlwürfe je Bahn; Abräumen,
   Satzpunkte und Mannschaftspunkte werden berechnet
 - **Wurfsysteme:** 120 Wurf (4 oder 6 Spieler), 100 und 200 Wurf
-- **Spielbericht als PDF** zum Drucken und Speichern
-- **Abrechnungsblatt als PDF** zum Übertragen des Schreibstreifens der Automaten
-- **Mannschaftsaufstellung als PDF** zum Ausdrucken und Unterschreiben vor dem Spiel
+- **Spielbericht drucken**, auch mehrfach, oder als PDF speichern
+- **Abrechnungsblatt drucken** zum Übertragen des Schreibstreifens der Automaten
+- **Mannschaftsaufstellung drucken** zum Unterschreiben vor dem Spiel
 - **Auswechslungen, Aushilfen und Sudden Victory** im Pokal
 - **Live-Anzeige** in einem zweiten Fenster für Beamer oder zweiten Bildschirm
 - **Deutsch und Englisch**, umschaltbar im laufenden Programm

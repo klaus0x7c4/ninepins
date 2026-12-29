@@ -5,6 +5,7 @@ using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using NinePins.NHib;
+using OfficeIMO.Printing;
 using Serilog;
 
 namespace NinePins.Desktop;
@@ -38,6 +39,7 @@ internal static class ServiceCollectionExtensions
         services.AddSingleton<NinePinsReportDocument>();
         services.AddSingleton<TallySheetDocument>();
         services.AddSingleton<LineUpSheetDocument>();
+        services.AddSingleton<IPrintService, PrintService>();
         services.AddSingleton<MatchDocumentOpener>();
         services.AddSingleton<DialogService>();
         services.AddSingleton<IDialogService>(sp => sp.GetRequiredService<DialogService>());

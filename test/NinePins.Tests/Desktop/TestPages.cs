@@ -1,9 +1,11 @@
 using Microsoft.Extensions.Logging.Abstractions;
+using Moq;
 using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.Desktop.ViewModels;
 using NinePins.NHib;
+using OfficeIMO.Printing;
 
 namespace NinePins.Tests.Desktop;
 
@@ -92,12 +94,11 @@ internal static class TestPages
 
     public static MatchReportViewModel CreateMatchReport(Database database, IDialogService? dialogs = null, TimeProvider? time = null,
         NavigationService? navigation = null, MatchReportNotifier? notifier = null, ILiveScoreWindows? liveScoreWindows = null,
-        ILauncherService? launcher = null, AppPaths? paths = null)
+        ILauncherService? launcher = null, AppPaths? paths = null, IPrintService? printers = null, MatchDocumentOpener? documentOpener = null)
     {
         var shownDialogs = dialogs ?? new FakeDialogs();
         var today = time ?? TimeProvider.System;
-        var opener = new MatchDocumentOpener(database, shownDialogs, launcher ?? new FakeLauncher(), paths ?? Paths,
-            new ImmediateTimeProvider(), NullLogger<MatchDocumentOpener>.Instance);
+        var opener = documentOpener ?? CreateOpener(database, shownDialogs, launcher, paths, printers);
         return new MatchReportViewModel(
             database,
             shownDialogs,
@@ -115,6 +116,31 @@ internal static class TestPages
             new FinishViewModel(database, shownDialogs,
                 new NinePinsReportDocument(NullLogger<NinePinsReportDocument>.Instance, NullLogger<LocalizerBase>.Instance, Version),
                 opener, today, NullLogger<FinishViewModel>.Instance));
+    }
+
+    /// <param name="time">by default every delay ends at once</param>
+    public static MatchDocumentOpener CreateOpener(Database database, IDialogService? dialogs = null, ILauncherService? launcher = null,
+        AppPaths? paths = null, IPrintService? printers = null, TimeProvider? time = null)
+    {
+        var noPrinters = Mock.Of<IPrintService>(p => p.GetPrintersAsync(It.IsAny<CancellationToken>())
+            == Task.FromResult<IReadOnlyList<PrinterInfo>>(Array.Empty<PrinterInfo>()));
+        return new MatchDocumentOpener(database, dialogs ?? new FakeDialogs(), launcher ?? new FakeLauncher(), printers ?? noPrinters,
+            paths ?? Paths, time ?? new ImmediateTimeProvider(), NullLogger<MatchDocumentOpener>.Instance);
+    }
+
+    public static MainViewModel CreateMain(NavigationService navigation, Database database, Localizer? localizer = null,
+        MatchDocumentOpener? opener = null)
+    {
+        return new MainViewModel(
+            navigation,
+            new DialogService(new FakeClipboard(), new NoopLocalizer()),
+            localizer ?? new Localizer(NullLogger<LocalizerBase>.Instance),
+            Version,
+            database,
+            opener ?? CreateOpener(database),
+            () => CreateStart(navigation, database),
+            () => CreateSetup(navigation, database),
+            () => CreateAbout(navigation));
     }
 
     public static AboutViewModel CreateAbout(

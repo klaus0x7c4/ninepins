@@ -179,7 +179,9 @@
       "OfficeIMO.Core/4.1.0",
       "OfficeIMO.Excel/4.1.0",
       "OfficeIMO.Excel.Pdf/4.1.0",
-      "OfficeIMO.Pdf/4.1.0"
+      "OfficeIMO.Pdf/4.1.0",
+      "OfficeIMO.Printing/4.1.0",
+      "OfficeIMO.Xps/4.1.0"
     ]
   },
   {

@@ -84,7 +84,7 @@ dotnet run --project src/NinePins.Desktop
   migrations are never edited; mapping conventions and storage formats (GUIDs/dates as text in
   `UNIQUEIDENTIFIER`/`DATE` columns) in ADR-0014
 - Documents (TKV upload file, PDFs): xlsx templates filled with OfficeIMO, PDF rendered from the
-  same workbook, one class per document (ADR-0023)
+  same workbook, one class per document; printed from the app with OfficeIMO.Printing (ADR-0023)
 - DI: Microsoft.Extensions.DependencyInjection (ADR-0008)
 - Localization: resx resources + `Resx` markup extension, language switch at runtime (ADR-0009)
 - Logging: Serilog behind `Microsoft.Extensions.Logging`, size-based rolling files in

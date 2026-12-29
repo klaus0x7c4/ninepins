@@ -34,11 +34,11 @@
     <ScrollViewer>
         <StackPanel Margin="28,20" Spacing="14">
             <DockPanel HorizontalSpacing="18">
-                <Button DockPanel.Dock="Right" Command="{Binding OpenLineUpSheetCommand}"
+                <Button DockPanel.Dock="Right" Command="{Binding PrintLineUpSheetCommand}"
                         Classes.creatingPdf="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        AutomationProperties.Name="{i18n:Resx LineUpView.OpenLineUpSheet}"
-                        ToolTip.Tip="{i18n:Resx LineUpView.OpenLineUpSheet.Tooltip}">
-                    <views:PdfButtonContent Icon="{StaticResource Icon.Print}" Text="{i18n:Resx LineUpView.OpenLineUpSheet}" />
+                        AutomationProperties.Name="{i18n:Resx LineUpView.PrintLineUpSheet}"
+                        ToolTip.Tip="{i18n:Resx LineUpView.PrintLineUpSheet.Tooltip}">
+                    <views:PdfButtonContent Status="{Binding PdfStatus}" Icon="{StaticResource Icon.Print}" Text="{i18n:Resx LineUpView.PrintLineUpSheet}" />
                 </Button>
                 <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{i18n:Resx LineUpView.Lead}" />
             </DockPanel>

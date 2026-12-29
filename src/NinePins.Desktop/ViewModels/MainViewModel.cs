@@ -1,6 +1,7 @@
 using CommunityToolkit.Mvvm.Input;
 using NHibernate.Linq;
 using NinePins.Contracts;
+using NinePins.Desktop.Documents;
 using NinePins.Desktop.I18n;
 using NinePins.Desktop.Infrastructure;
 using NinePins.NHib;
@@ -13,6 +14,7 @@ namespace NinePins.Desktop.ViewModels;
 public sealed partial class MainViewModel : ViewModelBase
 {
     private readonly Database _database;
+    private readonly MatchDocumentOpener _opener;
     private readonly Func<StartViewModel> _startPage;
     private readonly Func<SetupViewModel> _setupPage;
     private readonly Func<AboutViewModel> _aboutPage;
@@ -24,6 +26,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Localizer localizer,
         AppVersion version,
         Database database,
+        MatchDocumentOpener opener,
         Func<StartViewModel> startPage,
         Func<SetupViewModel> setupPage,
         Func<AboutViewModel> aboutPage)
@@ -33,6 +36,7 @@ public sealed partial class MainViewModel : ViewModelBase
         ArgumentNullException.ThrowIfNull(localizer);
         ArgumentNullException.ThrowIfNull(version);
         ArgumentNullException.ThrowIfNull(database);
+        ArgumentNullException.ThrowIfNull(opener);
         ArgumentNullException.ThrowIfNull(startPage);
         ArgumentNullException.ThrowIfNull(setupPage);
         ArgumentNullException.ThrowIfNull(aboutPage);
@@ -42,6 +46,7 @@ public sealed partial class MainViewModel : ViewModelBase
         Localizer = localizer;
         Version = version;
         _database = database;
+        _opener = opener;
         _startPage = startPage;
         _setupPage = setupPage;
         _aboutPage = aboutPage;
@@ -77,9 +82,9 @@ public sealed partial class MainViewModel : ViewModelBase
     }
 
     /// <summary>
-    /// called before the window is closed: the current page saves its changes or asks the user
-    /// (ADR-0016); a further close request while the page is still being asked, e.g. a second click on
-    /// the close button while its message is open, is ignored
+    /// called before the window is closed: documents being printed are sent first, then the current page
+    /// saves its changes or asks the user (ADR-0016); a further close request meanwhile, e.g. a second
+    /// click on the close button while the message of the page is open, is ignored
     /// </summary>
     /// <returns>false if the window has to stay open</returns>
     public async Task<bool> CanCloseAsync()
@@ -92,7 +97,7 @@ public sealed partial class MainViewModel : ViewModelBase
         _isCheckingClose = true;
         try
         {
-            return await Navigation.CanLeaveCurrentPageAsync();
+            return await _opener.WaitForPrintingAsync() && await Navigation.CanLeaveCurrentPageAsync();
         }
         finally
         {

@@ -1,0 +1,41 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:NinePins.Desktop.ViewModels"
+             xmlns:i18n="using:NinePins.Desktop.I18n"
+             x:Class="NinePins.Desktop.Views.PrintView"
+             x:DataType="vm:PrintViewModel">
+
+    <!-- dialog card in the middle of the dimmed main window -->
+    <Border Classes="messageBox">
+        <StackPanel Spacing="14">
+            <TextBlock Classes="messageTitle" Text="{i18n:Resx KeyBinding={Binding Heading}}" />
+
+            <StackPanel Classes="field" IsVisible="{Binding HasPrinters}">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx PrintView.Printer}" />
+                <ComboBox ItemsSource="{Binding Printers}" SelectedItem="{Binding SelectedPrinter}"
+                          PlaceholderText="{i18n:Resx PrintView.ChoosePrinter}" HorizontalAlignment="Stretch"
+                          AutomationProperties.Name="{i18n:Resx PrintView.Printer}" />
+            </StackPanel>
+            <TextBlock TextWrapping="Wrap" Text="{i18n:Resx PrintView.NoPrinter}" IsVisible="{Binding !HasPrinters}" />
+
+            <StackPanel Classes="field" IsVisible="{Binding AsksCopies}">
+                <TextBlock Classes="fieldLabel" Text="{i18n:Resx PrintView.Copies}" />
+                <NumericUpDown Value="{Binding Copies}" Minimum="1" Maximum="{x:Static vm:PrintViewModel.MaximumCopies}"
+                               ClipValueToMinMax="True" Increment="1" FormatString="0"
+                               Width="140" HorizontalAlignment="Left"
+                               AutomationProperties.Name="{i18n:Resx PrintView.Copies}" />
+            </StackPanel>
+
+            <DockPanel LastChildFill="False">
+                <Button DockPanel.Dock="Left" Content="{i18n:Resx Common.OpenPdf}" Command="{Binding OpenPdfCommand}" />
+                <!-- both buttons as wide as the wider one, as in the message box -->
+                <UniformGrid DockPanel.Dock="Right" Rows="1" ColumnSpacing="8">
+                    <Button Content="{i18n:Resx Common.Cancel}" Command="{Binding CancelCommand}" IsCancel="True"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinWidth="96" />
+                    <Button Classes="accent" Content="{i18n:Resx PrintView.Print}" Command="{Binding PrintCommand}" IsDefault="True"
+                            HorizontalAlignment="Stretch" HorizontalContentAlignment="Center" MinWidth="96" />
+                </UniformGrid>
+            </DockPanel>
+        </StackPanel>
+    </Border>
+</UserControl>

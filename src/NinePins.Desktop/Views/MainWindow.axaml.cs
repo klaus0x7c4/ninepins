@@ -16,8 +16,8 @@ public partial class MainWindow : Window
     }
 
     /// <summary>
-    /// the current page saves its changes before the window closes, or keeps it open if the input is
-    /// invalid (ADR-0016); the check is asynchronous, so the first close request is cancelled and
+    /// documents being printed are sent and the current page saves its changes before the window closes; it
+    /// stays open if printing fails or the input is invalid (ADR-0016); the check is asynchronous, so the first close request is cancelled and
     /// repeated afterwards. Close requests during the check are cancelled and ignored
     /// (<see cref="MainViewModel.CanCloseAsync"/>); an exception reaches the global error handler (Q75)
     /// through the dispatcher and keeps the window open.

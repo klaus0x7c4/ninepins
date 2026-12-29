@@ -1320,11 +1320,11 @@
   <data name="MatchReportView.BirthMonth" xml:space="preserve">
     <value>{0:MM/yyyy}</value>
   </data>
-  <data name="LineUpView.OpenLineUpSheet" xml:space="preserve">
+  <data name="LineUpView.PrintLineUpSheet" xml:space="preserve">
     <value>Aufstellung drucken</value>
   </data>
-  <data name="LineUpView.OpenLineUpSheet.Tooltip" xml:space="preserve">
-    <value>Öffnet ein PDF zum Ausdrucken mit den bisher eingetragenen Spielern, das vor dem Spiel von Hand ergänzt und unterschrieben wird</value>
+  <data name="LineUpView.PrintLineUpSheet.Tooltip" xml:space="preserve">
+    <value>Druckt das Blatt mit den bisher eingetragenen Spielern, das vor dem Spiel von Hand ergänzt und unterschrieben wird</value>
   </data>
   <data name="LineUpView.Lead" xml:space="preserve">
     <value>Position 1 spielt gegen Position 1 usw. Ergebnisse lassen sich eintragen, sobald auf der Position ein Spieler steht. Die restlichen Positionen können auch später noch besetzt werden.</value>
@@ -1542,11 +1542,11 @@
   <data name="ScoreBar.DifferenceHint" xml:space="preserve">
     <value>Verglichen werden nur Sätze, die beide Seiten schon eingetragen haben.</value>
   </data>
-  <data name="ResultsView.OpenTallySheet" xml:space="preserve">
+  <data name="ResultsView.PrintTallySheet" xml:space="preserve">
     <value>Abrechnungsblatt drucken</value>
   </data>
-  <data name="ResultsView.OpenTallySheet.Tooltip" xml:space="preserve">
-    <value>Öffnet ein PDF zum Ausdrucken mit einem leeren Zettel je Spieler, um den Schreibstreifen der Automaten von Hand zu übertragen</value>
+  <data name="ResultsView.PrintTallySheet.Tooltip" xml:space="preserve">
+    <value>Druckt einen leeren Zettel je Spieler, um den Schreibstreifen der Automaten von Hand zu übertragen</value>
   </data>
   <data name="ResultsView.Lead.Throws120" xml:space="preserve">
     <value>Je Spieler und Satz: Volle, Gesamt und Fehlwürfe. Abräumer und Satzpunkte rechnet NinePins aus. Enter springt ins nächste Feld, ↑ und ↓ wechseln den Satz.</value>
@@ -1899,7 +1899,40 @@
   <data name="FinishView.ReopenedValue" xml:space="preserve">
     <value>{0}×</value>
   </data>
-  <data name="FinishView.OpenPdf" xml:space="preserve">
+  <data name="FinishView.Print" xml:space="preserve">
+    <value>Spielbericht drucken</value>
+  </data>
+  <data name="PrintView.Printer" xml:space="preserve">
+    <value>Drucker</value>
+  </data>
+  <data name="PrintView.ChoosePrinter" xml:space="preserve">
+    <value>Bitte wählen</value>
+  </data>
+  <data name="PrintView.NoPrinter" xml:space="preserve">
+    <value>Kein Drucker gefunden. Das Dokument kann als PDF geöffnet werden.</value>
+  </data>
+  <data name="PrintView.Copies" xml:space="preserve">
+    <value>Anzahl der Kopien</value>
+  </data>
+  <data name="PrintView.Print" xml:space="preserve">
+    <value>Drucken</value>
+  </data>
+  <data name="Common.Printing" xml:space="preserve">
+    <value>Wird gedruckt…</value>
+  </data>
+  <data name="Common.PrintSent" xml:space="preserve">
+    <value>An den Drucker gesendet</value>
+  </data>
+  <data name="Common.PrintFailedTitle" xml:space="preserve">
+    <value>Das Dokument konnte nicht gedruckt werden</value>
+  </data>
+  <data name="Common.PrintFailed" xml:space="preserve">
+    <value>Ist der Drucker eingeschaltet und verbunden? Das Dokument kann auch als PDF geöffnet und von dort gedruckt werden.</value>
+  </data>
+  <data name="Common.PrintUncertain" xml:space="preserve">
+    <value>Die Verbindung wurde beim Drucken unterbrochen. Bitte erst prüfen, ob der Drucker druckt, bevor es noch einmal versucht wird.</value>
+  </data>
+  <data name="Common.OpenPdf" xml:space="preserve">
     <value>Als PDF öffnen</value>
   </data>
   <data name="Common.PdfCreating" xml:space="preserve">

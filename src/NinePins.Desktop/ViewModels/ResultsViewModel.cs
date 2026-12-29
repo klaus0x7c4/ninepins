@@ -376,10 +376,11 @@ public sealed partial class ResultsViewModel : MatchReportAreaViewModel
     }
 
     /// <summary>
-    /// creates the tally sheet as PDF and opens it, in every state of the report (Q85)
+    /// prints the tally sheet or opens it as PDF, in every state of the report (Q85)
     /// </summary>
     [RelayCommand]
-    private Task OpenTallySheetAsync() => _opener.OpenAsync(_tallySheet, ReportId, ShowPdfStatus);
+    private Task PrintTallySheetAsync() =>
+        _opener.PrintAsync(_tallySheet, ReportId, new Localized("ResultsView.PrintTallySheet"), ShowPdfStatus);
 
     [RelayCommand]
     private void ShowLineUp() => LineUpRequested?.Invoke(this, EventArgs.Empty);

@@ -117,11 +117,12 @@ public sealed partial class LineUpViewModel : MatchReportAreaViewModel
     }
 
     /// <summary>
-    /// creates the line-up sheet as PDF and opens it, in every state of the report and with the players entered so
+    /// prints the line-up sheet or opens it as PDF, in every state of the report and with the players entered so
     /// far (Q121)
     /// </summary>
     [RelayCommand]
-    private Task OpenLineUpSheetAsync() => _opener.OpenAsync(_lineUpSheet, ReportId, ShowPdfStatus);
+    private Task PrintLineUpSheetAsync() =>
+        _opener.PrintAsync(_lineUpSheet, ReportId, new Localized("LineUpView.PrintLineUpSheet"), ShowPdfStatus);
 
     /// <summary>
     /// chooses the player of an empty position or replaces the player

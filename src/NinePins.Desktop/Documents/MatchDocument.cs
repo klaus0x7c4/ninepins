@@ -61,11 +61,16 @@ public abstract class MatchDocument
             $"{report.Date:yyyy-MM-dd} {report.HostTeam.TeamName} - {report.GuestTeam.TeamName}{FileNameSuffix} ({shortId}).pdf");
         var file = Path.Combine(directory, string.Join('_', name.Split(Path.GetInvalidFileNameChars())));
 
-        using var document = Fill(report);
-        var pdf = Render(document, CreatePdfOptions(report));
+        var pdf = CreatePdf(report);
         Directory.CreateDirectory(directory);
         File.WriteAllBytes(file, pdf);
         return file;
+    }
+
+    internal byte[] CreatePdf(MatchReport report)
+    {
+        using var document = Fill(report);
+        return Render(document, CreatePdfOptions(report));
     }
 
     /// <summary>

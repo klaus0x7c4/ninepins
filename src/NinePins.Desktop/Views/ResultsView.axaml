@@ -109,11 +109,11 @@
     <ScrollViewer>
         <StackPanel Margin="28,20" Spacing="14">
             <DockPanel HorizontalSpacing="18">
-                <Button DockPanel.Dock="Right" Command="{Binding OpenTallySheetCommand}"
+                <Button DockPanel.Dock="Right" Command="{Binding PrintTallySheetCommand}"
                         Classes.creatingPdf="{Binding PdfStatus, Converter={x:Static ObjectConverters.IsNotNull}}"
-                        AutomationProperties.Name="{i18n:Resx ResultsView.OpenTallySheet}"
-                        ToolTip.Tip="{i18n:Resx ResultsView.OpenTallySheet.Tooltip}">
-                    <views:PdfButtonContent Icon="{StaticResource Icon.Print}" Text="{i18n:Resx ResultsView.OpenTallySheet}" />
+                        AutomationProperties.Name="{i18n:Resx ResultsView.PrintTallySheet}"
+                        ToolTip.Tip="{i18n:Resx ResultsView.PrintTallySheet.Tooltip}">
+                    <views:PdfButtonContent Status="{Binding PdfStatus}" Icon="{StaticResource Icon.Print}" Text="{i18n:Resx ResultsView.PrintTallySheet}" />
                 </Button>
                 <TextBlock Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" Text="{i18n:Resx KeyBinding={Binding Lead}}"
                            IsVisible="{Binding HasPlayers}" />
