@@ -56,7 +56,7 @@ internal sealed class Program
                 break;
             case DataDirectorySource.PortableFile:
                 Log.Information(
-                    "Portable mode is on, because the file {PortableFile} is next to the executable; data directory: {DataDirectory}",
+                    "Portable mode is on, because of the file {PortableFile}; data directory: {DataDirectory}",
                     AppPaths.PortableFileName,
                     paths.DataDirectory);
                 break;

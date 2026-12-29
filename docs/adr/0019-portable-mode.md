@@ -22,11 +22,13 @@ The feature was requested on the side; it was not part of a milestone (Q83).
 | # | Condition | Data folder | Mode |
 |---|---|---|---|
 | 1 | The environment variable `NINEPINS_DATA_DIR` is set and not blank | its value; a relative path is relative to the program folder | portable |
-| 2 | A file `portable.txt` is next to the executable | `NinePinsData` next to the executable | portable |
+| 2 | A file `portable.txt` is in the program folder or, if not there, in its parent folder | `NinePinsData` next to the `portable.txt` that was found | portable |
 | 3 | otherwise | `<LocalApplicationData>/NinePins/` | standard |
 
 - The program folder is `AppContext.BaseDirectory`. The content of `portable.txt` is not read, an
   empty file is enough. On Linux the file name is case-sensitive.
+- The parent folder is searched because the portable packages have the program in `app/`, and
+  `portable.txt` and the data next to it, so that an update can replace `app/` (added 2026-12-29, ADR-0025).
 - The layout inside the data folder is the same in every mode: `ninepins.db`, `settings.json`
   (ADR-0024), `logs/`, `documents/` (PDFs, ADR-0023) and `backups/` (database before a schema upgrade,
   ADR-0014). Everything stored later belongs into the data folder as well, so that
@@ -51,7 +53,7 @@ with another database, and match reports would seem to be lost.
 `NINEPINS_DATA_DIR=../../../data`, i.e. `build/data/` in the repository (git-ignored), for
 `dotnet run` and the IDEs. The folder survives a rebuild, but not deleting `build/`. Starting the
 built executable directly does not read the launch settings and uses the standard mode, unless
-the variable is set or a `portable.txt` is put next to it.
+the variable is set or a `portable.txt` is put next to it (or one folder above).
 
 ## Consequences
 

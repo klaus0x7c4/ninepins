@@ -92,8 +92,8 @@ dotnet run --project src/NinePins.Desktop
 - Preferences of the PC (UI language, window placement, …; not domain data): `AppSettings`,
   `settings.json` in the data folder, saved only on a regular close (ADR-0024)
 - Data folder / portable mode (ADR-0019): `AppPaths` is the only place that knows the folders.
-  `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` next to
-  the executable (data in `NinePinsData` next to it), which wins over the per-user folder; the app
+  `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` in
+  the program folder or its parent folder (data in `NinePinsData` next to the file), which wins over the per-user folder; the app
   does not start if the data folder cannot be created (no fallback)
 - Tests: xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`, so `dotnet test` uses MTP)
 
