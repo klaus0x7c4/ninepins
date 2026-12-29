@@ -310,6 +310,30 @@ Other printouts:
   time and signature of both teams and of the referee with *ADV-Nr.*; everything not in NinePins is
   filled in by hand; available in every game system (Q120–Q124, Q132)
 
+## M6b – First public beta
+Decided: Q136, ADR-0025. Portable packages for Windows and Linux, versions `0.6.x-beta.N` (Q79).
+
+Portable packages, built locally:
+- ☐ `AppPaths`: search `portable.txt` also in the parent folder of the program folder, `NinePinsData` next to
+  the file found; update ADR-0019
+- ☐ Start program `NinePins` next to `app/` (`CreateAppHost`)
+- ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
+  for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL;
+  generated from `ThirdPartyComponents.json`
+- ☐ `eng/Release.cs`: test, publish without debug symbols, pack zip / tar.gz, checksums
+- ☐ `portable.txt` with a short manual (start, data folder, update), German/English
+- ☐ Test on a real Linux desktop, with Wayland and X11
+
+GitHub Actions, step by step:
+- ☐ Build and tests on Windows and Linux on every push
+- ☐ Build the packages by hand (workflow started manually)
+- ☐ Draft release (pre-release) for a tag `v<version>`
+
+Publish:
+- ☐ README: download, start (SmartScreen, Linux libraries), backup of the data, update, feedback, known
+  limits (no TKV upload, Q70)
+- ☐ Release notes, tag of the first beta, publish the release
+
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)
 for the TKV results service and its PDF as the print copy. Questions to the TKV support pending (Q125, not blocking).
@@ -351,12 +375,13 @@ Version 0.7.0 (Q79).
   (`<LocalApplicationData>/NinePins/` or the portable folder, ADR-0019), readable before the database is opened; missing or invalid
   file → defaults; saved when the app is closed regularly, also the placement of the main window
   (ADR-0024)
-- ☐ Ship a `THIRD-PARTY-NOTICES.txt` with the license texts of all bundled packages (LGPL-2.1
-  for NHibernate, Apache-2.0 notices, SIL OFL for the embedded fonts; ADR-0010); keep NHibernate a separate, replaceable DLL
 - ☑ Persist the selected UI language in the settings file and restore it on start (fallback:
   system language mapped to a supported culture)
 
 ## Later / to be decided (Q22)
+- Take over the data of an earlier version in the first-time setup: choose the old folder, NinePins copies
+  the data (ADR-0025)
+- Windows setup (Inno Setup) and Linux package (`.deb`) (ADR-0025)
 - Match schedule
 - Upload to the results service (e.g. TKV) – after stage 1 has proven itself
 - Result texts ("Heimsieg / Auswärtssieg …")
