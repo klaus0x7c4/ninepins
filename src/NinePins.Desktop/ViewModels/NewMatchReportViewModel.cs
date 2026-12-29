@@ -146,6 +146,12 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
     [ObservableProperty]
     public partial DateTime? Date { get; set; }
 
+    /// <summary>
+    /// typed time, e.g. "13:05" (<see cref="TimeInput"/>); optional, can be entered later in the report
+    /// </summary>
+    [ObservableProperty]
+    public partial string? StartTime { get; set; }
+
     [ObservableProperty]
     public partial Choice<MatchKind> MatchType { get; set; } = Choice<MatchKind>.For(MatchKind.LeagueMatch);
 
@@ -203,6 +209,9 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
     public partial ILocalizable? DateError { get; private set; }
 
     [ObservableProperty]
+    public partial ILocalizable? StartTimeError { get; private set; }
+
+    [ObservableProperty]
     public partial ILocalizable? MatchNumberError { get; private set; }
 
     [ObservableProperty]
@@ -240,6 +249,8 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
     partial void OnGuestTeamChanged(LeagueTeamInfo? value) => GuestTeamError = null;
 
     partial void OnDateChanged(DateTime? value) => DateError = null;
+
+    partial void OnStartTimeChanged(string? value) => StartTimeError = null;
 
     partial void OnMatchNumberChanged(string? value) => MatchNumberError = null;
 
@@ -408,7 +419,7 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
     }
 
     /// <summary>
-    /// checks the required fields and that host and guest differ; the other rules are checked by the report
+    /// checks the required fields, the start time and that host and guest differ; the other rules are checked by the report
     /// when it is created
     /// </summary>
     private bool Validate()
@@ -419,14 +430,17 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
             ? ValidationError.MatchReportGuestTeamRequired.ToLocalizable()
             : GuestTeam.Id == HostTeam?.Id ? ValidationError.HostAndGuestTeamSame.ToLocalizable() : null;
         DateError = Date is null ? ValidationError.MatchReportDateRequired.ToLocalizable() : null;
-        return LeagueError is null && HostTeamError is null && GuestTeamError is null && DateError is null;
+        StartTimeError = TimeInput.TryParse(StartTime, out _) ? null : new Localized("GameDataView.TimeInvalid");
+        return LeagueError is null && HostTeamError is null && GuestTeamError is null && DateError is null
+            && StartTimeError is null;
     }
 
     /// <returns>the id of the stored report</returns>
     /// <exception cref="DomainValidationException">the input is invalid</exception>
     private Guid Save()
     {
-        if (League is not { } leagueChoice || HostTeam is not { } host || GuestTeam is not { } guest || Date is not { } date)
+        if (League is not { } leagueChoice || HostTeam is not { } host || GuestTeam is not { } guest || Date is not { } date
+            || !TimeInput.TryParse(StartTime, out var startTime))
         {
             throw new InvalidOperationException("Validate must succeed before the report is saved");
         }
@@ -442,6 +456,7 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
             session.Get<Team>(guest.Id),
             DateOnly.FromDateTime(date))
         {
+            StartTime = startTime,
             MatchType = MatchType.RequiredValue,
             MatchNumber = MatchNumber,
             MatchDay = MatchDay is { } day ? (int)decimal.Round(day) : null,
@@ -490,6 +505,7 @@ public sealed partial class NewMatchReportViewModel : PageViewModel
         HostTeamError = null;
         GuestTeamError = null;
         DateError = null;
+        StartTimeError = null;
         MatchNumberError = null;
         MatchDayError = null;
         PlayersPerTeamError = null;

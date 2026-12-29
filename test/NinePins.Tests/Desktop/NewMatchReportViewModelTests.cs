@@ -261,6 +261,7 @@ public class NewMatchReportViewModelTests : DatabaseTestBase
         page.HostTeam = page.Teams.Single(team => team.Id == host.Id);
         page.GuestTeam = page.Teams.Single(team => team.Id == guest.Id);
         page.Date = new DateTime(2026, 11, 14);
+        page.StartTime = "1305";
         page.MatchType = Choice<MatchKind>.For(MatchKind.CupMatch);
         page.MatchNumber = " LK-05-03 ";
         page.MatchDay = 5;
@@ -274,6 +275,7 @@ public class NewMatchReportViewModelTests : DatabaseTestBase
             Assert.Equal(host.Id, report.HostTeam.Team.Id);
             Assert.Equal(guest.Id, report.GuestTeam.Team.Id);
             Assert.Equal(new DateOnly(2026, 11, 14), report.Date);
+            Assert.Equal(new TimeOnly(13, 5), report.StartTime);
             Assert.Equal(MatchKind.CupMatch, report.MatchType);
             Assert.Equal("LK-05-03", report.MatchNumber);
             Assert.Equal(5, report.MatchDay);
@@ -311,7 +313,28 @@ public class NewMatchReportViewModelTests : DatabaseTestBase
         Assert.Equal(GameSystem.Throws100, report.GameSystem);
         Assert.Equal(4, report.PlayersPerTeam);
         Assert.Null(report.MatchDay);
+        Assert.Null(report.StartTime);
         Assert.Null(report.VenueName);
+    }
+
+    [Fact]
+    public async Task CreateCommand_StartTimeNoTime_ErrorUntilChangedAndNothingStored()
+    {
+        var landesklasse = League("Landesklasse", _current);
+        var host = Team("KSV Musterstadt I", _club, landesklasse);
+        var guest = Team("SG Eichberg I", _otherClub, landesklasse);
+        SaveMasterData(host, guest);
+        var page = Open();
+        page.HostTeam = page.Teams.Single(team => team.Id == host.Id);
+        page.GuestTeam = page.Teams.Single(team => team.Id == guest.Id);
+        page.StartTime = "25:00";
+
+        await page.CreateCommand.ExecuteAsync(null);
+
+        Assert.Equal("GameDataView.TimeInvalid", page.StartTimeError?.Get(_localizer));
+        Assert.Empty(Query<MatchReport>());
+        page.StartTime = "13:00";
+        Assert.Null(page.StartTimeError);
     }
 
     [Fact]

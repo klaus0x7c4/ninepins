@@ -89,17 +89,31 @@
                                Text="{i18n:Resx NewMatchReportView.TooFewTeams}"
                                IsVisible="{Binding HasTooFewTeams}" />
 
+                    <!-- the errors are below both fields, the start time is too narrow for its text -->
                     <StackPanel Grid.Row="3" Classes="field">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.Date}" />
-                            <TextBlock Classes="required" Text="*" />
-                        </StackPanel>
-                        <CalendarDatePicker SelectedDate="{Binding Date}"
-                                            HorizontalAlignment="Stretch"
-                                            Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}"
-                                            AutomationProperties.Name="{i18n:Resx NewMatchReportView.Date}" />
+                        <Grid ColumnDefinitions="*,130" ColumnSpacing="12">
+                            <StackPanel Classes="field">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Classes="fieldLabel" Text="{i18n:Resx NewMatchReportView.Date}" />
+                                    <TextBlock Classes="required" Text="*" />
+                                </StackPanel>
+                                <CalendarDatePicker SelectedDate="{Binding Date}"
+                                                    HorizontalAlignment="Stretch"
+                                                    Classes.invalid="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                                    AutomationProperties.Name="{i18n:Resx NewMatchReportView.Date}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="1" Classes="field">
+                                <TextBlock Classes="fieldLabel" Text="{i18n:Resx GameDataView.StartTime}" />
+                                <TextBox Text="{Binding StartTime}" MaxLength="5"
+                                         PlaceholderText="{i18n:Resx GameDataView.TimeWatermark}"
+                                         Classes.invalid="{Binding StartTimeError, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                         AutomationProperties.Name="{i18n:Resx GameDataView.StartTime}" />
+                            </StackPanel>
+                        </Grid>
                         <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding DateError}}"
                                    IsVisible="{Binding DateError, Converter={x:Static ObjectConverters.IsNotNull}}" />
+                        <TextBlock Classes="fieldError" Text="{i18n:Resx KeyBinding={Binding StartTimeError}}"
+                                   IsVisible="{Binding StartTimeError, Converter={x:Static ObjectConverters.IsNotNull}}" />
                     </StackPanel>
 
                     <StackPanel Grid.Row="3" Grid.Column="1" Classes="field">
