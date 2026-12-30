@@ -69,6 +69,7 @@ dotnet run eng/Release.cs win-x64 beta.1     # package in build/release/, also l
 - `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`
   (`Properties/launchSettings.json` sets `NINEPINS_DATA_DIR`), so development does not touch the
   real database in `<LocalApplicationData>/NinePins/`.
+- Built with the .NET 11 SDK (`global.json`), the app targets .NET 10 and needs its runtime.
 - Target framework: `net10.0`, `Nullable` and `ImplicitUsings` enabled (root `Directory.Build.props`).
 - **Central package management:** package versions live only in `Directory.Packages.props`;
   `<PackageReference>` elements in `.csproj` files must not carry a `Version`.
