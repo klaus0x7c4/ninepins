@@ -129,6 +129,25 @@ because neither format sorts a beta before its final version by itself:
 - To be tested when the setup is built: update from beta to beta, from beta to final, and installing an
   older version.
 
+**Folders of the `.deb` (later).** A `.deb` installs to fixed folders for the whole PC and needs
+administrator rights:
+
+```
+/opt/ninepins/                             publish output
+/usr/bin/ninepins                          symbolic link to the program
+/usr/share/applications/ninepins.desktop   menu entry
+/usr/share/icons/hicolor/…/ninepins.png    icon
+```
+
+- `/opt` is the place for self-contained programs that do not belong to the distribution; `/usr/lib` is
+  for the packages of the distribution, `/usr/local` must not be used by packages.
+- The package contains no `portable.txt`: the data folder would be in `/opt`, where users cannot write, and
+  the app would not start (ADR-0019). The data is in the per-user folder `~/.local/share/NinePins` and
+  stays when the package is updated or removed.
+- Without administrator rights the portable package is used. AppImage and Flatpak only if somebody needs
+  them.
+- To be tested when the package is built: start by the menu entry and by the symbolic link.
+
 ## Consequences
 
 - Local and GitHub packages come from the same code; the workflow stays small.
