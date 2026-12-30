@@ -148,6 +148,39 @@ administrator rights:
   them.
 - To be tested when the package is built: start by the menu entry and by the symbolic link.
 
+**Windows setup (later).** Inno Setup installs to `%LocalAppData%\Programs\NinePins`, its default folder
+without administrator rights.
+
+- The setup does not ask for the folder. It creates a start menu entry for the current account; the
+  desktop icon is optional.
+- Not the program files folder: every installation and update would need administrator rights.
+- No `portable.txt`, as in the `.deb`: the data stays in `%LocalAppData%\NinePins`, separate from the program.
+
+Why Inno Setup: a familiar wizard, also in German, installs without administrator rights, contains the
+uninstaller, needs no change of the app and is free of charge for this project. Alternatives:
+
+| Alternative | Why not |
+|---|---|
+| NSIS | smaller setups, but update and uninstallation have to be scripted mostly by hand |
+| Velopack | brings online updates, but needs a library in the app; installs to `%LocalAppData%\<package id>`, with the id `NinePins` that is the data folder |
+| WiX (MSI) | made for company networks; MSI compares only three numbers, so all betas of a version are equal |
+| MSIX | can only be installed with a trusted certificate, the packages are not signed |
+
+**Update from the app (later).** The app can look for a newer version on GitHub, started by the user or, as
+an option that is off by default, when the app starts (Q137).
+
+1. The app asks GitHub for the published versions. Betas are only offered if a beta is installed.
+2. It shows the version and its changelog; nothing happens without the confirmation of the user, so that no
+   running match is disturbed.
+3. It downloads the setup and checks it against `SHA256SUMS.txt`.
+4. It starts the setup with `/SILENT` and closes regularly. The setup replaces the files and starts NinePins
+   again.
+
+- Only the version installed with the Windows setup updates itself. The portable packages and the `.deb`
+  show the newer version and open the download page.
+- Without internet the check on start shows nothing; only a check started by the user reports the error.
+- To be tested when it is built: the setup waits until the app has ended.
+
 ## Consequences
 
 - Local and GitHub packages come from the same code; the workflow stays small.
