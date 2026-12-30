@@ -329,12 +329,14 @@ Portable packages, built locally:
 GitHub Actions, step by step:
 - ☐ Build and tests on Windows and Linux on every push
 - ☐ Build the packages by hand (workflow started manually)
-- ☐ Draft release (pre-release) for a tag `v<version>`
+- ☐ Draft release (pre-release) for a tag `v<version>`; fails without an entry in both changelogs, release
+  text taken from them (ADR-0025)
 
 Publish:
 - ☐ README: download, start (SmartScreen, Linux libraries), backup of the data, update, feedback, known
   limits (no TKV upload, Q70)
-- ☐ Release notes, tag of the first beta, publish the release
+- ☐ `CHANGELOG.md` and `CHANGELOG.de.md` with the first entry (ADR-0025), tag of the first beta, publish the
+  release
 
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)

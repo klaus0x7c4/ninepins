@@ -79,6 +79,35 @@ the tag does not match `VersionPrefix`. Started by hand, the workflow only build
 **Beta, not preview.** Test versions are called `-beta.N` (Q79): the word is known to the users and
 says that the program can be used but may still have errors.
 
+**Changelog.** `CHANGELOG.md` (English) and `CHANGELOG.de.md` (German) in the root folder, with the same
+versions and the same items, newest version on top.
+
+- Only published versions get an entry. It is written for the release from the commits since the tag it is
+  compared with; there is no "Unreleased" section. A version number that was set in the code but never
+  published has no entry, its changes are part of the next published version.
+- A beta lists the changes since the last published version, beta or final. A final version lists all
+  changes since the last *final* version, so it sums up its betas, whose entries stay; errors that only
+  existed in a beta are left out there. The first beta and the first final version contain a short
+  overview of the functions instead.
+
+  | Entry | Changes since |
+  |---|---|
+  | 2.0.0 | 1.0.0 |
+  | 2.0.0-beta.2 | 2.0.0-beta.1 |
+  | 2.0.0-beta.1 | 1.0.0 |
+
+- Written for the team captains: only what they notice in the program, with the terms of the UI. No
+  refactoring, tests or build changes.
+- Heading: version and date, `## 0.6.6-beta.1 – 2026-12-30`, in German `## 0.6.6-beta.1 – 30.12.2026`.
+- Sections in this order, empty ones are left out: *Please note* (*Bitte beachten*; the user has to know
+  or do something, e.g. the older version cannot open the database afterwards), *New* (*Neu*), *Changed*
+  (*Geändert*), *Fixed* (*Behoben*).
+- The entry is committed before the tag is set. The release build of a tag fails if the entry is missing
+  in one of the files; local packages are built without it.
+- The text of the GitHub release is taken from both files, German first, then English.
+- Entries of published versions only get corrections of the wording. A withdrawn version stays in the
+  changelog, marked as withdrawn (*zurückgezogen*), and its number is not used again.
+
 ## Consequences
 
 - Local and GitHub packages come from the same code; the workflow stays small.
