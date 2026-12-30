@@ -73,11 +73,14 @@
     </EmbeddedResource>
   </ItemGroup>
 
-  <!-- no debug symbols and XML documentation in the publish output (ADR-0025); a target, because the SDK properties
-       (PublishReferencesSymbols, …) do not cover the native symbols of the packages, e.g. libSkiaSharp.pdb -->
-  <Target Name="RemoveDeveloperFilesFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+  <!-- no XML documentation and debug symbols in the publish output (ADR-0025); a target for the symbols, because the SDK
+       properties (PublishReferencesSymbols, …) do not cover the native ones of the packages, e.g. libSkiaSharp.pdb -->
+  <PropertyGroup>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+  </PropertyGroup>
+  <Target Name="RemoveSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
     <ItemGroup>
-      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb' or '%(Extension)' == '.xml'" />
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
     </ItemGroup>
   </Target>
 
