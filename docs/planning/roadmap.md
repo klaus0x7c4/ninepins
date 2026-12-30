@@ -327,7 +327,7 @@ Portable packages, built locally:
 - ☑ Test on a real Linux desktop, with Wayland (Pop!_OS 26.04) and X11 (Ubuntu 26.04 with Xfce)
 
 GitHub Actions, step by step:
-- ☐ Build and tests on Windows and Linux for every pull request and every push to `main` (`ci.yml`)
+- ☑ Build and tests on Windows and Linux for every pull request and every push to `main` (`ci.yml`)
 - ☐ Build the packages by hand (`release.yml`, started manually)
 - ☐ Draft release (pre-release) for a tag `v<version>`; fails without an entry in both changelogs, release
   text taken from them (ADR-0025)
