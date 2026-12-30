@@ -75,7 +75,7 @@ that
 
 so the list cannot silently fall behind. License texts that only differ in the copyright line are
 kept per project (MIT, BSD); license texts without one are shared (`Apache-2.0.txt`,
-`LGPL-2.1.txt`). Whether the list is generated automatically is open (Q80).
+`LGPL-2.1.txt`). The list is maintained by hand, not generated (Q80).
 
 **License text as a page.** Clicking a license opens a page *License: <component>* with the
 full text (*Back* returns to the about page) instead of a message box: license texts are long (the
