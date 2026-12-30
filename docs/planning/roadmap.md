@@ -385,7 +385,8 @@ Version 0.7.0 (Q79).
 ## Later / to be decided (Q22)
 - Take over the data of an earlier version in the first-time setup: choose the old folder, NinePins copies
   the data (ADR-0025)
-- Windows setup (Inno Setup) and Linux package (`.deb`) (ADR-0025)
+- Windows setup (Inno Setup) and Linux package (`.deb`); version numbers and tests see ADR-0025, "Versions in
+  the installers"
 - Match schedule
 - Upload to the results service (e.g. TKV) – after stage 1 has proven itself
 - Result texts ("Heimsieg / Auswärtssieg …")

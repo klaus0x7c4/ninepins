@@ -108,6 +108,27 @@ versions and the same items, newest version on top.
 - Entries of published versions only get corrections of the wording. A withdrawn version stays in the
   changelog, marked as withdrawn (*zurückgezogen*), and its number is not used again.
 
+**Versions in the installers (later).** The version is always `<prefix>-beta.N` or `<prefix>`; a final
+version may follow its betas with the same number. `eng/Release.cs` converts it for the installers,
+because neither format sorts a beta before its final version by itself:
+
+| Version | `.deb` | Windows setup (comparison only) |
+|---|---|---|
+| 0.6.6-beta.1 | `0.6.6~beta.1` | 0.6.6.1 |
+| 0.6.6-beta.2 | `0.6.6~beta.2` | 0.6.6.2 |
+| 0.6.6 | `0.6.6` | 0.6.6.65535 |
+
+- `.deb`: `~` sorts before the end of the version (checked with `dpkg --compare-versions`); with `-` the
+  beta would be newer than the final version.
+- Setup: the `AppId` never changes, so an installed version is updated in place. The setup stores the
+  comparison number and warns if a newer version is installed.
+- Setup: all program files get `ignoreversion`. All betas of a version have the same file version
+  (0.6.6.0), and Inno Setup would keep the old files.
+- No build number (e.g. `github.run_number`) as fourth part: the commit in the version already identifies
+  the build, local packages would have no number, and a new workflow counts from 1 again.
+- To be tested when the setup is built: update from beta to beta, from beta to final, and installing an
+  older version.
+
 ## Consequences
 
 - Local and GitHub packages come from the same code; the workflow stays small.

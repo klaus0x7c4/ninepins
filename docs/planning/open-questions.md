@@ -25,6 +25,7 @@ without open questions are not listed.
 | # | Question | Status |
 |---|---|---|
 | Q80 | Can the third-party list (`ThirdPartyComponents.json`, ADR-0018) be generated automatically? | Open – for later. Possible: a dotnet tool such as *nuget-license* reads all (transitive) packages with license and project URL and writes JSON, run manually or in CI; fonts would stay a hand-written addition. Until then the list is maintained by hand and checked by a test. |
+| Q137 | Does the app check online whether a newer version is available? The installers only compare with the installed version (ADR-0025). | Open (2026-12-30) – for later. So far the app works without internet; the check would ask GitHub for the latest release. |
 
 ## Resolved
 
