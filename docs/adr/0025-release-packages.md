@@ -72,9 +72,15 @@ Windows and Linux and can set the executable permission in the `tar.gz` on Windo
 `SHA256SUMS.txt` are written to `build/release/`; every platform has its own build output below it
 (`--artifacts-path`), so both can be built at the same time.
 
+**Tests.** Every pull request and every push to `main` builds and tests the solution on Windows and Linux
+(`.github/workflows/ci.yml`), without packages: an error in the packing is found by building the packages by
+hand before the tag. A push to another branch without a pull request starts nothing.
+
 **Release.** Pushing a tag `v<version>` (e.g. `v0.6.6-beta.1`) builds both platforms on GitHub and
-creates a **draft** release marked as pre-release; the maintainer publishes it. The build fails if
-the tag does not match `VersionPrefix`. Started by hand, the workflow only builds the packages.
+creates a **draft** release, a beta marked as pre-release; the maintainer publishes it. Before anything is
+built, `eng/Release.cs` checks that the tag matches `VersionPrefix` and that both changelogs have the entry.
+Started by hand, the workflow only builds the packages, to be downloaded from the run. Both platforms are
+built one after the other on one Windows runner, as on the developer's PC, so `SHA256SUMS.txt` contains both.
 
 **Beta, not preview.** Test versions are called `-beta.N` (Q79): the word is known to the users and
 says that the program can be used but may still have errors.
