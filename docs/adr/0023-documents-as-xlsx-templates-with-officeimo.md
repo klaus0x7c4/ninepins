@@ -100,6 +100,11 @@ no preview. Tried in the spike (branch `spike/officeimo`, `spikes/Printing.cs`):
 - The match report and the tally sheet were printed on paper on Windows (one copy, sent as an image). Printing on Linux
   (CUPS) works as well, but the printer has to be switched on already. Several copies were printed on paper as well.
 
+Update 2026-12-30 (default font of the templates): the default font of a workbook (first font in `styles.xml`) must be
+**Arial**, even if no cell uses it: the column widths depend on it. `TallySheet.xlsx` had Aptos Narrow, so on Linux the
+columns got wider and the tally sheet needed twice the pages. With Arial 10 it looks the same as before on Windows, and
+the PDFs are byte-identical on Windows and Ubuntu.
+
 ## Decision
 
 Option 3. Every document is an **xlsx template** shipped with the app and **filled with OfficeIMO**
