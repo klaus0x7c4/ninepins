@@ -31,7 +31,7 @@ ARM only if somebody needs it (native SQLite library to be checked); macOS is no
 NinePins/
   NinePins.exe      start program (Linux: NinePins)
   portable.txt      switches the portable mode on; its text is a short manual (German/English)
-  app/              publish output without debug symbols, LICENSE.txt, THIRD-PARTY-NOTICES.txt
+  app/              publish output with LICENSE.txt, THIRD-PARTY-NOTICES.txt and without debug symbols and XML documentation
   NinePinsData/     created on the first start
 ```
 

@@ -48,11 +48,6 @@ RunDotnet(
     "--artifacts-path", artifacts, "-o", appDirectory,
     $"-p:VersionSuffix={versionSuffix}", $"-p:PackageRoot={packageRoot}/");
 
-foreach (var symbols in Directory.GetFiles(appDirectory, "*.pdb", SearchOption.AllDirectories))
-{
-    File.Delete(symbols);
-}
-
 var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(appDirectory, "NinePins.Desktop.dll")).ProductVersion!;
 var version = productVersion.Split('+')[0];
 
