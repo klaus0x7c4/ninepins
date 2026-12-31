@@ -2,6 +2,8 @@
 //
 //   dotnet run eng/Release.cs win-x64 beta.1      0.6.6-beta.1 (VersionPrefix of Directory.Build.props)
 //   dotnet run eng/Release.cs linux-x64           final version 0.6.6
+//   dotnet run eng/Release.cs win-x64 v0.6.6      release of this tag: checks it and both changelogs before the
+//                                                 build and writes RELEASE-NOTES.md
 //
 // The packages and SHA256SUMS.txt are written to build/release/. Every platform has its own build output, so
 // several platforms can be built at the same time.
@@ -13,6 +15,8 @@ using System.IO.Compression;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
 
 // source code of the shipped version of every LGPL library, named in the notices (LGPL-2.1, ADR-0010)
 var lgplSources = new Dictionary<string, string>
@@ -23,7 +27,7 @@ var lgplSources = new Dictionary<string, string>
 
 if (args is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
 {
-    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version]");
+    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version | tag]");
     return 1;
 }
 
@@ -34,6 +38,23 @@ var packageRoot = Path.Combine(releaseDirectory, platform);
 var packageDirectory = Path.Combine(packageRoot, "NinePins");
 var appDirectory = Path.Combine(packageDirectory, "app");
 var artifacts = Path.Combine(packageRoot, "artifacts");
+
+var versionSuffix = string.Concat(suffix);
+string? releaseNotes = null;
+if (versionSuffix.StartsWith('v'))
+{
+    var tag = versionSuffix;
+    var versionPrefix = XDocument.Load(Path.Combine(repository, "Directory.Build.props")).Descendants("VersionPrefix").Single().Value;
+    var match = Regex.Match(tag, $@"^v{Regex.Escape(versionPrefix)}(-(?<suffix>beta\.[1-9][0-9]*))?\z");
+    if (!match.Success)
+    {
+        Console.Error.WriteLine($"The tag {tag} does not fit VersionPrefix: v{versionPrefix} or v{versionPrefix}-beta.<number> expected");
+        return 1;
+    }
+
+    versionSuffix = match.Groups["suffix"].Value;
+    releaseNotes = $"## Deutsch\n\n{ReadChangelogEntry("CHANGELOG.de.md", tag[1..])}\n\n## English\n\n{ReadChangelogEntry("CHANGELOG.md", tag[1..])}\n";
+}
 
 RunDotnet("test", "NinePins.slnx", "-c", "Release", "--artifacts-path", artifacts);
 
@@ -46,7 +67,7 @@ if (Directory.Exists(packageDirectory))
 RunDotnet(
     "publish", "src/NinePins.Desktop", "-c", "Release", "-r", platform, "--self-contained",
     "--artifacts-path", artifacts, "-o", appDirectory,
-    $"-p:VersionSuffix={string.Concat(suffix)}", $"-p:PackageRoot={packageRoot}/");
+    $"-p:VersionSuffix={versionSuffix}", $"-p:PackageRoot={packageRoot}/");
 
 var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(appDirectory, "NinePins.Desktop.dll")).ProductVersion!;
 var version = productVersion.Split('+')[0];
@@ -76,12 +97,28 @@ var checksums = new[] { "linux-x64", "win-x64" }
     .Where(File.Exists)
     .Select(file => $"{Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)))}  {Path.GetFileName(file)}\n");
 File.WriteAllText(Path.Combine(releaseDirectory, "SHA256SUMS.txt"), string.Concat(checksums));
+if (releaseNotes is not null)
+{
+    File.WriteAllText(Path.Combine(releaseDirectory, "RELEASE-NOTES.md"), releaseNotes);
+}
+
 releaseLock.ReleaseMutex();
 
 Console.WriteLine($"Created {Path.Combine(releaseDirectory, packageName)} ({productVersion})");
 return 0;
 
 string GetPackageName(string target) => $"NinePins-{version}-{target}-portable{(target == "win-x64" ? ".zip" : ".tar.gz")}";
+
+// text below the heading "## <version> – <date>"
+string ReadChangelogEntry(string fileName, string releaseVersion)
+{
+    var lines = File.ReadLines(Path.Combine(repository, fileName))
+        .SkipWhile(line => !line.StartsWith($"## {releaseVersion} – ", StringComparison.Ordinal))
+        .Skip(1)
+        .TakeWhile(line => !line.StartsWith("## ", StringComparison.Ordinal));
+    var entry = string.Join('\n', lines).Trim();
+    return entry.Length > 0 ? entry : throw new InvalidOperationException($"{fileName} has no entry for {releaseVersion}");
+}
 
 void RunDotnet(params string[] arguments)
 {

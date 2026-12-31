@@ -52,7 +52,8 @@ src/        production projects
 test/       test projects (xUnit v3)
   NinePins.Tests/
 docs/       requirements, planning, ADRs
-.github/    workflows/ci.yml builds and tests pull requests and main (ADR-0025)
+.github/    workflows/ci.yml builds and tests pull requests and main, release.yml builds the packages and
+            the draft release of a tag (ADR-0025)
 eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in them
 build/      all build output (configured via ArtifactsPath, git-ignored)
 ```

@@ -78,9 +78,13 @@ hand before the tag. A push to another branch without a pull request starts noth
 
 **Release.** Pushing a tag `v<version>` (e.g. `v0.6.6-beta.1`) builds both platforms on GitHub and
 creates a **draft** release, a beta marked as pre-release; the maintainer publishes it. Before anything is
-built, `eng/Release.cs` checks that the tag matches `VersionPrefix` and that both changelogs have the entry.
-Started by hand, the workflow only builds the packages, to be downloaded from the run. Both platforms are
-built one after the other on one Windows runner, as on the developer's PC, so `SHA256SUMS.txt` contains both.
+built, `eng/Release.cs`, called with the tag instead of the suffix, checks that the tag matches `VersionPrefix`
+and that both changelogs have the entry. If the tag already has a release, also a draft, no second one is
+created: after moving a tag, the maintainer deletes the outdated draft and re-runs the failed job of the
+new run. A run of the tag before it was moved cannot create a release any more.
+Started by hand, the workflow (`.github/workflows/release.yml`) only builds the packages, to be downloaded
+from the run; a tag can be entered to try its checks before it is set. Both platforms are built one
+after the other on one Windows runner, as on the developer's PC, so `SHA256SUMS.txt` contains both.
 
 **Beta, not preview.** Test versions are called `-beta.N` (Q79): the word is known to the users and
 says that the program can be used but may still have errors.

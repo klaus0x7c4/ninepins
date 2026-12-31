@@ -1,0 +1,76 @@
+# Builds the release packages with eng/Release.cs (ADR-0025). A tag v<version> also creates a draft release;
+# started by hand, the packages are only attached to the run.
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Version suffix, e.g. beta.1 (empty = final version), or a tag to check it before it is set
+
+permissions:
+  contents: read
+
+# a moved tag replaces the run of the previous one; runs started by hand do not affect each other
+concurrency:
+  group: release-${{ github.event_name == 'push' && github.ref || github.run_id }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build packages
+    runs-on: windows-latest # both platforms, so SHA256SUMS.txt contains both
+    timeout-minutes: 30
+    env:
+      VERSION: ${{ github.event_name == 'push' && github.ref_name || inputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json # SDK for the build
+          dotnet-version: 10.0.x # runtime for the tests
+      # one step each: PowerShell does not stop after a failed program
+      - run: dotnet run eng/Release.cs win-x64 $env:VERSION
+      - run: dotnet run eng/Release.cs linux-x64 $env:VERSION
+      - uses: actions/upload-artifact@v7
+        with:
+          name: packages
+          path: |
+            build/release/NinePins-*
+            build/release/SHA256SUMS.txt
+            build/release/RELEASE-NOTES.md
+          if-no-files-found: error
+          compression-level: 0 # already compressed
+
+  # a job of its own, so that only this step may write to the repository
+  release:
+    name: Create draft release
+    if: github.event_name == 'push'
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7 # only because it fails if the tag was moved after this run was started
+      - uses: actions/download-artifact@v8
+        with:
+          name: packages
+          path: packages
+      # GitHub allows several drafts for one tag, so an outdated one could be published by mistake
+      - run: |
+          # not "gh release view": it also reports "not found" if the search for drafts fails
+          existing=$(gh api --paginate 'repos/{owner}/{repo}/releases' --jq '.[] | select(.tag_name == env.TAG) | .html_url')
+          if [ -n "$existing" ]; then
+            echo "::error::$TAG already has a release: $existing - if it is an outdated or incomplete draft, delete it and re-run this job."
+            exit 1
+          fi
+          gh release create "$TAG" packages/NinePins-* packages/SHA256SUMS.txt --draft --verify-tag \
+            --prerelease=${{ contains(github.ref_name, '-') }} \
+            --title "NinePins ${TAG#v}" --notes-file packages/RELEASE-NOTES.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
