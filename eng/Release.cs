@@ -1,7 +1,7 @@
 // Tests, publishes and packs the portable package of one platform (ADR-0025):
 //
 //   dotnet run eng/Release.cs win-x64 beta.1      0.6.6-beta.1 (VersionPrefix of Directory.Build.props)
-//   dotnet run eng/Release.cs linux-x64 ""        final version 0.6.6
+//   dotnet run eng/Release.cs linux-x64           final version 0.6.6
 //
 // The packages and SHA256SUMS.txt are written to build/release/. Every platform has its own build output, so
 // several platforms can be built at the same time.
@@ -21,9 +21,9 @@ var lgplSources = new Dictionary<string, string>
     ["re-linq EagerFetching"] = "https://github.com/re-motion/Relinq-EagerFetching/tree/v{0}",
 };
 
-if (args is not [("win-x64" or "linux-x64") and var platform, var versionSuffix])
+if (args is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
 {
-    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> <version suffix, e.g. beta.1, or \"\">");
+    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version]");
     return 1;
 }
 
@@ -46,7 +46,7 @@ if (Directory.Exists(packageDirectory))
 RunDotnet(
     "publish", "src/NinePins.Desktop", "-c", "Release", "-r", platform, "--self-contained",
     "--artifacts-path", artifacts, "-o", appDirectory,
-    $"-p:VersionSuffix={versionSuffix}", $"-p:PackageRoot={packageRoot}/");
+    $"-p:VersionSuffix={string.Concat(suffix)}", $"-p:PackageRoot={packageRoot}/");
 
 var productVersion = FileVersionInfo.GetVersionInfo(Path.Combine(appDirectory, "NinePins.Desktop.dll")).ProductVersion!;
 var version = productVersion.Split('+')[0];
@@ -55,7 +55,7 @@ File.Copy(Path.Combine(engDirectory, "portable.txt"), Path.Combine(packageDirect
 File.Copy(Path.Combine(repository, "LICENSE.txt"), Path.Combine(appDirectory, "LICENSE.txt"));
 File.WriteAllText(Path.Combine(appDirectory, "THIRD-PARTY-NOTICES.txt"), CreateNotices());
 
-var packageName = $"NinePins-{version}-{platform}-portable{(platform == "win-x64" ? ".zip" : ".tar.gz")}";
+var packageName = GetPackageName(platform);
 var package = Path.Combine(packageRoot, packageName);
 File.Delete(package);
 if (platform == "win-x64")
@@ -71,14 +71,17 @@ else
 using var releaseLock = new Mutex(initiallyOwned: false, "NinePins.Release");
 releaseLock.WaitOne();
 File.Move(package, Path.Combine(releaseDirectory, packageName), overwrite: true);
-var checksums = Directory.GetFiles(releaseDirectory, $"NinePins-{version}-*-portable.*")
-    .Order(StringComparer.Ordinal)
+var checksums = new[] { "linux-x64", "win-x64" }
+    .Select(target => Path.Combine(releaseDirectory, GetPackageName(target)))
+    .Where(File.Exists)
     .Select(file => $"{Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)))}  {Path.GetFileName(file)}\n");
 File.WriteAllText(Path.Combine(releaseDirectory, "SHA256SUMS.txt"), string.Concat(checksums));
 releaseLock.ReleaseMutex();
 
 Console.WriteLine($"Created {Path.Combine(releaseDirectory, packageName)} ({productVersion})");
 return 0;
+
+string GetPackageName(string target) => $"NinePins-{version}-{target}-portable{(target == "win-x64" ? ".zip" : ".tar.gz")}";
 
 void RunDotnet(params string[] arguments)
 {
