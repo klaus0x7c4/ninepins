@@ -1,5 +1,13 @@
 [
   {
+    "name": ".NET",
+    "kind": "Runtime",
+    "license": "MIT",
+    "url": "https://github.com/dotnet/runtime",
+    "licenseFile": "dotnet-runtime-MIT.txt",
+    "packages": []
+  },
+  {
     "name": "Avalonia UI",
     "kind": "Library",
     "version": "12.2.2",

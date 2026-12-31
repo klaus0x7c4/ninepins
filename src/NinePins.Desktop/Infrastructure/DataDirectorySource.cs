@@ -11,7 +11,7 @@ public enum DataDirectorySource
     Default,
 
     /// <summary>
-    /// portable mode: a file portable.txt is next to the executable
+    /// portable mode: a file portable.txt is in the program folder or its parent folder
     /// </summary>
     PortableFile,
 

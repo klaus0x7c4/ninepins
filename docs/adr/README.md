@@ -33,3 +33,4 @@ We record significant architecture and technology decisions as ADRs
 | [0022](0022-live-score-window.md) | Live score window: one window per report, updates from the stored report, scaling to the window | Accepted |
 | [0023](0023-documents-as-xlsx-templates-with-officeimo.md) | Documents as xlsx templates filled with OfficeIMO | Accepted |
 | [0024](0024-application-settings-file.md) | Application settings file and window placement | Accepted |
+| [0025](0025-release-packages.md) | Release packages and release process | Accepted |

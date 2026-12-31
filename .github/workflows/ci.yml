@@ -1,0 +1,33 @@
+# Builds and tests every pull request and every push to main (ADR-0025); no packages, see eng/Release.cs
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# a new push replaces the run of the previous one
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json # SDK for the build
+          dotnet-version: 10.0.x # runtime for the tests
+      - run: dotnet build NinePins.slnx -c Release
+      - run: dotnet test NinePins.slnx -c Release --no-build

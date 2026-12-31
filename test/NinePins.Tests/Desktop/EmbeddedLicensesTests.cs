@@ -46,6 +46,15 @@ public class EmbeddedLicensesTests
     }
 
     [Fact]
+    public void Components_Runtime_VersionOfTheRunningRuntime()
+    {
+        var runtime = Assert.Single(EmbeddedLicenses.Components, component => component.Kind == ThirdPartyComponentKind.Runtime);
+
+        Assert.Equal(Environment.Version.ToString(), runtime.Version);
+        Assert.Empty(runtime.Packages);
+    }
+
+    [Fact]
     public void Components_Names_Unique()
     {
         var names = EmbeddedLicenses.Components.Select(component => component.Name).ToList();
@@ -157,19 +166,20 @@ public class EmbeddedLicensesTests
     }
 
     /// <summary>
-    /// build/obj/NinePins.Desktop/project.assets.json in the repository (ArtifactsPath); the desktop
-    /// project is restored before this test project is built
+    /// obj/NinePins.Desktop/project.assets.json in the build output of these tests (ArtifactsPath); the
+    /// desktop project is restored before this test project is built
     /// </summary>
     private static string FindAssetsFile()
     {
         for (var directory = new DirectoryInfo(AppContext.BaseDirectory); directory is not null; directory = directory.Parent)
         {
-            if (File.Exists(Path.Combine(directory.FullName, "NinePins.slnx")))
+            var assetsFile = Path.Combine(directory.FullName, "obj", "NinePins.Desktop", "project.assets.json");
+            if (File.Exists(assetsFile))
             {
-                return Path.Combine(directory.FullName, "build", "obj", "NinePins.Desktop", "project.assets.json");
+                return assetsFile;
             }
         }
 
-        throw new DirectoryNotFoundException($"Repository root not found above {AppContext.BaseDirectory}");
+        throw new FileNotFoundException($"project.assets.json of the desktop project not found above {AppContext.BaseDirectory}");
     }
 }

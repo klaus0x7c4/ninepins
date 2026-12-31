@@ -43,7 +43,8 @@ Spielberichte zu ersetzen und die Bedienung deutlich einfacher zu machen.
 
 ### Build and run
 
-Requires the [.NET 10 SDK](https://dotnet.microsoft.com/download).
+Requires the [.NET 11 SDK](https://dotnet.microsoft.com/download) (set in `global.json`) and the .NET 10
+runtime, as the app targets .NET 10.
 
 ```
 dotnet build NinePins.slnx

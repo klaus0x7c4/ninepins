@@ -21,15 +21,20 @@ The feature was requested on the side; it was not part of a milestone (Q83).
 
 | # | Condition | Data folder | Mode |
 |---|---|---|---|
-| 1 | The environment variable `NINEPINS_DATA_DIR` is set and not blank | its value; a relative path is relative to the program folder | portable |
-| 2 | A file `portable.txt` is next to the executable | `NinePinsData` next to the executable | portable |
+| 1 | The environment variable `NINEPINS_DATA_DIR` is set and not blank | its value; a relative path is relative to the folder of the `portable.txt` that was found (see 2), without one to the program folder | portable |
+| 2 | A file `portable.txt` is in the program folder or, if not there, in its parent folder | `NinePinsData` next to the `portable.txt` that was found | portable |
 | 3 | otherwise | `<LocalApplicationData>/NinePins/` | standard |
 
 - The program folder is `AppContext.BaseDirectory`. The content of `portable.txt` is not read, an
   empty file is enough. On Linux the file name is case-sensitive.
+- The parent folder is searched because the portable packages have the program in `app/`, and
+  `portable.txt` and the data next to it, so that an update can replace `app/` (added 2026-12-29, ADR-0025).
+  For the same reason a relative path of the variable starts at the `portable.txt`: `data` must not end
+  up in `app/` (changed 2026-12-31).
 - The layout inside the data folder is the same in every mode: `ninepins.db`, `settings.json`
-  (ADR-0024) and `logs/`. Everything stored later (e.g. backups) belongs into the data folder as well, so
-  that nothing is written to the user profile in portable mode.
+  (ADR-0024), `logs/`, `documents/` (PDFs, ADR-0023) and `backups/` (database before a schema upgrade,
+  ADR-0014). Everything stored later belongs into the data folder as well, so that
+  nothing is written to the user profile in portable mode.
 - The data of one mode is not moved or copied to another mode. Switching the mode means working
   with another database; whoever wants to take the data along copies the folder.
 
@@ -50,7 +55,7 @@ with another database, and match reports would seem to be lost.
 `NINEPINS_DATA_DIR=../../../data`, i.e. `build/data/` in the repository (git-ignored), for
 `dotnet run` and the IDEs. The folder survives a rebuild, but not deleting `build/`. Starting the
 built executable directly does not read the launch settings and uses the standard mode, unless
-the variable is set or a `portable.txt` is put next to it.
+the variable is set or a `portable.txt` is put next to it (or one folder above).
 
 ## Consequences
 

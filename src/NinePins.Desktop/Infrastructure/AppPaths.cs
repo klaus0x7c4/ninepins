@@ -3,22 +3,24 @@ namespace NinePins.Desktop.Infrastructure;
 /// <summary>
 /// folders and files of the application: by default in &lt;LocalApplicationData&gt;/NinePins
 /// (Windows: %LOCALAPPDATA%\NinePins, Linux: ~/.local/share/NinePins; ADR-0004, ADR-0005), in
-/// portable mode next to the executable or in the folder of an environment variable (ADR-0019)
+/// portable mode next to the file portable.txt or in the folder of an environment variable (ADR-0019)
 /// </summary>
 public sealed class AppPaths
 {
     /// <summary>
-    /// environment variable with the data folder; a relative path is relative to the program folder
+    /// environment variable with the data folder; a relative path is relative to the folder of the
+    /// <see cref="PortableFileName"/> that was found, without one to the program folder
     /// </summary>
     public const string DataDirectoryVariable = "NINEPINS_DATA_DIR";
 
     /// <summary>
-    /// a file with this name next to the executable switches the portable mode on; its content is not read
+    /// a file with this name in the program folder or its parent folder switches the portable mode on; its
+    /// content is not read
     /// </summary>
     public const string PortableFileName = "portable.txt";
 
     /// <summary>
-    /// data folder next to the executable if <see cref="PortableFileName"/> exists
+    /// data folder next to the <see cref="PortableFileName"/> that was found
     /// </summary>
     public const string PortableFolderName = "NinePinsData";
 
@@ -74,21 +76,22 @@ public sealed class AppPaths
         ArgumentException.ThrowIfNullOrWhiteSpace(programDirectory);
         ArgumentNullException.ThrowIfNull(localApplicationData);
 
+        // the portable packages have the program in app/ and the file next to it (ADR-0025)
+        var program = new DirectoryInfo(programDirectory);
+        var portable = new[] { program, program.Parent }
+            .FirstOrDefault(directory => directory is not null && File.Exists(Path.Combine(directory.FullName, PortableFileName)));
+
         if (!string.IsNullOrWhiteSpace(dataDirectoryVariable))
         {
+            // not relative to app/, which is deleted by an update
             return new AppPaths(
-                Path.GetFullPath(dataDirectoryVariable.Trim(), Path.GetFullPath(programDirectory)),
+                Path.GetFullPath(dataDirectoryVariable.Trim(), (portable ?? program).FullName),
                 DataDirectorySource.EnvironmentVariable);
         }
 
-        if (File.Exists(Path.Combine(programDirectory, PortableFileName)))
-        {
-            return new AppPaths(
-                Path.Combine(Path.GetFullPath(programDirectory), PortableFolderName),
-                DataDirectorySource.PortableFile);
-        }
-
-        return new AppPaths(Path.Combine(localApplicationData, AppFolderName));
+        return portable is null
+            ? new AppPaths(Path.Combine(localApplicationData, AppFolderName))
+            : new AppPaths(Path.Combine(portable.FullName, PortableFolderName), DataDirectorySource.PortableFile);
     }
 
     /// <summary>

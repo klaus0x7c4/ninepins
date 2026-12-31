@@ -46,6 +46,29 @@ public sealed class AppPathsTests : IDisposable
     }
 
     [Fact]
+    public void Detect_PortableFileInParentFolder_FolderNextToTheFile()
+    {
+        File.WriteAllText(Path.Combine(_root, AppPaths.PortableFileName), string.Empty);
+
+        // like AppContext.BaseDirectory with a separator at the end
+        var paths = AppPaths.Detect(_programDirectory + Path.DirectorySeparatorChar, null, _localApplicationData);
+
+        Assert.Equal(DataDirectorySource.PortableFile, paths.Source);
+        Assert.Equal(Path.Combine(_root, "NinePinsData"), paths.DataDirectory);
+    }
+
+    [Fact]
+    public void Detect_PortableFileInBothFolders_ProgramFolderWins()
+    {
+        File.WriteAllText(Path.Combine(_root, AppPaths.PortableFileName), string.Empty);
+        File.WriteAllText(Path.Combine(_programDirectory, AppPaths.PortableFileName), string.Empty);
+
+        var paths = AppPaths.Detect(_programDirectory, null, _localApplicationData);
+
+        Assert.Equal(Path.Combine(_programDirectory, "NinePinsData"), paths.DataDirectory);
+    }
+
+    [Fact]
     public void Detect_VariableWithAbsolutePath_ThatFolder()
     {
         var dataDirectory = Path.Combine(_root, "elsewhere");
@@ -61,6 +84,17 @@ public sealed class AppPathsTests : IDisposable
     public void Detect_VariableWithRelativePath_RelativeToProgramDirectory()
     {
         var paths = AppPaths.Detect(_programDirectory, Path.Combine("..", "data"), _localApplicationData);
+
+        Assert.Equal(DataDirectorySource.EnvironmentVariable, paths.Source);
+        Assert.Equal(Path.Combine(_root, "data"), paths.DataDirectory);
+    }
+
+    [Fact]
+    public void Detect_VariableWithRelativePathAndPortableFileInParentFolder_RelativeToTheFile()
+    {
+        File.WriteAllText(Path.Combine(_root, AppPaths.PortableFileName), string.Empty);
+
+        var paths = AppPaths.Detect(_programDirectory + Path.DirectorySeparatorChar, "data", _localApplicationData);
 
         Assert.Equal(DataDirectorySource.EnvironmentVariable, paths.Source);
         Assert.Equal(Path.Combine(_root, "data"), paths.DataDirectory);

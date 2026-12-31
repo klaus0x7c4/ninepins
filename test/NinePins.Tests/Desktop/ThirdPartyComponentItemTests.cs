@@ -20,6 +20,7 @@ public class ThirdPartyComponentItemTests
     [Theory]
     [InlineData(ThirdPartyComponentKind.Library)]
     [InlineData(ThirdPartyComponentKind.Font)]
+    [InlineData(ThirdPartyComponentKind.Runtime)]
     public void Kind_Component_LocalizedEnumKey(ThirdPartyComponentKind kind)
     {
         var item = new ThirdPartyComponentItem(new ThirdPartyComponent("X", kind, "1.0", "MIT", new Uri("https://example.org"), "X.txt", []));

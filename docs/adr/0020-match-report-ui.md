@@ -87,8 +87,8 @@ player selection is the first such dialog.
   valid value).
 - Invalid or incomplete input lives only in the view model; the report page needs the same "may
   the page be left" hook as the master data forms.
-- The label of a lane depends on the game system (*Satz* / *Bahn*); whether it comes from
-  `GameSystemRules` or from the report layout is decided when it is implemented (Q93).
+- The label of a lane depends on the game system (*Satz* / *Bahn*, Q93); it comes from the
+  UI texts per game system (`ResultsView.Lane.<GameSystem>`).
 - New domain work for M5: `League.MatchType` and the state `Aborted` (with migrations).
 - `DialogViewModel<TResult>` replaces the special handling of the message box and is reused by
   later dialogs (e.g. choosing a report or a layout).

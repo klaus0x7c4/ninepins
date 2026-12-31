@@ -132,6 +132,7 @@ public class DesktopTextsTests
     [InlineData("LicenseView.Title")]
     [InlineData("ThirdPartyComponentKind.Library")]
     [InlineData("ThirdPartyComponentKind.Font")]
+    [InlineData("ThirdPartyComponentKind.Runtime")]
     [InlineData("DataDirectorySource.Default")]
     [InlineData("DataDirectorySource.PortableFile")]
     [InlineData("DataDirectorySource.EnvironmentVariable")]

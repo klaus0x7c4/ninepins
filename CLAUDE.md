@@ -25,13 +25,15 @@ Start here for context:
 
 - **Language:** the user writes in German. Everything inside the repository (code, comments,
   commit messages, docs, ADRs) is written in **English**. The UI is **multilingual (German and
-  English)**. Exception: the user-facing first part of `README.md` is German. UI texts are never hard-coded: use the localization infrastructure in
+  English)**. Exceptions: the user-facing first part of `README.md` and `CHANGELOG.de.md` are German. UI texts are never hard-coded: use the localization infrastructure in
   `src/NinePins.Desktop/I18n/` (`Resx` markup extension, `ILocalizer`, `ILocalizable`; ADR-0009) –
   do not invent another localization mechanism.
 - **Do not guess.** When requirements, domain rules or technical choices are unclear, ask the user
   instead of assuming. Record open points in `docs/planning/open-questions.md`.
 - Significant architecture/technology decisions get an ADR in `docs/adr/` (see the template there).
 - Use the domain terms from `docs/glossary.md` consistently.
+- **Changelog:** `CHANGELOG.md` and `CHANGELOG.de.md` get an entry only when a version is published, not
+  with every change; rules in ADR-0025.
 
 ## Repository layout
 
@@ -50,6 +52,8 @@ src/        production projects
 test/       test projects (xUnit v3)
   NinePins.Tests/
 docs/       requirements, planning, ADRs
+.github/    workflows/ci.yml builds and tests pull requests and main (ADR-0025)
+eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in them
 build/      all build output (configured via ArtifactsPath, git-ignored)
 ```
 
@@ -59,11 +63,13 @@ build/      all build output (configured via ArtifactsPath, git-ignored)
 dotnet build NinePins.slnx
 dotnet test NinePins.slnx
 dotnet run --project src/NinePins.Desktop
+dotnet run eng/Release.cs win-x64 beta.1     # package in build/release/, also linux-x64 (ADR-0025)
 ```
 
 - `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`
   (`Properties/launchSettings.json` sets `NINEPINS_DATA_DIR`), so development does not touch the
   real database in `<LocalApplicationData>/NinePins/`.
+- Built with the .NET 11 SDK (`global.json`), the app targets .NET 10 and needs its runtime.
 - Target framework: `net10.0`, `Nullable` and `ImplicitUsings` enabled (root `Directory.Build.props`).
 - **Central package management:** package versions live only in `Directory.Packages.props`;
   `<PackageReference>` elements in `.csproj` files must not carry a `Version`.
@@ -92,8 +98,8 @@ dotnet run --project src/NinePins.Desktop
 - Preferences of the PC (UI language, window placement, …; not domain data): `AppSettings`,
   `settings.json` in the data folder, saved only on a regular close (ADR-0024)
 - Data folder / portable mode (ADR-0019): `AppPaths` is the only place that knows the folders.
-  `NINEPINS_DATA_DIR` (path, relative to the program folder) wins over a `portable.txt` next to
-  the executable (data in `NinePinsData` next to it), which wins over the per-user folder; the app
+  `NINEPINS_DATA_DIR` (path, relative to the folder of the `portable.txt`, without one to the program folder) wins over a `portable.txt` in
+  the program folder or its parent folder (data in `NinePinsData` next to the file), which wins over the per-user folder; the app
   does not start if the data folder cannot be created (no fallback)
 - Tests: xUnit v3 on Microsoft.Testing.Platform (opted in via `global.json`, so `dotnet test` uses MTP)
 

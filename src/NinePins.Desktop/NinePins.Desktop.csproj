@@ -72,4 +72,35 @@
       <Generator />
     </EmbeddedResource>
   </ItemGroup>
+
+  <!-- no XML documentation and debug symbols in the publish output (ADR-0025); a target for the symbols, because the SDK
+       properties (PublishReferencesSymbols, …) do not cover the native ones of the packages, e.g. libSkiaSharp.pdb -->
+  <PropertyGroup>
+    <PublishDocumentationFiles>false</PublishDocumentationFiles>
+  </PropertyGroup>
+  <Target Name="RemoveSymbolsFromPublish" AfterTargets="ComputeResolvedFilesToPublishList">
+    <ItemGroup>
+      <ResolvedFileToPublish Remove="@(ResolvedFileToPublish)" Condition="'%(Extension)' == '.pdb'" />
+    </ItemGroup>
+  </Target>
+
+  <!-- portable packages (ADR-0025), only when eng/Release.cs publishes: the start program next to app/ (icon and
+       version come from the app) and the license texts of the shipped .NET runtime for THIRD-PARTY-NOTICES.txt -->
+  <Target Name="CreateStartProgram" AfterTargets="Publish" Condition="'$(PackageRoot)' != ''">
+    <PropertyGroup>
+      <_StartProgram>app/NinePins.Desktop.dll</_StartProgram>
+      <_StartProgram Condition="$(RuntimeIdentifier.StartsWith('win'))">app\NinePins.Desktop.dll</_StartProgram>
+    </PropertyGroup>
+    <ItemGroup>
+      <_ShippedRuntime Include="@(ResolvedRuntimePack)" Condition="'%(ResolvedRuntimePack.FrameworkName)' == 'Microsoft.NETCore.App'" />
+    </ItemGroup>
+    <CreateAppHost AppHostSourcePath="$(AppHostSourcePath)"
+                   AppHostDestinationPath="$(PackageRoot)NinePins/NinePins$(_NativeExecutableExtension)"
+                   AppBinaryName="$(_StartProgram)"
+                   IntermediateAssembly="$(PackageRoot)NinePins/app/NinePins.Desktop.dll"
+                   WindowsGraphicalUserInterface="$(RuntimeIdentifier.StartsWith('win'))" />
+    <Copy SourceFiles="%(_ShippedRuntime.PackageDirectory)/LICENSE.TXT;%(_ShippedRuntime.PackageDirectory)/THIRD-PARTY-NOTICES.TXT"
+          DestinationFolder="$(PackageRoot)dotnet-runtime" />
+    <Message Importance="high" Text="Start program from $(AppHostSourcePath), .NET runtime from @(_ShippedRuntime->'%(PackageDirectory)')" />
+  </Target>
 </Project>
