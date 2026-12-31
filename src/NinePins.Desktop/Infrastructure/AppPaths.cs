@@ -8,7 +8,8 @@ namespace NinePins.Desktop.Infrastructure;
 public sealed class AppPaths
 {
     /// <summary>
-    /// environment variable with the data folder; a relative path is relative to the program folder
+    /// environment variable with the data folder; a relative path is relative to the folder of the
+    /// <see cref="PortableFileName"/> that was found, without one to the program folder
     /// </summary>
     public const string DataDirectoryVariable = "NINEPINS_DATA_DIR";
 
@@ -75,24 +76,22 @@ public sealed class AppPaths
         ArgumentException.ThrowIfNullOrWhiteSpace(programDirectory);
         ArgumentNullException.ThrowIfNull(localApplicationData);
 
+        // the portable packages have the program in app/ and the file next to it (ADR-0025)
+        var program = new DirectoryInfo(programDirectory);
+        var portable = new[] { program, program.Parent }
+            .FirstOrDefault(directory => directory is not null && File.Exists(Path.Combine(directory.FullName, PortableFileName)));
+
         if (!string.IsNullOrWhiteSpace(dataDirectoryVariable))
         {
+            // not relative to app/, which is deleted by an update
             return new AppPaths(
-                Path.GetFullPath(dataDirectoryVariable.Trim(), Path.GetFullPath(programDirectory)),
+                Path.GetFullPath(dataDirectoryVariable.Trim(), (portable ?? program).FullName),
                 DataDirectorySource.EnvironmentVariable);
         }
 
-        // the portable packages have the program in app/ and the file next to it (ADR-0025)
-        var program = new DirectoryInfo(programDirectory);
-        foreach (var directory in new[] { program, program.Parent })
-        {
-            if (directory is not null && File.Exists(Path.Combine(directory.FullName, PortableFileName)))
-            {
-                return new AppPaths(Path.Combine(directory.FullName, PortableFolderName), DataDirectorySource.PortableFile);
-            }
-        }
-
-        return new AppPaths(Path.Combine(localApplicationData, AppFolderName));
+        return portable is null
+            ? new AppPaths(Path.Combine(localApplicationData, AppFolderName))
+            : new AppPaths(Path.Combine(portable.FullName, PortableFolderName), DataDirectorySource.PortableFile);
     }
 
     /// <summary>

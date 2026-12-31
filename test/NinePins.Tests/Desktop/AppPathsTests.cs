@@ -90,6 +90,17 @@ public sealed class AppPathsTests : IDisposable
     }
 
     [Fact]
+    public void Detect_VariableWithRelativePathAndPortableFileInParentFolder_RelativeToTheFile()
+    {
+        File.WriteAllText(Path.Combine(_root, AppPaths.PortableFileName), string.Empty);
+
+        var paths = AppPaths.Detect(_programDirectory + Path.DirectorySeparatorChar, "data", _localApplicationData);
+
+        Assert.Equal(DataDirectorySource.EnvironmentVariable, paths.Source);
+        Assert.Equal(Path.Combine(_root, "data"), paths.DataDirectory);
+    }
+
+    [Fact]
     public void Detect_VariableAndPortableFile_VariableWins()
     {
         File.WriteAllText(Path.Combine(_programDirectory, AppPaths.PortableFileName), string.Empty);
