@@ -71,7 +71,8 @@ docs/       requirements, planning, ADRs
 .claude/    skills of this repository (public like the rest: no personal data)
 .github/    workflows/ci.yml builds and tests pull requests and main, release.yml builds the packages and
             the draft release of a tag (ADR-0025)
-eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in them
+eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in the portable ones,
+            Setup.iss is the Windows setup (Inno Setup 6)
 build/      all build output (configured via ArtifactsPath, git-ignored)
 ```
 
@@ -81,7 +82,7 @@ build/      all build output (configured via ArtifactsPath, git-ignored)
 dotnet build NinePins.slnx
 dotnet test NinePins.slnx
 dotnet run --project src/NinePins.Desktop
-dotnet run eng/Release.cs win-x64 beta.1     # package in build/release/, also linux-x64 (ADR-0025)
+dotnet run eng/Release.cs win-x64 beta.1     # packages in build/release/, also linux-x64 (ADR-0025); win-x64 needs Inno Setup 6
 ```
 
 - `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`

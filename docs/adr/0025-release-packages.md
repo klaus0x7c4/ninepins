@@ -20,7 +20,7 @@ developer's PC as well as on GitHub.
 | Windows portable | first beta | `NinePins-<version>-win-x64-portable.zip` |
 | Linux portable | first beta | `NinePins-<version>-linux-x64-portable.tar.gz` |
 | Checksums | first beta | `SHA256SUMS.txt` |
-| Windows setup | later | Inno Setup, per user without administrator rights; uninstalling keeps the data |
+| Windows setup | after the first beta | `NinePins-<version>-win-x64-setup.exe`: Inno Setup, per user without administrator rights; uninstalling keeps the data |
 | Linux package | later | `.deb` with menu entry and icon |
 
 ARM only if somebody needs it (native SQLite library to be checked); macOS is not planned.
@@ -120,7 +120,7 @@ versions and the same items, newest version on top.
 - Entries of published versions only get corrections of the wording. A withdrawn version stays in the
   changelog, marked as withdrawn (*zurückgezogen*), and its number is not used again.
 
-**Versions in the installers (later).** The version is always `<prefix>-beta.N` or `<prefix>`; a final
+**Versions in the installers.** The version is always `<prefix>-beta.N` or `<prefix>`; a final
 version may follow its betas with the same number. `eng/Release.cs` converts it for the installers,
 because neither format sorts a beta before its final version by itself:
 
@@ -138,8 +138,9 @@ because neither format sorts a beta before its final version by itself:
   (0.6.6.0), and Inno Setup would keep the old files.
 - No build number (e.g. `github.run_number`) as fourth part: the commit in the version already identifies
   the build, local packages would have no number, and a new workflow counts from 1 again.
-- To be tested when the setup is built: update from beta to beta, from beta to final, and installing an
-  older version.
+- Therefore `eng/Release.cs` only accepts `beta.<number>` or nothing as the suffix.
+- Tested on 2027-01-01: update from beta to beta, from beta to final, and installing an older version (a silent
+  setup refuses it, otherwise the user decides).
 
 **Folders of the `.deb` (later).** A `.deb` installs to fixed folders for the whole PC and needs
 administrator rights:
@@ -160,13 +161,17 @@ administrator rights:
   them.
 - To be tested when the package is built: start by the menu entry and by the symbolic link.
 
-**Windows setup (later).** Inno Setup installs to `%LocalAppData%\Programs\NinePins`, its default folder
-without administrator rights.
+**Windows setup.** `eng/Setup.iss`, compiled by `eng/Release.cs win-x64` from the same publish output as the portable
+package. Needs Inno Setup 6, which the Windows runners of GitHub contain; without it nothing is built. It installs to
+`%LocalAppData%\Programs\NinePins`, its default folder without administrator rights.
 
 - The setup does not ask for the folder. It creates a start menu entry for the current account; the
   desktop icon is optional.
 - Not the program files folder: every installation and update would need administrator rights.
 - No `portable.txt`, as in the `.deb`: the data stays in `%LocalAppData%\NinePins`, separate from the program.
+- If NinePins is running, the setup closes it regularly, so it saves its changes (asks before, except with `/SILENT`).
+  The uninstaller cannot do that and would remove files the program still needs, so it asks the user to close NinePins.
+- Files that a newer version no longer contains stay until NinePins is uninstalled; .NET does not load them.
 
 Why Inno Setup: a familiar wizard, also in German, installs without administrator rights, contains the
 uninstaller, needs no change of the app and is free of charge for this project. Alternatives:
@@ -197,8 +202,8 @@ an option that is off by default, when the app starts (Q137).
 
 - Local and GitHub packages come from the same code; the workflow stays small.
 - An update by hand takes several steps. Whoever unpacks a new version into a new folder starts without
-  data until the takeover in the first-time setup exists; `portable.txt` and the README have to
-  explain the update.
+  data until the takeover in the first-time setup exists, and so does whoever changes to
+  the setup; `portable.txt` and the README have to explain the update, the README also the change.
 - The packages are not signed: Windows SmartScreen warns on the first start. To be explained in the README.
 - The Linux package needs libraries of the system that desktop installations usually have (ICU, X11,
   fontconfig). If ICU or X11 libraries are missing, the app ends without a window; the README names them,
