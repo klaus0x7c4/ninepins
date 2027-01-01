@@ -310,7 +310,7 @@ Other printouts:
   time and signature of both teams and of the referee with *ADV-Nr.*; everything not in NinePins is
   filled in by hand; available in every game system (Q120–Q124, Q132)
 
-## M6b – First public beta
+## M6b – First public beta ☑ (completed 2027-01-01)
 Decided: Q136, ADR-0025. Portable packages for Windows and Linux, versions `0.6.x-beta.N` (Q79).
 
 Portable packages, built locally:
@@ -331,15 +331,15 @@ GitHub Actions, step by step:
 - ☑ Build the packages by hand (`release.yml`, started manually); the packages built on GitHub start on Windows and Linux
 - ☑ Draft release (pre-release) for a tag `v<version>`; fails without an entry in both changelogs, release
   text taken from them; no second draft for the same tag (ADR-0025)
-- ☐ Try the draft release with the tag of the first beta: check the draft, then re-run only the job
-  *Create draft release*, which has to fail because the draft exists
+- ☑ Try the release with the tag of the first beta: a re-run of the job *Create draft release* fails because the
+  release exists (tried after publishing, not with a draft)
 
 Publish:
 - ☑ README: download, start (SmartScreen, Linux libraries), backup of the data, update, feedback, known
   limits (no TKV upload, Q70)
 - ☑ Issue form on GitHub with the request not to publish personal data of players
 - ☑ `CHANGELOG.md` and `CHANGELOG.de.md` with the first entry (ADR-0025)
-- ☐ Tag of the first beta, publish the release after the draft was tried (see above)
+- ☑ Tag of the first beta, release published (0.6.6-beta.1, 2027-01-01)
 
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)
