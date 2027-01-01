@@ -32,7 +32,7 @@ public sealed class LineUpSheetDocument : MatchDocument
         var document = LoadTemplate("LineUpSheet");
         var sheet = document.Sheets[0];
 
-        Put(sheet, "A1", report.AssociationName);
+        Put(sheet, "A1", report.Association.Name);
         Put(sheet, "A2", $"{DocumentName} {report.Rules.ThrowsPerPlayer} Wurf");
         Put(sheet, "B4", report.LeagueName);
         Put(sheet, "B5", report.HostTeam.TeamName);

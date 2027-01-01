@@ -26,7 +26,7 @@ public sealed class LineUpSheetDocumentTests
         using var document = _document.Fill(report);
 
         var sheet = document.Sheets[0];
-        Assert.Equal(report.AssociationName, Text(sheet, "A1"));
+        Assert.Equal("Testkegelverband", Text(sheet, "A1"));
         Assert.Equal("Mannschaftsaufstellung 120 Wurf", Text(sheet, "A2"));
         Assert.Equal(report.LeagueName, Text(sheet, "B4"));
         Assert.Equal("KSV Musterstadt I", Text(sheet, "B5"));
