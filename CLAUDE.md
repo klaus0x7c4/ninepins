@@ -17,8 +17,10 @@ Start here for context:
 - [docs/requirements/domain-model.md](docs/requirements/domain-model.md) – entities to manage
 - [docs/requirements/excel-tool-analysis.md](docs/requirements/excel-tool-analysis.md) – features of the existing Excel tool, report content
 - [docs/glossary.md](docs/glossary.md) – German ↔ English domain terms (use these names in code)
-- [docs/planning/roadmap.md](docs/planning/roadmap.md) – milestones and next steps
+- [docs/planning/roadmap.md](docs/planning/roadmap.md) – open milestones and next steps
 - [docs/planning/open-questions.md](docs/planning/open-questions.md) – unresolved questions
+- `docs/planning/roadmap-completed.md`, `docs/planning/resolved-questions.md` – the archive of both, long: search
+  (e.g. `grep "^| Q79 |"`), do not read as a whole
 - [docs/adr/](docs/adr/) – architecture decision records
 
 ## Working rules
@@ -32,8 +34,22 @@ Start here for context:
   instead of assuming. Record open points in `docs/planning/open-questions.md`.
 - Significant architecture/technology decisions get an ADR in `docs/adr/` (see the template there).
 - Use the domain terms from `docs/glossary.md` consistently.
+- **Planning docs:** a completed milestone moves from `roadmap.md` to the end of the milestones in
+  `roadmap-completed.md`, an answered question from `open-questions.md` to the end of `resolved-questions.md`.
+  New questions continue the numbering of both files.
 - **Changelog:** `CHANGELOG.md` and `CHANGELOG.de.md` get an entry only when a version is published, not
   with every change; rules in ADR-0025.
+
+## Workflow of the code owner
+
+How the code owner (klaus0x7c4) works with Claude; not a rule for pull requests of others.
+
+- Larger work happens on a branch `feature/<topic>` from `main`, small fixes directly on `main` if the user says so.
+  Commit when the user asks for it. **Never push**, the user does that.
+- A finished branch becomes one commit on `main`, the branch stays: skill `finish-feature`.
+- After changes to the documents (PDFs) or their templates: skill `check-documents`.
+- Everything addressed to the user is in German, also the findings of `/code-review` and other reviews: most severe
+  first, each with what happens to the user of the app and a suggestion. Code, commits and docs stay English.
 
 ## Repository layout
 
@@ -52,6 +68,7 @@ src/        production projects
 test/       test projects (xUnit v3)
   NinePins.Tests/
 docs/       requirements, planning, ADRs
+.claude/    skills of this repository (public like the rest: no personal data)
 .github/    workflows/ci.yml builds and tests pull requests and main, release.yml builds the packages and
             the draft release of a tag (ADR-0025)
 eng/        Release.cs builds the release packages (ADR-0025); portable.txt is shipped in them
