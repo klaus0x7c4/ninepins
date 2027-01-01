@@ -44,7 +44,8 @@ string? releaseNotes = null;
 if (versionSuffix.StartsWith('v'))
 {
     var tag = versionSuffix;
-    var versionPrefix = XDocument.Load(Path.Combine(repository, "Directory.Build.props")).Descendants("VersionPrefix").Single().Value;
+    var properties = XDocument.Load(Path.Combine(repository, "Directory.Build.props"));
+    var versionPrefix = properties.Descendants("VersionPrefix").Single().Value;
     var match = Regex.Match(tag, $@"^v{Regex.Escape(versionPrefix)}(-(?<suffix>beta\.[1-9][0-9]*))?\z");
     if (!match.Success)
     {
@@ -53,7 +54,14 @@ if (versionSuffix.StartsWith('v'))
     }
 
     versionSuffix = match.Groups["suffix"].Value;
-    releaseNotes = $"## Deutsch\n\n{ReadChangelogEntry("CHANGELOG.de.md", tag[1..])}\n\n## English\n\n{ReadChangelogEntry("CHANGELOG.md", tag[1..])}\n";
+    var releaseVersion = tag[1..];
+
+    // direct links, because GitHub lists the files only below the text, together with the source code
+    var downloads = $"{properties.Descendants("PackageProjectUrl").Single().Value}/releases/download/{tag}";
+    var windows = $"{downloads}/{GetPackageName(releaseVersion, "win-x64")}";
+    var linux = $"{downloads}/{GetPackageName(releaseVersion, "linux-x64")}";
+    releaseNotes = $"## Deutsch\n\n**Herunterladen:** [Windows]({windows}) · [Linux]({linux})\n\n{ReadChangelogEntry("CHANGELOG.de.md", releaseVersion)}\n\n"
+        + $"## English\n\n**Download:** [Windows]({windows}) · [Linux]({linux})\n\n{ReadChangelogEntry("CHANGELOG.md", releaseVersion)}\n";
 }
 
 RunDotnet("test", "NinePins.slnx", "-c", "Release", "--artifacts-path", artifacts);
@@ -76,7 +84,7 @@ File.Copy(Path.Combine(engDirectory, "portable.txt"), Path.Combine(packageDirect
 File.Copy(Path.Combine(repository, "LICENSE.txt"), Path.Combine(appDirectory, "LICENSE.txt"));
 File.WriteAllText(Path.Combine(appDirectory, "THIRD-PARTY-NOTICES.txt"), CreateNotices());
 
-var packageName = GetPackageName(platform);
+var packageName = GetPackageName(version, platform);
 var package = Path.Combine(packageRoot, packageName);
 File.Delete(package);
 if (platform == "win-x64")
@@ -93,7 +101,7 @@ using var releaseLock = new Mutex(initiallyOwned: false, "NinePins.Release");
 releaseLock.WaitOne();
 File.Move(package, Path.Combine(releaseDirectory, packageName), overwrite: true);
 var checksums = new[] { "linux-x64", "win-x64" }
-    .Select(target => Path.Combine(releaseDirectory, GetPackageName(target)))
+    .Select(target => Path.Combine(releaseDirectory, GetPackageName(version, target)))
     .Where(File.Exists)
     .Select(file => $"{Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)))}  {Path.GetFileName(file)}\n");
 File.WriteAllText(Path.Combine(releaseDirectory, "SHA256SUMS.txt"), string.Concat(checksums));
@@ -107,7 +115,7 @@ releaseLock.ReleaseMutex();
 Console.WriteLine($"Created {Path.Combine(releaseDirectory, packageName)} ({productVersion})");
 return 0;
 
-string GetPackageName(string target) => $"NinePins-{version}-{target}-portable{(target == "win-x64" ? ".zip" : ".tar.gz")}";
+string GetPackageName(string packageVersion, string target) => $"NinePins-{packageVersion}-{target}-portable{(target == "win-x64" ? ".zip" : ".tar.gz")}";
 
 // text below the heading "## <version> – <date>"
 string ReadChangelogEntry(string fileName, string releaseVersion)

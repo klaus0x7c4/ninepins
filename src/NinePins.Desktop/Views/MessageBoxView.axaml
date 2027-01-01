@@ -40,6 +40,11 @@
                 </ScrollViewer>
             </Expander>
 
+            <!-- the details are not filtered, so they stay complete for the developer (ADR-0018) -->
+            <TextBlock Classes="muted"
+                       Text="{i18n:Resx MessageBoxView.DetailsHint}"
+                       IsVisible="{Binding Details, Converter={x:Static ObjectConverters.IsNotNull}}" />
+
             <DockPanel LastChildFill="False">
                 <Button DockPanel.Dock="Left"
                         Content="{i18n:Resx KeyBinding={Binding CopyDetailsButtonText}}"

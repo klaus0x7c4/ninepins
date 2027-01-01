@@ -19,6 +19,7 @@ public class DesktopTextsTests
     [InlineData("MessageBoxView.Details")]
     [InlineData("MessageBoxView.CopyDetails")]
     [InlineData("MessageBoxView.DetailsCopied")]
+    [InlineData("MessageBoxView.DetailsHint")]
     [InlineData("ErrorMessageBox.Title")]
     [InlineData("ErrorMessageBox.Text")]
     [InlineData("ProgramName")]

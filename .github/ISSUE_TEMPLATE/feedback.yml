@@ -1,0 +1,36 @@
+# German first, because most users are team captains in Germany; the app is also available in English
+name: Fehler oder Wunsch / Bug or request
+description: Einen Fehler melden oder etwas vorschlagen / Report a bug or suggest something
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Bitte keine personenbezogenen Daten:** Issues sind öffentlich. Bitte keine Spielberichte, PDFs oder Datenbanken hochladen und keine Namen, Geburtsdaten oder Passnummern von Spielern nennen, auch nicht auf Bildschirmfotos oder in Dateinamen.
+        Die Details einer Fehlermeldung („Details kopieren“) und Protokolldateien bitte nur per E-Mail an ninepins@ksc-schmoelln.de schicken, sie können Namen enthalten. Das gilt auch, wenn es nicht ohne persönliche Daten geht.
+
+        **No personal data, please:** issues are public. Do not upload match reports, PDFs or databases, and do not mention names, birth dates or pass numbers of players, not even in screenshots or file names.
+        Send the details of an error message ("Copy details") and log files only by e-mail to ninepins@ksc-schmoelln.de, they may contain names. The same applies if it is not possible without personal data.
+  - type: textarea
+    id: description
+    attributes:
+      label: Beschreibung / Description
+      description: |
+        Fehler: Was wurde gemacht, was ist passiert, was wurde erwartet? Wunsch: Was fehlt, und wobei würde es helfen?
+        Bug: what did you do, what happened, what did you expect? Request: what is missing, and how would it help?
+    validations:
+      required: true
+  - type: textarea
+    id: support-information
+    attributes:
+      label: Support-Informationen / Support information
+      description: |
+        In NinePins unten im Fenster auf die Versionsnummer klicken, bei „Support-Informationen“ „Kopieren“ wählen und hier einfügen. Sie enthalten keine persönlichen Daten.
+        In NinePins, click the version number at the bottom of the window, copy the support information and paste it here. It contains no personal data.
+      render: text
+  - type: checkboxes
+    id: privacy
+    attributes:
+      label: Datenschutz / Privacy
+      options:
+        - label: Text, Bilder und Dateien enthalten keine personenbezogenen Daten, weder von Spielern noch von anderen. / Text, pictures and files contain no personal data, neither of players nor of others.
+          required: true

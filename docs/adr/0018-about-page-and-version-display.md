@@ -20,7 +20,8 @@ desktop assembly (SemVer; the .NET SDK appends the git commit as `+<hash>`). It 
 - in a **footer bar at the bottom left of every page**, so every screenshot shows it; clicking it
   opens the about page,
 - in **every error message box** (below the message, with date and time), and at the top of the
-  details that *Copy details* puts on the clipboard, together with the support information.
+  details that *Copy details* puts on the clipboard, together with the support information. The details are
+  complete and may contain names (file paths, entered values), so the message box asks to send them by e-mail only.
 
 **About page.** A page of its own (*About NinePins*, not a section inside the settings, because
 the list of components is long). It is opened from the settings page (section *About NinePins*

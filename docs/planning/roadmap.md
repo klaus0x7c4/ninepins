@@ -328,15 +328,18 @@ Portable packages, built locally:
 
 GitHub Actions, step by step:
 - ☑ Build and tests on Windows and Linux for every pull request and every push to `main` (`ci.yml`)
-- ☐ Build the packages by hand (`release.yml`, started manually)
-- ☐ Draft release (pre-release) for a tag `v<version>`; fails without an entry in both changelogs, release
-  text taken from them (ADR-0025)
+- ☑ Build the packages by hand (`release.yml`, started manually); the packages built on GitHub start on Windows and Linux
+- ☑ Draft release (pre-release) for a tag `v<version>`; fails without an entry in both changelogs, release
+  text taken from them; no second draft for the same tag (ADR-0025)
+- ☐ Try the draft release with the tag of the first beta: check the draft, then re-run only the job
+  *Create draft release*, which has to fail because the draft exists
 
 Publish:
-- ☐ README: download, start (SmartScreen, Linux libraries), backup of the data, update, feedback, known
+- ☑ README: download, start (SmartScreen, Linux libraries), backup of the data, update, feedback, known
   limits (no TKV upload, Q70)
-- ☐ `CHANGELOG.md` and `CHANGELOG.de.md` with the first entry (ADR-0025), tag of the first beta, publish the
-  release
+- ☑ Issue form on GitHub with the request not to publish personal data of players
+- ☑ `CHANGELOG.md` and `CHANGELOG.de.md` with the first entry (ADR-0025)
+- ☐ Tag of the first beta, publish the release after the draft was tried (see above)
 
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)

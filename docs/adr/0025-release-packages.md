@@ -114,7 +114,9 @@ versions and the same items, newest version on top.
   (*Geändert*), *Fixed* (*Behoben*).
 - The entry is committed before the tag is set. The release build of a tag fails if the entry is missing
   in one of the files; local packages are built without it.
-- The text of the GitHub release is taken from both files, German first, then English.
+- The text of the GitHub release is taken from both files, German first, then English, each with direct links to
+  the packages above it, because GitHub lists the files only at the end, together with the source code.
+  Every item is one line, because GitHub may show line breaks in the text of a release.
 - Entries of published versions only get corrections of the wording. A withdrawn version stays in the
   changelog, marked as withdrawn (*zurückgezogen*), and its number is not used again.
 

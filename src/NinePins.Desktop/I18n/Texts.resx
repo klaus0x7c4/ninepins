@@ -402,6 +402,9 @@
   <data name="MessageBoxView.DetailsCopied" xml:space="preserve">
     <value>Copied</value>
   </data>
+  <data name="MessageBoxView.DetailsHint" xml:space="preserve">
+    <value>The details may contain names, e.g. in file paths. Please send them by e-mail only, do not post them publicly.</value>
+  </data>
   <data name="ErrorMessageBox.Title" xml:space="preserve">
     <value>Unexpected error</value>
   </data>
