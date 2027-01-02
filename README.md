@@ -56,14 +56,14 @@ NinePins braucht keine Administratorrechte, auch nicht für die Installation.
 
 **Windows mit Installation**
 
+Wer bisher die portable Version verwendet, übernimmt seine Daten **vor** der Installation: NinePins beenden, in die
+Adresszeile des Explorers `%LocalAppData%` eingeben, dort den Ordner `NinePins` anlegen und den **Inhalt** des
+bisherigen Ordners `NinePinsData` hineinkopieren.
+
 1. Die heruntergeladene Datei starten. Meldet Windows *Der Computer wurde durch Windows geschützt*, weil NinePins
    nicht signiert ist, auf *Weitere Informationen* und *Trotzdem ausführen* klicken. Das gilt nur für Dateien von
    der Download-Seite oben.
 2. Den Anweisungen folgen. NinePins wird für das angemeldete Windows-Konto installiert und steht danach im Startmenü.
-
-Wer bisher die portable Version verwendet, übernimmt seine Daten vor dem ersten Start der installierten Version: den
-**Inhalt** des Ordners `NinePinsData` in den Ordner `%LocalAppData%\NinePins` kopieren (diesen Ordner anlegen, wenn
-er fehlt).
 
 **Windows ohne Installation**
 
