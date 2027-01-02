@@ -16,6 +16,7 @@ Decided: ADR-0025. Inno Setup, for the current account without administrator rig
 - ☑ README: installation, data folder, update, change from the portable version
 - ☑ Look through the wizard by hand in German and English (`/LANG=en`), in a Windows VM
 - ☐ Build the packages on GitHub (`release.yml` started manually) and install the setup from there
+- ☐ Remove the note in the README that the setup comes with the next version, when that version is published
 
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)

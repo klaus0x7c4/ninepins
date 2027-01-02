@@ -49,6 +49,9 @@ Auf der [Download-Seite](https://github.com/klaus0x7c4/ninepins/releases) bei de
 | Windows ohne Installation, z. B. vom USB-Stick | `NinePins-…-win-x64-portable.zip` |
 | Linux (64 Bit, x64) | `NinePins-…-linux-x64-portable.tar.gz` |
 
+> **Hinweis:** Die Datei für die Installation (`…-setup.exe`) gibt es erst ab der nächsten Version. Bis dahin unter
+> Windows die Version ohne Installation verwenden.
+
 NinePins braucht keine Administratorrechte, auch nicht für die Installation.
 
 **Windows mit Installation**
