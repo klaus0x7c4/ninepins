@@ -82,7 +82,7 @@ build/      all build output (configured via ArtifactsPath, git-ignored)
 dotnet build NinePins.slnx
 dotnet test NinePins.slnx
 dotnet run --project src/NinePins.Desktop
-dotnet run eng/Release.cs win-x64 beta.1     # packages in build/release/, also linux-x64 (ADR-0025); win-x64 needs Inno Setup 6
+dotnet run eng/Release.cs win-x64 beta.1     # packages in build/release/, also linux-x64 (ADR-0025); win-x64 needs Inno Setup 6 (not with --no-setup)
 ```
 
 - `dotnet run` and the IDEs start the app in portable mode with the data in `build/data/`

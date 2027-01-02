@@ -4,6 +4,8 @@
 //   dotnet run eng/Release.cs linux-x64           final version 0.6.6
 //   dotnet run eng/Release.cs win-x64 v0.6.6      release of this tag: checks it and both changelogs before the
 //                                                 build and writes RELEASE-NOTES.md
+//   dotnet run eng/Release.cs win-x64 beta.1 --no-setup
+//                                                 only the portable package, without Inno Setup; not for a tag
 //
 // The packages and SHA256SUMS.txt are written to build/release/. Every platform has its own build output, so
 // several platforms can be built at the same time. win-x64 needs Inno Setup 6 for the setup:
@@ -26,9 +28,10 @@ var lgplSources = new Dictionary<string, string>
     ["re-linq EagerFetching"] = "https://github.com/re-motion/Relinq-EagerFetching/tree/v{0}",
 };
 
-if (args is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
+var skipSetup = args.Contains("--no-setup");
+if (args.Where(arg => arg != "--no-setup").ToArray() is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
 {
-    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version | tag]");
+    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version | tag] [--no-setup]");
     return 1;
 }
 
@@ -41,12 +44,18 @@ var appDirectory = Path.Combine(packageDirectory, "app");
 var artifacts = Path.Combine(packageRoot, "artifacts");
 
 // before the tests, so that a missing program is noticed at once
-var setupCompiler = platform == "win-x64" ? FindSetupCompiler() : null;
+var setupCompiler = platform == "win-x64" && !skipSetup ? FindSetupCompiler() : null;
 
 var versionSuffix = string.Concat(suffix);
 string? releaseNotes = null;
 if (versionSuffix.StartsWith('v'))
 {
+    if (skipSetup)
+    {
+        Console.Error.WriteLine("--no-setup is not possible for a tag: the release notes link the setup");
+        return 1;
+    }
+
     var tag = versionSuffix;
     var properties = XDocument.Load(Path.Combine(repository, "Directory.Build.props"));
     var versionPrefix = properties.Descendants("VersionPrefix").Single().Value;
@@ -105,11 +114,14 @@ if (platform == "win-x64")
 {
     ZipFile.CreateFromDirectory(packageDirectory, package, CompressionLevel.SmallestSize, includeBaseDirectory: true);
 
-    var setupName = GetSetupName(version);
-    Run(
-        setupCompiler!, "/Qp", $"/DVersion={version}", $"/DVersionNumber={version.Split('-')[0]}.{setupRevision}", $"/DAppDirectory={appDirectory}",
-        $"/O{packageRoot}", $"/F{Path.GetFileNameWithoutExtension(setupName)}", Path.Combine(engDirectory, "Setup.iss"));
-    packageNames.Add(setupName);
+    if (setupCompiler is not null)
+    {
+        var setupName = GetSetupName(version);
+        Run(
+            setupCompiler, "/Qp", $"/DVersion={version}", $"/DVersionNumber={version.Split('-')[0]}.{setupRevision}", $"/DAppDirectory={appDirectory}",
+            $"/O{packageRoot}", $"/F{Path.GetFileNameWithoutExtension(setupName)}", Path.Combine(engDirectory, "Setup.iss"));
+        packageNames.Add(setupName);
+    }
 }
 else
 {

@@ -162,7 +162,8 @@ administrator rights:
 - To be tested when the package is built: start by the menu entry and by the symbolic link.
 
 **Windows setup.** `eng/Setup.iss`, compiled by `eng/Release.cs win-x64` from the same publish output as the portable
-package. Needs Inno Setup 6, which the Windows runners of GitHub contain; without it nothing is built. It installs to
+package. Needs Inno Setup 6, which the Windows runners of GitHub contain; without it nothing is built, except with
+`--no-setup` (only the portable package, not possible for a tag). It installs to
 `%LocalAppData%\Programs\NinePins`, its default folder without administrator rights.
 
 - The setup does not ask for the folder. It creates a start menu entry for the current account; the
