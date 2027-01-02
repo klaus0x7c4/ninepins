@@ -14,7 +14,7 @@ Decided: ADR-0025. Inno Setup, for the current account without administrator rig
 - ☑ Tested: update from beta to beta and from beta to final, older version refused, update and uninstallation while
   NinePins is running, uninstalling keeps the data
 - ☑ README: installation, data folder, update, change from the portable version
-- ☐ Look through the wizard by hand in German and English
+- ☑ Look through the wizard by hand in German and English (`/LANG=en`), in a Windows VM
 - ☐ Build the packages on GitHub (`release.yml` started manually) and install the setup from there
 
 ## M7 – Association template: TKV match report (120 throws)
