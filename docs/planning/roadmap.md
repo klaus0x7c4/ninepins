@@ -7,6 +7,17 @@ Stage 1 covers **team competitions** on a **single PC**. Order is a proposal and
 
 Completed milestones are in [roadmap-completed.md](roadmap-completed.md).
 
+## M6c – Windows setup
+Decided: ADR-0025. Inno Setup, for the current account without administrator rights.
+
+- ☑ `eng/Setup.iss`, built by `eng/Release.cs win-x64` together with the portable package; links in the release text
+- ☑ Tested: update from beta to beta and from beta to final, older version refused, update and uninstallation while
+  NinePins is running, uninstalling keeps the data
+- ☑ README: installation, data folder, update, change from the portable version
+- ☑ Look through the wizard by hand in German and English (`/LANG=en`), in a Windows VM
+- ☐ Build the packages on GitHub (`release.yml` started manually) and install the setup from there
+- ☐ Remove the note in the README that the setup comes with the next version, when that version is published
+
 ## M7 – Association template: TKV match report (120 throws)
 Decided: Q113, ADR-0023. The TKV report comes in addition to the NinePins report of M6 (Q126): an upload file (xlsx)
 for the TKV results service and its PDF as the print copy. Questions to the TKV support pending (Q125, not blocking).
@@ -38,7 +49,7 @@ Version 0.7.0 (Q79).
 ## Later / to be decided (Q22)
 - Take over the data of an earlier version in the first-time setup: choose the old folder, NinePins copies
   the data (ADR-0025)
-- Windows setup (Inno Setup) and Linux package (`.deb`); version numbers, folders and tests see ADR-0025
+- Linux package (`.deb`); version numbers, folders and tests see ADR-0025
 - Look for a newer version and update from the app (Q137, ADR-0025); needs the Windows setup
 - Match schedule
 - Upload to the results service (e.g. TKV) – after stage 1 has proven itself
