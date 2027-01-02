@@ -1,12 +1,15 @@
-// Tests, publishes and packs the portable package of one platform (ADR-0025):
+// Tests, publishes and packs the packages of one platform (ADR-0025):
 //
 //   dotnet run eng/Release.cs win-x64 beta.1      0.6.6-beta.1 (VersionPrefix of Directory.Build.props)
 //   dotnet run eng/Release.cs linux-x64           final version 0.6.6
 //   dotnet run eng/Release.cs win-x64 v0.6.6      release of this tag: checks it and both changelogs before the
 //                                                 build and writes RELEASE-NOTES.md
+//   dotnet run eng/Release.cs win-x64 beta.1 --no-setup
+//                                                 only the portable package, without Inno Setup; not for a tag
 //
 // The packages and SHA256SUMS.txt are written to build/release/. Every platform has its own build output, so
-// several platforms can be built at the same time.
+// several platforms can be built at the same time. win-x64 needs Inno Setup 6 for the setup:
+// winget install JRSoftware.InnoSetup
 #:property PublishAot=false
 
 using System.Diagnostics;
@@ -25,9 +28,10 @@ var lgplSources = new Dictionary<string, string>
     ["re-linq EagerFetching"] = "https://github.com/re-motion/Relinq-EagerFetching/tree/v{0}",
 };
 
-if (args is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
+var skipSetup = args.Contains("--no-setup");
+if (args.Where(arg => arg != "--no-setup").ToArray() is not [("win-x64" or "linux-x64") and var platform, .. var suffix] || suffix.Length > 1)
 {
-    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version | tag]");
+    Console.Error.WriteLine("Usage: dotnet run eng/Release.cs <win-x64|linux-x64> [version suffix, e.g. beta.1; none for a final version | tag] [--no-setup]");
     return 1;
 }
 
@@ -39,10 +43,19 @@ var packageDirectory = Path.Combine(packageRoot, "NinePins");
 var appDirectory = Path.Combine(packageDirectory, "app");
 var artifacts = Path.Combine(packageRoot, "artifacts");
 
+// before the tests, so that a missing program is noticed at once
+var setupCompiler = platform == "win-x64" && !skipSetup ? FindSetupCompiler() : null;
+
 var versionSuffix = string.Concat(suffix);
 string? releaseNotes = null;
 if (versionSuffix.StartsWith('v'))
 {
+    if (skipSetup)
+    {
+        Console.Error.WriteLine("--no-setup is not possible for a tag: the release notes link the setup");
+        return 1;
+    }
+
     var tag = versionSuffix;
     var properties = XDocument.Load(Path.Combine(repository, "Directory.Build.props"));
     var versionPrefix = properties.Descendants("VersionPrefix").Single().Value;
@@ -58,13 +71,22 @@ if (versionSuffix.StartsWith('v'))
 
     // direct links, because GitHub lists the files only below the text, together with the source code
     var downloads = $"{properties.Descendants("PackageProjectUrl").Single().Value}/releases/download/{tag}";
+    var setup = $"{downloads}/{GetSetupName(releaseVersion)}";
     var windows = $"{downloads}/{GetPackageName(releaseVersion, "win-x64")}";
     var linux = $"{downloads}/{GetPackageName(releaseVersion, "linux-x64")}";
-    releaseNotes = $"## Deutsch\n\n**Herunterladen:** [Windows]({windows}) · [Linux]({linux})\n\n{ReadChangelogEntry("CHANGELOG.de.md", releaseVersion)}\n\n"
-        + $"## English\n\n**Download:** [Windows]({windows}) · [Linux]({linux})\n\n{ReadChangelogEntry("CHANGELOG.md", releaseVersion)}\n";
+    releaseNotes = $"## Deutsch\n\n**Herunterladen:** [Windows (Setup)]({setup}) · [Windows (portabel)]({windows}) · [Linux (portabel)]({linux})\n\n{ReadChangelogEntry("CHANGELOG.de.md", releaseVersion)}\n\n"
+        + $"## English\n\n**Download:** [Windows (setup)]({setup}) · [Windows (portable)]({windows}) · [Linux (portable)]({linux})\n\n{ReadChangelogEntry("CHANGELOG.md", releaseVersion)}\n";
 }
 
-RunDotnet("test", "NinePins.slnx", "-c", "Release", "--artifacts-path", artifacts);
+// fourth part of the version number the setup compares: a final version is newer than its betas
+var setupRevision = versionSuffix.Length == 0 ? "65535" : Regex.Match(versionSuffix, @"^beta\.([1-9][0-9]{0,3})\z").Groups[1].Value;
+if (setupRevision.Length == 0)
+{
+    Console.Error.WriteLine($"The version suffix {versionSuffix} is not beta.<number>");
+    return 1;
+}
+
+Run("dotnet", "test", "NinePins.slnx", "-c", "Release", "--artifacts-path", artifacts);
 
 // nothing of an earlier run gets into the package
 if (Directory.Exists(packageDirectory))
@@ -72,8 +94,8 @@ if (Directory.Exists(packageDirectory))
     Directory.Delete(packageDirectory, recursive: true);
 }
 
-RunDotnet(
-    "publish", "src/NinePins.Desktop", "-c", "Release", "-r", platform, "--self-contained",
+Run(
+    "dotnet", "publish", "src/NinePins.Desktop", "-c", "Release", "-r", platform, "--self-contained",
     "--artifacts-path", artifacts, "-o", appDirectory,
     $"-p:VersionSuffix={versionSuffix}", $"-p:PackageRoot={packageRoot}/");
 
@@ -86,10 +108,20 @@ File.WriteAllText(Path.Combine(appDirectory, "THIRD-PARTY-NOTICES.txt"), CreateN
 
 var packageName = GetPackageName(version, platform);
 var package = Path.Combine(packageRoot, packageName);
+List<string> packageNames = [packageName];
 File.Delete(package);
 if (platform == "win-x64")
 {
     ZipFile.CreateFromDirectory(packageDirectory, package, CompressionLevel.SmallestSize, includeBaseDirectory: true);
+
+    if (setupCompiler is not null)
+    {
+        var setupName = GetSetupName(version);
+        Run(
+            setupCompiler, "/Qp", $"/DVersion={version}", $"/DVersionNumber={version.Split('-')[0]}.{setupRevision}", $"/DAppDirectory={appDirectory}",
+            $"/O{packageRoot}", $"/F{Path.GetFileNameWithoutExtension(setupName)}", Path.Combine(engDirectory, "Setup.iss"));
+        packageNames.Add(setupName);
+    }
 }
 else
 {
@@ -99,9 +131,13 @@ else
 // one platform at a time: the checksums are those of all packages of this version, whichever was built last
 using var releaseLock = new Mutex(initiallyOwned: false, "NinePins.Release");
 releaseLock.WaitOne();
-File.Move(package, Path.Combine(releaseDirectory, packageName), overwrite: true);
-var checksums = new[] { "linux-x64", "win-x64" }
-    .Select(target => Path.Combine(releaseDirectory, GetPackageName(version, target)))
+foreach (var name in packageNames)
+{
+    File.Move(Path.Combine(packageRoot, name), Path.Combine(releaseDirectory, name), overwrite: true);
+}
+
+var checksums = new[] { GetPackageName(version, "linux-x64"), GetPackageName(version, "win-x64"), GetSetupName(version) }
+    .Select(name => Path.Combine(releaseDirectory, name))
     .Where(File.Exists)
     .Select(file => $"{Convert.ToHexStringLower(SHA256.HashData(File.ReadAllBytes(file)))}  {Path.GetFileName(file)}\n");
 File.WriteAllText(Path.Combine(releaseDirectory, "SHA256SUMS.txt"), string.Concat(checksums));
@@ -112,10 +148,27 @@ if (releaseNotes is not null)
 
 releaseLock.ReleaseMutex();
 
-Console.WriteLine($"Created {Path.Combine(releaseDirectory, packageName)} ({productVersion})");
+Console.WriteLine($"Created {string.Join(" and ", packageNames)} in {releaseDirectory} ({productVersion})");
 return 0;
 
 string GetPackageName(string packageVersion, string target) => $"NinePins-{packageVersion}-{target}-portable{(target == "win-x64" ? ".zip" : ".tar.gz")}";
+
+string GetSetupName(string packageVersion) => $"NinePins-{packageVersion}-win-x64-setup.exe";
+
+// Inno Setup does not add itself to the PATH; installed for the current account or for the whole PC
+string FindSetupCompiler()
+{
+    var programFolders = new[]
+    {
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "Inno Setup 6"),
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ProgramFilesX86), "Inno Setup 6"),
+    };
+    return (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator)
+        .Concat(programFolders)
+        .Select(folder => Path.Combine(folder, "ISCC.exe"))
+        .FirstOrDefault(File.Exists)
+        ?? throw new InvalidOperationException("Inno Setup 6 not found: winget install JRSoftware.InnoSetup");
+}
 
 // text below the heading "## <version> – <date>"
 string ReadChangelogEntry(string fileName, string releaseVersion)
@@ -128,14 +181,14 @@ string ReadChangelogEntry(string fileName, string releaseVersion)
     return entry.Length > 0 ? entry : throw new InvalidOperationException($"{fileName} has no entry for {releaseVersion}");
 }
 
-void RunDotnet(params string[] arguments)
+void Run(string program, params string[] arguments)
 {
-    Console.WriteLine($"> dotnet {string.Join(' ', arguments)}");
-    using var process = Process.Start(new ProcessStartInfo("dotnet", arguments) { WorkingDirectory = repository })!;
+    Console.WriteLine($"> {program} {string.Join(' ', arguments)}");
+    using var process = Process.Start(new ProcessStartInfo(program, arguments) { WorkingDirectory = repository })!;
     process.WaitForExit();
     if (process.ExitCode != 0)
     {
-        throw new InvalidOperationException($"dotnet {arguments[0]} failed with exit code {process.ExitCode}");
+        throw new InvalidOperationException($"{program} {arguments[0]} failed with exit code {process.ExitCode}");
     }
 }
 
@@ -186,8 +239,8 @@ string CreateNotices()
     }
 
     AppendTitle("LGPL libraries");
-    notices.Append("These libraries are included unmodified, each as a separate DLL in the folder app. You may replace them\n"
-        + "with your own version. Their source code:\n\n");
+    notices.Append("These libraries are included unmodified, each as a separate DLL in the folder of this file. You\n"
+        + "may replace them with your own version. Their source code:\n\n");
     foreach (var component in components.Where(component => component.License.StartsWith("LGPL", StringComparison.Ordinal)))
     {
         notices.Append($"- {component.Name} {component.Version}\n  {string.Format(lgplSources[component.Name], component.Version)}\n");

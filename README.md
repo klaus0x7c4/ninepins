@@ -45,19 +45,32 @@ Auf der [Download-Seite](https://github.com/klaus0x7c4/ninepins/releases) bei de
 
 | PC | Datei |
 |---|---|
-| Windows 10 oder 11 (64 Bit) | `NinePins-…-win-x64-portable.zip` |
+| Windows 10 oder 11 (64 Bit) | `NinePins-…-win-x64-setup.exe` (empfohlen) |
+| Windows ohne Installation, z. B. vom USB-Stick | `NinePins-…-win-x64-portable.zip` |
 | Linux (64 Bit, x64) | `NinePins-…-linux-x64-portable.tar.gz` |
 
-NinePins muss nicht installiert werden und braucht keine Administratorrechte.
+> **Hinweis:** Die Datei für die Installation (`…-setup.exe`) gibt es erst ab der nächsten Version. Bis dahin unter
+> Windows die Version ohne Installation verwenden.
 
-**Windows**
+NinePins braucht keine Administratorrechte, auch nicht für die Installation.
+
+**Windows mit Installation**
+
+Wer bisher die portable Version verwendet, übernimmt seine Daten **vor** der Installation: NinePins beenden, in die
+Adresszeile des Explorers `%LocalAppData%` eingeben, dort den Ordner `NinePins` anlegen und den **Inhalt** des
+bisherigen Ordners `NinePinsData` hineinkopieren.
+
+1. Die heruntergeladene Datei starten. Meldet Windows *Der Computer wurde durch Windows geschützt*, weil NinePins
+   nicht signiert ist, auf *Weitere Informationen* und *Trotzdem ausführen* klicken. Das gilt nur für Dateien von
+   der Download-Seite oben.
+2. Den Anweisungen folgen. NinePins wird für das angemeldete Windows-Konto installiert und steht danach im Startmenü.
+
+**Windows ohne Installation**
 
 1. Die heruntergeladene Datei mit der rechten Maustaste anklicken und *Alle extrahieren* wählen. Der Zielordner
    darf nicht unter *Programme* liegen, weil NinePins dort nichts speichern kann.
 2. Im entpackten Ordner `NinePins` das Programm `NinePins.exe` starten.
-3. Beim ersten Start meldet Windows eventuell *Der Computer wurde durch Windows geschützt*, weil NinePins nicht
-   signiert ist. Dann auf *Weitere Informationen* und *Trotzdem ausführen* klicken. Das gilt nur für Dateien von
-   der Download-Seite oben.
+3. Meldet Windows beim ersten Start *Der Computer wurde durch Windows geschützt*, wie oben vorgehen.
 
 **Linux**
 
@@ -69,14 +82,25 @@ NinePins muss nicht installiert werden und braucht keine Administratorrechte.
 
 ## Daten sichern
 
-Alle Daten liegen im Ordner `NinePinsData` neben dem Startprogramm. Er entsteht beim ersten Start.
+Alle Daten liegen in einem Ordner, der beim ersten Start entsteht:
 
-- **Sichern:** NinePins beenden und den Ordner `NinePinsData` kopieren, zum Beispiel auf einen USB-Stick. Er
+| Version | Datenordner |
+|---|---|
+| Windows mit Installation | `%LocalAppData%\NinePins` (so in die Adresszeile des Explorers eingeben) |
+| ohne Installation, Linux | `NinePinsData` neben dem Startprogramm |
+
+- **Sichern:** NinePins beenden und den Datenordner kopieren, zum Beispiel auf einen USB-Stick. Er
   enthält auch persönliche Daten der Spieler, die Kopie also sicher aufbewahren.
-- **Nicht ändern:** Die Datei `portable.txt` nicht löschen, umbenennen oder verschieben. Ohne sie verwendet
+- **Deinstallieren:** Die Daten bleiben erhalten. Wer sie nicht mehr braucht, löscht danach den Datenordner.
+- **Ohne Installation nicht ändern:** Die Datei `portable.txt` nicht löschen, umbenennen oder verschieben. Ohne sie verwendet
   NinePins einen anderen Datenordner, und die bisherigen Spielberichte werden nicht angezeigt.
 
 ## Neue Version einspielen
+
+**Mit Installation:** den Datenordner zur Sicherheit kopieren, dann das neue Setup herunterladen und starten. Es
+ersetzt die bisherige Version, die Daten bleiben erhalten.
+
+**Ohne Installation:**
 
 1. NinePins beenden und den Ordner `NinePinsData` zur Sicherheit kopieren.
 2. Die neue Version herunterladen und in einen **anderen** Ordner entpacken.
