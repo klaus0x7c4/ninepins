@@ -19,7 +19,7 @@
   <PropertyGroup>
     <Authors>klaus0x7c4</Authors>
     <Company>$(Authors)</Company>
-    <Copyright>Copyright © 2026 klaus0x7c4</Copyright>
+    <Copyright>Copyright © 2026-2027 klaus0x7c4</Copyright>
     <PackageProjectUrl>https://github.com/klaus0x7c4/ninepins</PackageProjectUrl>
   </PropertyGroup>
   <ItemGroup>
